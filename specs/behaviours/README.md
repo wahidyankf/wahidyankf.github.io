@@ -1,6 +1,6 @@
 # wahidyankf-www Behaviour
 
-The canonical Gherkin corpus for `wahidyankf-www`. Ten feature files carry 45 scenario declarations and 47 expanded
+The canonical Gherkin corpus for `wahidyankf-www`. Fifteen feature files carry 53 scenario declarations and 55 expanded
 scenarios. A scenario added here needs one unit binding, one integration binding or a valid `@integration-exempt`, and
 one browser binding or a valid `@e2e-exempt`. `npm run test:behaviour:coverage` enforces that contract.
 
@@ -28,13 +28,21 @@ Playwright generation rejects undefined, ambiguous, or unused browser bindings.
 
 - [accessibility.feature](accessibility.feature) — keyboard reachability and assistive-technology labelling across the
   site.
+- [configuration.feature](configuration.feature) — the local server port named by `WAHIDYANKF_WWW_PORT`, bound from
+  `tests/bdd/` (unit) and `tests/integration/` (a real child process).
 - [cv-export.feature](cv-export.feature) — the CV PDF export at the filesystem boundary; bound from `tests/integration/`
   with an in-memory Unit driver and real Integration driver.
 - [cv.feature](cv.feature) — the CV page and its rendered record.
 - [home.feature](home.feature) — the landing page and its entry points.
+- [link-previews.feature](link-previews.feature) — the address, title, description, and preview image every page offers
+  to link-preview cards.
+- [not-found.feature](not-found.feature) — the page-not-found message and tab title for an unknown address.
 - [personal-projects.feature](personal-projects.feature) — the projects listing and its detail routes.
 - [responsive.feature](responsive.feature) — layout across viewport widths.
+- [scroll-to-top.feature](scroll-to-top.feature) — the scroll-to-top button on a long page.
 - [search.feature](search.feature) — site search and its result set.
+- [static-build-validation.feature](static-build-validation.feature) — the static build check that names missing and
+  empty routes, bound from `tests/bdd/` and `tests/integration/`.
 - [static-filterable-routes.feature](static-filterable-routes.feature) — the statically generated filtered portfolio
   routes.
 - [theme.feature](theme.feature) — the light and dark theme toggle.

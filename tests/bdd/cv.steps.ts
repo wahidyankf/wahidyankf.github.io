@@ -1,7 +1,7 @@
 import path from "node:path";
 import React from "react";
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
 import { CvContent } from "@/features/cv/shell/cv-content";
 
@@ -101,6 +101,25 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       });
       expect(downloadLink).toHaveAttribute("href", "/wahidyankf-kresna-fridayoka-cv.pdf");
       expect(downloadLink).toHaveAttribute("download");
+    });
+  });
+  Scenario("Typing in the CV search box shows the matching entries and hides the rest", ({ When, And, Then }) => {
+    When("a visitor opens the CV page", () => {
+      window.history.replaceState({}, "", "/cv");
+      render(React.createElement(CvContent));
+    });
+
+    And('the visitor types "GudangAda" in the CV search box', () => {
+      fireEvent.change(screen.getByPlaceholderText("Search CV entries..."), { target: { value: "GudangAda" } });
+    });
+
+    Then('the CV entries for "GudangAda" are shown', () => {
+      expect(screen.getAllByText("GudangAda", { selector: "mark" }).length).toBeGreaterThan(0);
+    });
+
+    // @scenario specs/behaviours/cv.feature: Typing in the CV search box shows the matching entries and hides the rest
+    And('the CV entries for "Hijra" are hidden', () => {
+      expect(screen.queryAllByText(/Hijra/)).toHaveLength(0);
     });
   });
 });

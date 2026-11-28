@@ -41,3 +41,10 @@ Feature: CV page
   Scenario: CV offers a downloadable PDF
     When a visitor opens the CV page
     Then a "Download CV (PDF)" link pointing at the generated PDF is visible
+
+  # Behaviour: GH-011
+  Scenario: Typing in the CV search box shows the matching entries and hides the rest
+    When a visitor opens the CV page
+    And the visitor types "GudangAda" in the CV search box
+    Then the CV entries for "GudangAda" are shown
+    And the CV entries for "Hijra" are hidden

@@ -36,3 +36,17 @@ Feature: Search
     When a visitor opens the home page
     And the visitor clicks the "TypeScript" skill pill
     Then the URL becomes /cv?search=TypeScript&scrollTop=true
+
+  # Behaviour: GH-009
+  Scenario: Clearing the search box empties the term and removes it from the URL
+    When a visitor opens the home page with search term "TypeScript"
+    And the visitor clears the search box
+    Then the search box is empty
+    And the URL becomes /
+
+  # Behaviour: GH-010
+  Scenario: Search ignores letter case on the personal projects page and the CV
+    When a visitor opens the personal projects page with search term "typescript"
+    Then the projects that name TypeScript are listed
+    When a visitor opens the CV page with search term "typescript"
+    Then the CV entries that name TypeScript are listed
