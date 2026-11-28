@@ -48,3 +48,21 @@ Then('a "Download CV \\(PDF\\)" link pointing at the generated PDF is visible', 
   await expect(downloadLink).toBeVisible();
   await expect(downloadLink).toHaveAttribute("href", "/wahidyankf-kresna-fridayoka-cv.pdf");
 });
+
+When('the visitor types "GudangAda" in the CV search box', async ({ page }) => {
+  await page.getByPlaceholder(/Search CV entries/i).fill("GudangAda");
+});
+
+Then('the CV entries for "GudangAda" are shown', async ({ page }) => {
+  await expect(
+    page
+      .locator("mark")
+      .filter({ hasText: /^GudangAda$/ })
+      .first(),
+  ).toBeVisible();
+});
+
+// @scenario specs/behaviours/cv.feature: Typing in the CV search box shows the matching entries and hides the rest
+Then('the CV entries for "Hijra" are hidden', async ({ page }) => {
+  await expect(page.getByText("Hijra")).toHaveCount(0);
+});

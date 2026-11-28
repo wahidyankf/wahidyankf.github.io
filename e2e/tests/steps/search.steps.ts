@@ -58,3 +58,51 @@ When('the visitor clicks the "TypeScript" skill pill', async ({ page }) => {
   const frame = await navigatedWithScrollTop;
   observedScrollTopUrls.set(page, frame.url());
 });
+
+When("the visitor clears the search box", async ({ page }) => {
+  await page.getByRole("button", { name: "Clear search" }).click();
+});
+
+Then("the search box is empty", async ({ page }) => {
+  await expect(page.getByPlaceholder(/Search skills, languages, or frameworks/i)).toHaveValue("");
+});
+
+// @scenario specs/behaviours/search.feature: Clearing the search box empties the term and removes it from the URL
+Then("the URL becomes \\/", async ({ page }) => {
+  await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search).toBe("/");
+});
+
+When('a visitor opens the personal projects page with search term "typescript"', async ({ page }) => {
+  await page.goto("/personal-projects?search=typescript");
+  await page.waitForLoadState("load");
+});
+
+Then("the projects that name TypeScript are listed", async ({ page }) => {
+  const cards = page.locator('[id^="project-"]');
+  await expect(
+    cards
+      .locator("mark")
+      .filter({ hasText: /^typescript$/i })
+      .first(),
+  ).toBeVisible();
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+  for (let index = 0; index < count; index += 1) {
+    await expect(cards.nth(index)).toContainText(/TypeScript/i);
+  }
+});
+
+When('a visitor opens the CV page with search term "typescript"', async ({ page }) => {
+  await page.goto("/cv?search=typescript");
+  await page.waitForLoadState("load");
+});
+
+// @scenario specs/behaviours/search.feature: Search ignores letter case on the personal projects page and the CV
+Then("the CV entries that name TypeScript are listed", async ({ page }) => {
+  await expect(
+    page
+      .locator("mark")
+      .filter({ hasText: /^typescript$/i })
+      .first(),
+  ).toBeVisible();
+});

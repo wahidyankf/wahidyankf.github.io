@@ -7,22 +7,16 @@ Feature: Home page
   Background:
     Given the app is running
 
-  # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Home renders the welcome heading
-  @integration-exempt
   # Behaviour: GH-001
   Scenario: Home renders the welcome heading
     When a visitor opens the home page
     Then the H1 shows "Welcome to My Portfolio"
 
-  # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Home renders the About Me card
-  @integration-exempt
   # Behaviour: GH-001
   Scenario: Home renders the About Me card
     When a visitor opens the home page
     Then an About Me card is visible
 
-  # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Home renders the Skills & Expertise card with three subsections
-  @integration-exempt
   # Behaviour: GH-001
   Scenario: Home renders the Skills & Expertise card with three subsections
     When a visitor opens the home page
@@ -31,8 +25,6 @@ Feature: Home page
     And the card has a "Top Programming Languages Used in The Last 5 Years" subsection
     And the card has a "Top Frameworks & Libraries Used in The Last 5 Years" subsection
 
-  # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Home renders the Quick Links card with two internal links
-  @integration-exempt
   # Behaviour: GH-001
   Scenario: Home renders the Quick Links card with two internal links
     When a visitor opens the home page
@@ -40,8 +32,6 @@ Feature: Home page
     And the card contains a "View My CV" link to /cv
     And the card contains a "Browse My Independent Projects" link to /personal-projects
 
-  # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Home renders the Connect With Me card with five external links
-  @integration-exempt
   # Behaviour: GH-001
   Scenario: Home renders the Connect With Me card with five external links
     When a visitor opens the home page

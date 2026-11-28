@@ -25,8 +25,12 @@ bare `PORT` never moves it.
 ```bash
 npm run test:quick
 npm run test:coverage
+npm run test:integration
 npm run build && npm run validate:static-routes
 ```
+
+`test:integration` runs the Vitest integration project, then the browser suite at the integration level against the
+locally served export. It needs Chromium, which `npm run install:e2e` installs.
 
 `test:quick` is the ordered gate: `typecheck`, `lint`, `test:unit`, `test:bdd`, then `test:behaviour:coverage`. It no
 longer builds; the build and `validate:static-routes` run as their own pull-request gates. It deliberately stops short
@@ -38,28 +42,32 @@ push.
 The canonical Gherkin corpus is [specs/behaviours/](specs/behaviours/README.md), and the as-built C4 model is
 [specs/architecture.md](specs/architecture.md).
 
-Three adapters bind that one corpus across the owner and dedicated E2E projects. Which adapter a scenario reaches is a
-property of the boundary it touches:
+The one corpus runs at three levels, and a scenario reaches the levels that match what it touches:
 
-- **Unit behaviour**, `tests/bdd/` plus the CV export adapter — all scenarios under jsdom with injected filesystem and
-  environment seams for local-boundary concerns.
-- **Integration behaviour**, `tests/integration/` plus the shared env and port adapters — every non-exempt local
-  scenario under `node` against isolated real filesystem, environment, or process boundaries.
-- **Browser**, `e2e/tests/steps/` — Playwright against the static export served locally, with no Docker involved.
+- **Unit** (jsdom and pure functions), `tests/bdd/` plus the CV export adapter: every scenario, with injected filesystem
+  and environment seams for local-boundary concerns.
+- **Integration** (local file system and processes, plus the Playwright run against the locally served export):
+  `tests/integration/` and the shared env and port adapters for local-boundary scenarios under `node`, and
+  `e2e/tests/steps/` for browser scenarios.
+- **End-to-end**: the same Playwright suite from `e2e/tests/steps/`, run on the scheduled and main workflows.
 
 The shared env, port, and CV adapters execute once per Unit and Integration project with a boundary-specific driver.
-`./rhino behaviour coverage validate` requires a unit binding for every scenario, and an integration binding or a valid
-exemption for each one. It rejects a stale exemption, one that sits beside a binding at the same level.
+`./rhino behaviour coverage validate` requires a unit binding and an integration binding or a valid
+`@integration-exempt` for every scenario, plus an end-to-end binding or a valid `@e2e-exempt`. It rejects a stale
+exemption, one that sits beside a binding at the same level.
 
 ## Browser exemptions
 
-The browser project rejects missing and unused bindings. Scenarios whose concern cannot be observed at the browser
-boundary carry a scenario-level `@e2e-exempt` tag and an immediately preceding structured comment naming their
-alternative proof. Browser-rendered scenarios use `@integration-exempt` for the inverse boundary mismatch. Both tags may
-annotate one scenario when each omitted boundary is independently justified and Unit supplies substantive proof.
+A browser is not an exemption reason. A local browser needs no real secret, so browser scenarios run at the integration
+level and carry no `@integration-exempt` tag. A real secret is the only reason an `@integration-exempt` tag needs.
+
+Scenarios whose concern cannot be observed at the browser boundary carry a scenario-level `@e2e-exempt` tag and an
+immediately preceding structured comment naming their alternative proof. Both tags may annotate one scenario when each
+omitted boundary is independently justified and Unit supplies substantive proof.
 
 ```bash
 npm run install:e2e
+npm run test:integration
 npm run test:e2e
 ```
 

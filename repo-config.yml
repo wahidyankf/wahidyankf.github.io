@@ -14,8 +14,8 @@ scan:
     - .features-gen
     - local-tmp
 policies:
-  # The levels mirror the test projects: unit (Vitest unit and behaviour-unit), integration (Vitest integration),
-  # and e2e (Playwright).
+  # The levels mirror the test projects: unit (Vitest unit and behaviour-unit), integration (Vitest integration, plus the
+  # Playwright run against the locally served export), and e2e (the same Playwright suite on main and schedule).
   behaviour:
     corpus:
       - specs/behaviours
@@ -29,5 +29,6 @@ policies:
       integration:
         - tests/integration/**/*.ts
         - tests/bdd/tier-env.behaviour.test.ts
+        - e2e/tests/steps/**/*.ts
       e2e:
         - e2e/tests/steps/**/*.ts

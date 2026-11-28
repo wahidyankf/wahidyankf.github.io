@@ -10,21 +10,23 @@ owner; it owns no feature files.
 
 Three adapters run against this corpus, and they do not all reach the same scenarios.
 
-- **Unit behaviour**
+- **Unit** (jsdom and pure functions)
   - Where: `tests/bdd/`
-  - Reaches: All 47 expanded scenarios, with injected seams for OS-facing dependencies.
-- **Local integration**
-  - Where: `tests/integration/` + shared adapters
-  - Reaches: All 9 local-boundary scenarios against isolated real resources.
-- **Browser E2E**
+  - Reaches: Every scenario, with injected seams for OS-facing dependencies.
+- **Integration** (local file system and processes, plus the Playwright run against the locally served export)
+  - Where: `tests/integration/` and shared adapters for local-boundary scenarios; `e2e/tests/steps/` for browser
+    scenarios
+  - Reaches: Local-boundary scenarios against isolated real resources, and browser scenarios against the served export.
+- **End-to-end**
   - Where: `e2e/tests/steps/`
-  - Reaches: All 38 browser-observable scenarios against the served static export.
+  - Reaches: Browser scenarios against the served static export, on the scheduled and main workflows.
 
-Scenario-level `@integration-exempt` and `@e2e-exempt` tags document genuine boundary mismatches and name an alternative
-npm script plus scenario. Either or both tags may annotate a scenario when each exemption is independently documented.
-`./rhino behaviour coverage validate` rejects missing and malformed exemptions, and any exemption that sits beside a
-binding at the same level. The semantic implementation review verifies their substance and confirms Unit remains
-implemented.
+Scenario-level `@integration-exempt` and `@e2e-exempt` tags document genuine boundary mismatches. A browser alone is not
+a mismatch, because a local browser runs at the integration level. `@integration-exempt` needs a real secret as its
+reason. `@e2e-exempt` names an alternative proof. Either or both tags may annotate a scenario when each exemption is
+independently documented. `./rhino behaviour coverage validate` rejects missing and malformed exemptions, and any
+exemption that sits beside a binding at the same level. The semantic implementation review verifies their substance and
+confirms Unit remains implemented.
 
 ## Targets
 
@@ -40,7 +42,10 @@ npm run test:coverage:unit
 # The integration adapter reaches the 99% line floor.
 npm run test:coverage:integration
 
-# The browser suite passes against the served static export.
+# The integration level: Vitest integration, then the browser suite against the served static export.
+npm run test:integration
+
+# The end-to-end level: the browser suite on the scheduled and main workflows.
 npm run test:e2e
 ```
 

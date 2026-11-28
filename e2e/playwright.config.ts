@@ -40,10 +40,20 @@ const e2eOrigin = `http://127.0.0.1:${e2ePort}`;
 process.env.WAHIDYANKF_WWW_E2E_RUN_PORT = String(e2ePort);
 process.env.WAHIDYANKF_WWW_PORT = String(e2ePort);
 
+// One Playwright suite runs at two levels from the same step files. `integration` is the pull-request gate against the
+// locally served export; `e2e` is the scheduled and main run. Each level generates into its own directory.
+const testLevel = process.env.WAHIDYANKF_WWW_TEST_LEVEL ?? "e2e";
+if (testLevel !== "integration" && testLevel !== "e2e") {
+  throw new Error(`WAHIDYANKF_WWW_TEST_LEVEL must be "integration" or "e2e", not "${testLevel}"`);
+}
+// Local-only scenarios (e2e-exempt) have no browser steps; the integration level leaves them to Vitest.
+const levelTags = testLevel === "integration" ? "not @integration-exempt and not @e2e-exempt" : "not @e2e-exempt";
+
 const testDir = defineBddConfig({
   featuresRoot: "../specs/behaviours",
   steps: "./tests/steps/**/*.ts",
-  tags: "not @e2e-exempt",
+  tags: levelTags,
+  outputDir: `.features-gen/${testLevel}`,
 });
 
 export default defineConfig({

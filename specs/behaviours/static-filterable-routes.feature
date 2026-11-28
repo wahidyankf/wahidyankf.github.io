@@ -7,8 +7,6 @@ Feature: Static filtered portfolio routes
   Background:
     Given the app is running
 
-  # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Search-filtered portfolio routes are static yet still filterable
-  @integration-exempt
   # Behaviour: GH-015
   Scenario: Search-filtered portfolio routes are static yet still filterable
     When a visitor opens the shared CV search URL for "TypeScript"
@@ -16,15 +14,11 @@ Feature: Static filtered portfolio routes
     And the "Head of Engineering - Hijra Bank" entry is visible
     And the "Database Design Fundamentals for Software Engineers" entry is hidden
 
-  # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Public portfolio routes are available from the production server
-  @integration-exempt
   # Behaviour: GH-013
   Scenario: Public portfolio routes are available from the production server
     When a visitor requests every public portfolio page
     Then each public portfolio page responds with a successful HTML document
 
-  # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Crawlers receive discovery directives for every public route
-  @integration-exempt
   # Behaviour: GH-014
   Scenario: Crawlers receive discovery directives for every public route
     When a crawler requests the robots and sitemap routes

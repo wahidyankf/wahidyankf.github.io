@@ -2,7 +2,7 @@
 
 The canonical Gherkin corpus for `wahidyankf-www`. Fifteen feature files carry 53 scenario declarations and 55 expanded
 scenarios. A scenario added here needs one unit binding, one integration binding or a valid `@integration-exempt`, and
-one browser binding or a valid `@e2e-exempt`. `npm run test:behaviour:coverage` enforces that contract.
+one end-to-end binding or a valid `@e2e-exempt`. `npm run test:behaviour:coverage` enforces that contract.
 
 Each scenario carries a `# Behaviour: <ID>` comment above its `Scenario` line. Each test binds a scenario with a
 `// @scenario specs/behaviours/<feature>.feature: <name>` comment.
@@ -14,15 +14,15 @@ inside the app.
 
 Local-boundary features execute the same thin adapter in two modes. Unit uses injected filesystem or environment seams;
 Integration uses isolated real temporary directories, `process.env`, or child processes under the Node environment.
-Browser-only scenarios carry `@integration-exempt`; local-only scenarios carry `@e2e-exempt` and name their Integration
-proof. A scenario may carry both tags when each omitted boundary is independently justified and the mandatory Unit
-adapter provides substantive alternative proof.
+Browser scenarios carry no exemption: the same step files run them at the integration and end-to-end levels. Local-only
+scenarios carry `@e2e-exempt` and name their Integration proof. A scenario may carry both tags when each omitted
+boundary is independently justified and the mandatory Unit adapter provides substantive alternative proof.
 
 Scenario shape and cardinality belong to the specs policy; how a scenario reaches a test belongs to the TDD policy. The
 as-built boundaries these scenarios exercise live in [architecture.md](../architecture.md).
 
-The dedicated `e2e/` project recursively consumes this corpus. RHINO checks the bindings and the exemption syntax, and
-Playwright generation rejects undefined, ambiguous, or unused browser bindings.
+The browser suite in `e2e/` consumes this corpus at the integration and end-to-end levels. RHINO checks the bindings and
+the exemption syntax, and Playwright generation rejects undefined, ambiguous, or unused browser bindings.
 
 ## Directory Map
 
