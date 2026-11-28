@@ -27,7 +27,7 @@ Then("a left sidebar is visible with Home, CV, and Independent Projects links", 
   }
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:Desktop viewport shows a fixed left sidebar
+// @scenario specs/behaviours/responsive.feature: Desktop viewport shows a fixed left sidebar
 Then("no bottom tab bar is rendered", async ({ page }) => {
   await expect(page.locator('[data-testid="mobile-nav"]')).not.toBeVisible();
 });
@@ -36,8 +36,8 @@ Then("no left sidebar is visible", async ({ page }) => {
   await expect(page.locator('[data-testid="desktop-nav"]')).not.toBeVisible();
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:Tablet viewport hides the sidebar and renders a bottom tab bar
-// @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:Mobile viewport hides the sidebar and renders a bottom tab bar
+// @scenario specs/behaviours/responsive.feature: Tablet viewport hides the sidebar and renders a bottom tab bar
+// @scenario specs/behaviours/responsive.feature: Mobile viewport hides the sidebar and renders a bottom tab bar
 Then("a bottom tab bar is visible with Home, CV, and Independent Projects items", async ({ page }) => {
   for (const name of [/^Home$/, /^CV$/, /^Independent Projects$/]) {
     await expect(page.getByRole("link", { name }).first()).toBeVisible();
@@ -49,7 +49,7 @@ When("a visitor opens the home page at any viewport", async ({ page }) => {
   await page.waitForLoadState("load");
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:The theme toggle is always reachable
+// @scenario specs/behaviours/responsive.feature: The theme toggle is always reachable
 Then("the theme toggle button is present in the DOM and clickable", async ({ page }) => {
   const toggle = page.getByRole("button", {
     name: /Switch to (light|dark) theme/,
@@ -64,7 +64,7 @@ When("a visitor opens the CV page at 375 by 812 viewport", async ({ page }) => {
   await page.waitForLoadState("load");
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:The CV page reflows without horizontal scrolling on a mobile viewport
+// @scenario specs/behaviours/responsive.feature: The CV page reflows without horizontal scrolling on a mobile viewport
 Then("the page content fits within the viewport width", async ({ page }) => {
   const widths = await page.evaluate(() => ({
     content: document.documentElement.scrollWidth,

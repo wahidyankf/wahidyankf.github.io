@@ -9,6 +9,7 @@ Feature: Static filtered portfolio routes
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Search-filtered portfolio routes are static yet still filterable
   @integration-exempt
+  # Behaviour: GH-015
   Scenario: Search-filtered portfolio routes are static yet still filterable
     When a visitor opens the shared CV search URL for "TypeScript"
     Then the CV search input is prefilled with "TypeScript"
@@ -17,12 +18,14 @@ Feature: Static filtered portfolio routes
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Public portfolio routes are available from the production server
   @integration-exempt
+  # Behaviour: GH-013
   Scenario: Public portfolio routes are available from the production server
     When a visitor requests every public portfolio page
     Then each public portfolio page responds with a successful HTML document
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Crawlers receive discovery directives for every public route
   @integration-exempt
+  # Behaviour: GH-014
   Scenario: Crawlers receive discovery directives for every public route
     When a crawler requests the robots and sitemap routes
     Then robots permits crawling and names the canonical sitemap

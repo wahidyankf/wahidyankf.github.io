@@ -22,9 +22,7 @@ vi.stubGlobal("scrollTo", vi.fn());
 
 // DOM cleanup runs after each scenario, so all assertions observe the exact
 // Navigation or ThemeToggle instance invoked by When.
-const feature = await loadFeature(
-  path.resolve(process.cwd(), "specs/apps/wahidyankf-www/behaviours/responsive.feature"),
-);
+const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/responsive.feature"));
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
@@ -63,7 +61,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       }
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:Desktop viewport shows a fixed left sidebar
+    // @scenario specs/behaviours/responsive.feature: Desktop viewport shows a fixed left sidebar
     And("no bottom tab bar is rendered", () => {
       const mobileNav = screen.getByTestId("mobile-nav");
       expect(mobileNav.className).toContain("lg:hidden");
@@ -91,7 +89,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       expect(desktopNav.className).toContain("lg:block");
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:Tablet viewport hides the sidebar and renders a bottom tab bar
+    // @scenario specs/behaviours/responsive.feature: Tablet viewport hides the sidebar and renders a bottom tab bar
     And("a bottom tab bar is visible with Home, CV, and Independent Projects items", () => {
       const mobileNav = screen.getByTestId("mobile-nav");
       expect(mobileNav.className).toContain("flex");
@@ -122,7 +120,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       expect(desktopNav.className).toContain("lg:block");
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:Mobile viewport hides the sidebar and renders a bottom tab bar
+    // @scenario specs/behaviours/responsive.feature: Mobile viewport hides the sidebar and renders a bottom tab bar
     And("a bottom tab bar is visible with Home, CV, and Independent Projects items", () => {
       const mobileNav = screen.getByTestId("mobile-nav");
       expect(mobileNav.className).toContain("flex");
@@ -138,7 +136,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(ThemeToggle));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:The theme toggle is always reachable
+    // @scenario specs/behaviours/responsive.feature: The theme toggle is always reachable
     Then("the theme toggle button is present in the DOM and clickable", () => {
       const toggle = screen.getByRole("button", {
         name: /Switch to (light|dark) theme/,
@@ -161,7 +159,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
     // jsdom lays nothing out, so the fit is approximated structurally: an
     // unbroken string such as a credential ID can only stay inside a narrow
     // viewport when the CV's main region lets long words wrap.
-    // @covers specs/apps/wahidyankf-www/behaviours/responsive.feature:The CV page reflows without horizontal scrolling on a mobile viewport
+    // @scenario specs/behaviours/responsive.feature: The CV page reflows without horizontal scrolling on a mobile viewport
     Then("the page content fits within the viewport width", () => {
       expect(screen.getByRole("main").className).toContain("wrap-break-word");
     });

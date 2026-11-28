@@ -18,16 +18,16 @@ policies:
   # and e2e (Playwright).
   behaviour:
     corpus:
-      - specs/apps/wahidyankf-www/behaviours
+      - specs/behaviours
     levels:
       unit:
         - src/**/*.unit.test.ts
         - src/**/*.unit.test.tsx
         - tests/bdd/**/*.ts
         - tests/bdd/**/*.tsx
+        - tests/integration/cv-pdf.integration.test.ts
       integration:
         - tests/integration/**/*.ts
-        - tests/bdd/env-loader.steps.ts
         - tests/bdd/tier-env.behaviour.test.ts
       e2e:
         - e2e/tests/steps/**/*.ts

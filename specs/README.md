@@ -1,7 +1,7 @@
 # wahidyankf-www Specifications
 
 The canonical as-built boundaries for `wahidyankf-www` live in [architecture.md](architecture.md), and its executable
-behaviour lives in [behaviours/](behaviours/README.md). Eleven feature files carry the executable scenarios.
+behaviour lives in [behaviours/](behaviours/README.md). Ten feature files carry the executable scenarios.
 
 The owner application hosts Unit and Integration adapters. `e2e/` owns the browser adapter and depends one-way on the
 owner; it owns no feature files.
@@ -12,18 +12,19 @@ Three adapters run against this corpus, and they do not all reach the same scena
 
 - **Unit behaviour**
   - Where: `tests/bdd/`
-  - Reaches: All 53 expanded scenarios, with injected seams for OS-facing dependencies.
+  - Reaches: All 47 expanded scenarios, with injected seams for OS-facing dependencies.
 - **Local integration**
   - Where: `tests/integration/` + shared adapters
-  - Reaches: All 15 local-boundary scenarios against isolated real resources.
+  - Reaches: All 9 local-boundary scenarios against isolated real resources.
 - **Browser E2E**
   - Where: `e2e/tests/steps/`
   - Reaches: All 38 browser-observable scenarios against the served static export.
 
 Scenario-level `@integration-exempt` and `@e2e-exempt` tags document genuine boundary mismatches and name an alternative
 npm script plus scenario. Either or both tags may annotate a scenario when each exemption is independently documented.
-Static compliance rejects missing, malformed, broad, and operationally motivated exemptions; the semantic implementation
-review verifies their substance and confirms Unit remains implemented.
+`./rhino behaviour coverage validate` rejects missing and malformed exemptions, and any exemption that sits beside a
+binding at the same level. The semantic implementation review verifies their substance and confirms Unit remains
+implemented.
 
 ## Targets
 
@@ -38,9 +39,6 @@ npm run test:coverage:unit
 
 # The integration adapter reaches the 99% line floor.
 npm run test:coverage:integration
-
-# Browser corpus, exemptions, and bindings are complete.
-npm run test:coverage:behaviour:e2e
 
 # The browser suite passes against the served static export.
 npm run test:e2e

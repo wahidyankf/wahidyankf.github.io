@@ -27,9 +27,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 
 // DOM cleanup runs after each scenario, so Then observes the accessibility
 // evidence produced by the page render in When.
-const feature = await loadFeature(
-  path.resolve(process.cwd(), "specs/apps/wahidyankf-www/behaviours/accessibility.feature"),
-);
+const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/accessibility.feature"));
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
@@ -45,7 +43,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(HomeContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:Home page has zero axe-core WCAG 2.1 AA violations
+    // @scenario specs/behaviours/accessibility.feature: Home page has zero axe-core WCAG 2.1 AA violations
     Then("an axe-core scan against WCAG 2.1 AA reports zero violations", async () => {
       const results = await axe.run(screen.getByRole("main"), {
         runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
@@ -60,7 +58,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(CvContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:CV page has zero axe-core WCAG 2.1 AA violations
+    // @scenario specs/behaviours/accessibility.feature: CV page has zero axe-core WCAG 2.1 AA violations
     Then("an axe-core scan against WCAG 2.1 AA reports zero violations", async () => {
       const results = await axe.run(screen.getByRole("main"), {
         runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
@@ -84,7 +82,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       }
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:Every page has exactly one H1
+    // @scenario specs/behaviours/accessibility.feature: Every page has exactly one H1
     Then("each of those pages has exactly one H1 element", () => {
       expect(headingCounts).toEqual([1, 1, 1]);
     });
@@ -105,7 +103,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       expect(toggle).toBeInTheDocument();
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:Interactive controls expose accessible names
+    // @scenario specs/behaviours/accessibility.feature: Interactive controls expose accessible names
     And("every navigation link exposes link text or an aria-label", () => {
       const desktopNav = screen.getByTestId("desktop-nav");
       for (const name of ["Home", "CV", "Independent Projects"]) {
@@ -122,7 +120,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     // React hoists the page's <title> into the document head, so the title
     // read here is the one a browser tab and a screen reader announce.
-    // @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:An unknown page says in its title that it was not found
+    // @scenario specs/behaviours/accessibility.feature: An unknown page says in its title that it was not found
     Then("the page title says the page was not found", () => {
       expect(document.title).toMatch(/^Page not found \| /);
     });

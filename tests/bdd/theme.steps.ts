@@ -7,7 +7,7 @@ import { ThemeToggle } from "@/features/ui/shell";
 
 // DOM cleanup runs after each scenario. Navigation and reload actions perform
 // any remount they imply; Then only observes the resulting DOM or persistence.
-const feature = await loadFeature(path.resolve(process.cwd(), "specs/apps/wahidyankf-www/behaviours/theme.feature"));
+const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/theme.feature"));
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
@@ -30,7 +30,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       expect(document.documentElement.classList.contains("light-theme")).toBe(false);
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/theme.feature:Default theme is dark
+    // @scenario specs/behaviours/theme.feature: Default theme is dark
     And('the theme toggle aria-label is "Switch to light theme"', () => {
       expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeInTheDocument();
     });
@@ -50,7 +50,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       expect(document.documentElement.classList.contains("light-theme")).toBe(true);
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/theme.feature:Clicking the toggle switches to light theme
+    // @scenario specs/behaviours/theme.feature: Clicking the toggle switches to light theme
     And('the theme toggle aria-label is "Switch to dark theme"', () => {
       expect(screen.getByRole("button", { name: "Switch to dark theme" })).toBeInTheDocument();
     });
@@ -72,7 +72,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(ThemeToggle));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/theme.feature:Theme persists across navigation
+    // @scenario specs/behaviours/theme.feature: Theme persists across navigation
     Then('the html element still has the "light-theme" class', () => {
       expect(document.documentElement.classList.contains("light-theme")).toBe(true);
     });
@@ -97,7 +97,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(ThemeToggle));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/theme.feature:Theme choice persists across reloads
+    // @scenario specs/behaviours/theme.feature: Theme choice persists across reloads
     Then('the html element still has the "light-theme" class', () => {
       expect(document.documentElement.classList.contains("light-theme")).toBe(true);
     });

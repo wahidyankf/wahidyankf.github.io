@@ -14,7 +14,7 @@ Then('the html element has no "light-theme" class', async ({ page }) => {
   expect(hasClass).toBe(false);
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/theme.feature:Default theme is dark
+// @scenario specs/behaviours/theme.feature: Default theme is dark
 Then('the theme toggle aria-label is "Switch to light theme"', async ({ page }) => {
   await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
 });
@@ -27,7 +27,7 @@ Then('the html element has the "light-theme" class', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("light-theme"))).toBe(true);
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/theme.feature:Clicking the toggle switches to light theme
+// @scenario specs/behaviours/theme.feature: Clicking the toggle switches to light theme
 Then('the theme toggle aria-label is "Switch to dark theme"', async ({ page }) => {
   await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
 });
@@ -37,8 +37,8 @@ When("the visitor navigates to the CV page", async ({ page }) => {
   await page.waitForLoadState("load");
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/theme.feature:Theme persists across navigation
-// @covers specs/apps/wahidyankf-www/behaviours/theme.feature:Theme choice persists across reloads
+// @scenario specs/behaviours/theme.feature: Theme persists across navigation
+// @scenario specs/behaviours/theme.feature: Theme choice persists across reloads
 Then('the html element still has the "light-theme" class', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("light-theme"))).toBe(true);
 });

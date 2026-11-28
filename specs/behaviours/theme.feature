@@ -9,6 +9,7 @@ Feature: Theme toggle
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Default theme is dark
   @integration-exempt
+  # Behaviour: GH-005
   Scenario: Default theme is dark
     When a visitor opens the home page for the first time
     Then the html element has no "light-theme" class
@@ -16,6 +17,7 @@ Feature: Theme toggle
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Clicking the toggle switches to light theme
   @integration-exempt
+  # Behaviour: GH-005
   Scenario: Clicking the toggle switches to light theme
     When a visitor opens the home page
     And the visitor clicks the theme toggle
@@ -24,6 +26,7 @@ Feature: Theme toggle
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Theme persists across navigation
   @integration-exempt
+  # Behaviour: GH-005
   Scenario: Theme persists across navigation
     When a visitor opens the home page
     And the visitor clicks the theme toggle
@@ -32,6 +35,7 @@ Feature: Theme toggle
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Theme choice persists across reloads
   @integration-exempt
+  # Behaviour: GH-005
   Scenario: Theme choice persists across reloads
     When a visitor opens the home page
     And the visitor clicks the theme toggle

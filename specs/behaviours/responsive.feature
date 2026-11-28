@@ -9,6 +9,7 @@ Feature: Responsive layout across viewports
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Desktop viewport shows a fixed left sidebar
   @integration-exempt
+  # Behaviour: GH-006
   Scenario: Desktop viewport shows a fixed left sidebar
     When a visitor opens the home page at 1440 by 900 viewport
     Then a left sidebar is visible with Home, CV, and Independent Projects links
@@ -16,6 +17,7 @@ Feature: Responsive layout across viewports
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Tablet viewport hides the sidebar and renders a bottom tab bar
   @integration-exempt
+  # Behaviour: GH-006
   Scenario: Tablet viewport hides the sidebar and renders a bottom tab bar
     When a visitor opens the home page at 768 by 1024 viewport
     Then no left sidebar is visible
@@ -23,6 +25,7 @@ Feature: Responsive layout across viewports
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / Mobile viewport hides the sidebar and renders a bottom tab bar
   @integration-exempt
+  # Behaviour: GH-006
   Scenario: Mobile viewport hides the sidebar and renders a bottom tab bar
     When a visitor opens the home page at 375 by 812 viewport
     Then no left sidebar is visible
@@ -30,12 +33,14 @@ Feature: Responsive layout across viewports
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / The theme toggle is always reachable
   @integration-exempt
+  # Behaviour: GH-006
   Scenario: The theme toggle is always reachable
     When a visitor opens the home page at any viewport
     Then the theme toggle button is present in the DOM and clickable
 
   # Exemption(integration): Browser-rendered behaviour has no local resource boundary; alternative-proof: wahidyankf-www-e2e:test:e2e / The CV page reflows without horizontal scrolling on a mobile viewport
   @integration-exempt
+  # Behaviour: GH-006
   Scenario: The CV page reflows without horizontal scrolling on a mobile viewport
     When a visitor opens the CV page at 375 by 812 viewport
     Then the page content fits within the viewport width

@@ -24,7 +24,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 
 // DOM cleanup runs after each scenario, so assertion steps inspect the state
 // produced by the preceding action instead of remounting their subject.
-const feature = await loadFeature(path.resolve(process.cwd(), "specs/apps/wahidyankf-www/behaviours/search.feature"));
+const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/search.feature"));
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
@@ -46,7 +46,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       fireEvent.change(input, { target: { value: "TypeScript" } });
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/search.feature:Typing a term updates the URL query string
+    // @scenario specs/behaviours/search.feature: Typing a term updates the URL query string
     Then("the URL becomes /?search=TypeScript", () => {
       expect(mockPush).toHaveBeenCalledWith("/?search=TypeScript");
     });
@@ -58,7 +58,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(HomeContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/search.feature:Matching content is highlighted with a yellow mark
+    // @scenario specs/behaviours/search.feature: Matching content is highlighted with a yellow mark
     Then('the matching pill wraps "TypeScript" in a mark element', () => {
       const marks = Array.from(document.querySelectorAll("mark"));
       expect(marks.some((mark) => /TypeScript/i.test(mark.textContent ?? ""))).toBe(true);
@@ -71,7 +71,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(HomeContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/search.feature:Non-matching About Me shows a placeholder
+    // @scenario specs/behaviours/search.feature: Non-matching About Me shows a placeholder
     Then('the About Me card shows "No matching content in the About Me section."', () => {
       expect(screen.getByText("No matching content in the About Me section.")).toBeInTheDocument();
     });
@@ -87,7 +87,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       fireEvent.click(screen.getByRole("button", { name: "TypeScript" }));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/search.feature:Clicking a skill pill navigates to the CV with scrollTop
+    // @scenario specs/behaviours/search.feature: Clicking a skill pill navigates to the CV with scrollTop
     Then("the URL becomes /cv?search=TypeScript&scrollTop=true", () => {
       expect(mockPush).toHaveBeenCalledWith("/cv?search=TypeScript&scrollTop=true");
     });

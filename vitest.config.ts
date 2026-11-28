@@ -77,11 +77,7 @@ export default defineConfig({
         test: {
           name: "integration",
           testTimeout: TEST_TIMEOUT_MS,
-          include: [
-            "tests/integration/**/*.{ts,tsx}",
-            "tests/bdd/env-loader.steps.ts",
-            "tests/bdd/tier-env.behaviour.test.ts",
-          ],
+          include: ["tests/integration/**/*.{ts,tsx}", "tests/bdd/tier-env.behaviour.test.ts"],
           exclude: ["node_modules"],
           env: { WAHIDYANKF_WWW_BEHAVIOUR_TEST_LAYER: "integration" },
           environment: "node",

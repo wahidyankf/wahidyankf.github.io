@@ -2,7 +2,7 @@
  * Step definitions for the CV export feature, bound at the local integration
  * boundary.
  *
- * Covers: specs/apps/wahidyankf-www/behaviours/cv-export.feature
+ * Covers: specs/behaviours/cv-export.feature
  *
  * This is the one binding in the application that runs against the real
  * filesystem rather than a DOM. It lives under `tests/integration/` and not
@@ -24,9 +24,7 @@ import { buildCvPdfDocument } from "@/features/cv/core/pdf";
 import { renderCvPdf } from "@/features/cv/shell/pdf";
 import { behaviourTestLayer } from "../bdd/test-layer";
 
-const feature = await loadFeature(
-  path.resolve(process.cwd(), "specs/apps/wahidyankf-www/behaviours/cv-export.feature"),
-);
+const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/cv-export.feature"));
 
 /**
  * Creates a throwaway output directory and hands back the path the export
@@ -152,7 +150,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     let output: ReturnType<typeof outputFixture>;
     let contents: Buffer;
 
-    // @covers specs/apps/wahidyankf-www/behaviours/cv-export.feature:Generating the CV writes a PDF to the local filesystem
+    // @scenario specs/behaviours/cv-export.feature: Generating the CV writes a PDF to the local filesystem
     Given("the application CV record contains at least one entry", () => {
       expect(cvData.length).toBeGreaterThan(0);
     });
@@ -177,7 +175,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     let missingFile: string;
     let failure: unknown;
 
-    // @covers specs/apps/wahidyankf-www/behaviours/cv-export.feature:Generating the CV reports an unwritable output location
+    // @scenario specs/behaviours/cv-export.feature: Generating the CV reports an unwritable output location
     Given("the configured CV output directory does not exist", () => {
       const fixture = outputFixture();
       // Created and immediately removed, rather than simply naming a path

@@ -35,8 +35,8 @@ push.
 
 ## Specifications
 
-The canonical Gherkin corpus is [specs/apps/wahidyankf-www/behaviours/](specs/apps/wahidyankf-www/behaviours/README.md),
-and the as-built C4 model is [specs/apps/wahidyankf-www/architecture.md](specs/apps/wahidyankf-www/architecture.md).
+The canonical Gherkin corpus is [specs/behaviours/](specs/behaviours/README.md), and the as-built C4 model is
+[specs/architecture.md](specs/architecture.md).
 
 Three adapters bind that one corpus across the owner and dedicated E2E projects. Which adapter a scenario reaches is a
 property of the boundary it touches:
@@ -48,8 +48,8 @@ property of the boundary it touches:
 - **Browser**, `e2e/tests/steps/` — Playwright against the static export served locally, with no Docker involved.
 
 The shared env, port, and CV adapters execute once per Unit and Integration project with a boundary-specific driver.
-Static compliance requires exactly one Unit marker for every scenario, exactly one Integration marker for every
-non-exempt scenario, and no Integration marker for an exempt scenario.
+`./rhino behaviour coverage validate` requires a unit binding for every scenario, and an integration binding or a valid
+exemption for each one. It rejects a stale exemption, one that sits beside a binding at the same level.
 
 ## Browser exemptions
 
@@ -59,13 +59,13 @@ alternative proof. Browser-rendered scenarios use `@integration-exempt` for the 
 annotate one scenario when each omitted boundary is independently justified and Unit supplies substantive proof.
 
 ```bash
-npm run test:coverage:behaviour:e2e
 npm run install:e2e
 npm run test:e2e
 ```
 
-No skip baseline exists. Static compliance rejects legacy layer tags, malformed or broad exemptions, unconditional
-Playwright skips, direct journey specs, undefined bindings, and unused steps.
+No skip baseline exists. `npm run test:behaviour:coverage` rejects malformed and stale exemptions and bindings that name
+no scenario. `npm run test:e2e` fails on an unconditional Playwright skip or focus marker, and Playwright generation
+rejects undefined or unused bindings.
 
 ## Coverage
 

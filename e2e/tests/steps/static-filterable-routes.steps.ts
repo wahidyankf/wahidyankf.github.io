@@ -26,7 +26,7 @@ Then('the "Head of Engineering - Hijra Bank" entry is visible', async ({ page })
   await expect(page.getByText("Head of Engineering - Hijra Bank")).toBeVisible();
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/static-filterable-routes.feature:Search-filtered portfolio routes are static yet still filterable
+// @scenario specs/behaviours/static-filterable-routes.feature: Search-filtered portfolio routes are static yet still filterable
 Then('the "Database Design Fundamentals for Software Engineers" entry is hidden', async ({ page }) => {
   await expect(page.getByText("Database Design Fundamentals for Software Engineers")).not.toBeVisible();
 });
@@ -45,7 +45,7 @@ When("a visitor requests every public portfolio page", async ({ page }) => {
   );
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/static-filterable-routes.feature:Public portfolio routes are available from the production server
+// @scenario specs/behaviours/static-filterable-routes.feature: Public portfolio routes are available from the production server
 Then("each public portfolio page responds with a successful HTML document", async () => {
   expect(publicPortfolioPageResponses).toEqual(
     publicPortfolioPages.map((pathname) =>
@@ -75,7 +75,7 @@ Then("robots permits crawling and names the canonical sitemap", async () => {
   expect(robotsText).toContain("Sitemap: https://wahidyankf.com/sitemap.xml");
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/static-filterable-routes.feature:Crawlers receive discovery directives for every public route
+// @scenario specs/behaviours/static-filterable-routes.feature: Crawlers receive discovery directives for every public route
 Then("the sitemap lists every public portfolio route", async () => {
   for (const route of publicPortfolioRoutes.slice(0, 3)) {
     expect(sitemapText).toContain(`https://wahidyankf.com${route === "/" ? "" : route}`);

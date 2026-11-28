@@ -7,7 +7,7 @@ import { defineBddConfig } from "playwright-bdd";
 // when it is unset, and "local" is the one tier whose stray-file guard is skipped — so an unset
 // APP_ENV here would let Next.js auto-load a developer's real .env.local and hand the suite their
 // own environment instead of test fixtures. The contract those two sentences describe is specified
-// in specs/apps/wahidyankf-www/behaviours/tier-env-loading.feature.
+// in specs/behaviours/tier-env-loading.feature.
 process.env.APP_ENV = "test";
 
 async function allocateRunPort(): Promise<number> {
@@ -41,7 +41,7 @@ process.env.WAHIDYANKF_WWW_E2E_RUN_PORT = String(e2ePort);
 process.env.WAHIDYANKF_WWW_PORT = String(e2ePort);
 
 const testDir = defineBddConfig({
-  featuresRoot: "../specs/apps/wahidyankf-www/behaviours",
+  featuresRoot: "../specs/behaviours",
   steps: "./tests/steps/**/*.ts",
   tags: "not @e2e-exempt",
 });

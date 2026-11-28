@@ -23,7 +23,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 // Vitest Cucumber registers each step as a test inside one scenario describe.
 // The behaviour setup deliberately defers DOM cleanup to AfterEachScenario so
 // When can invoke the component and Then can observe that exact render.
-const feature = await loadFeature(path.resolve(process.cwd(), "specs/apps/wahidyankf-www/behaviours/home.feature"));
+const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/home.feature"));
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
@@ -39,7 +39,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(HomeContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/home.feature:Home renders the welcome heading
+    // @scenario specs/behaviours/home.feature: Home renders the welcome heading
     Then('the H1 shows "Welcome to My Portfolio"', () => {
       expect(
         screen.getByRole("heading", {
@@ -56,7 +56,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(HomeContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/home.feature:Home renders the About Me card
+    // @scenario specs/behaviours/home.feature: Home renders the About Me card
     Then("an About Me card is visible", () => {
       expect(screen.getByRole("heading", { name: "About Me" })).toBeInTheDocument();
     });
@@ -80,7 +80,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       expect(screen.getByText("Top Programming Languages Used in The Last 5 Years")).toBeInTheDocument();
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/home.feature:Home renders the Skills & Expertise card with three subsections
+    // @scenario specs/behaviours/home.feature: Home renders the Skills & Expertise card with three subsections
     And('the card has a "Top Frameworks & Libraries Used in The Last 5 Years" subsection', () => {
       expect(screen.getByText("Top Frameworks & Libraries Used in The Last 5 Years")).toBeInTheDocument();
     });
@@ -100,7 +100,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       expect(screen.getByRole("link", { name: "View My CV" })).toHaveAttribute("href", "/cv");
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/home.feature:Home renders the Quick Links card with two internal links
+    // @scenario specs/behaviours/home.feature: Home renders the Quick Links card with two internal links
     And('the card contains a "Browse My Independent Projects" link to /personal-projects', () => {
       expect(
         screen.getByRole("link", {
@@ -120,7 +120,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       expect(screen.getByRole("heading", { name: "Connect With Me" })).toBeInTheDocument();
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/home.feature:Home renders the Connect With Me card with five external links
+    // @scenario specs/behaviours/home.feature: Home renders the Connect With Me card with five external links
     And("the card has Github, GithubOrg, Linkedin, Website, and Email links", () => {
       const heading = screen.getByRole("heading", {
         name: "Connect With Me",

@@ -147,7 +147,6 @@ file when the tier is anything other than `local`. The E2E adapter pins its tier
 | ----------------------------------------------------------------- | -------------------------------------------- |
 | [accessibility.feature](behaviours/accessibility.feature)         | `app-shell`, and every page it frames        |
 | [cv.feature](behaviours/cv.feature)                               | `cv`                                         |
-| [env-loader.feature](behaviours/env-loader.feature)               | `env/core`                                   |
 | [home.feature](behaviours/home.feature)                           | `home`                                       |
 | [personal-projects.feature](behaviours/personal-projects.feature) | `personal-projects`                          |
 | [responsive.feature](behaviours/responsive.feature)               | `app-shell`                                  |
