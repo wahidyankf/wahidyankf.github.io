@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   parseDate,
   calculateDuration,
@@ -7,6 +7,18 @@ import {
   getTopSkillsLastFiveYears,
   type CVEntry,
 } from "./data";
+
+// Every test runs against one fixed clock, so the "Present" end dates the module reads are deterministic.
+const FIXED_NOW = new Date(2026, 10, 28, 12);
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(FIXED_NOW);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("data.ts functions", () => {
   describe("parseDate", () => {
@@ -49,10 +61,10 @@ describe("data.ts functions", () => {
   describe("calculateTotalDuration", () => {
     it("should calculate total duration correctly for the entire work experience, ignoring overlaps and counting partial months", () => {
       const periods = [
-        { start: new Date(2017, 9, 1), end: new Date() }, // October 2017 to present
+        { start: new Date(2017, 9, 1), end: new Date(FIXED_NOW) }, // October 2017 to present
       ];
       const result = calculateTotalDuration(periods);
-      const currentDate = new Date();
+      const currentDate = new Date(FIXED_NOW);
       const expectedMonths = (currentDate.getFullYear() - 2017) * 12 + (currentDate.getMonth() - 9) + 1; // +1 to include both start and end months
       expect(result).toBe(expectedMonths);
     });

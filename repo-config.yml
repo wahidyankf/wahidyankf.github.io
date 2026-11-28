@@ -25,10 +25,8 @@ policies:
         - src/**/*.unit.test.tsx
         - tests/bdd/**/*.ts
         - tests/bdd/**/*.tsx
-        - tests/integration/cv-pdf.integration.test.ts
       integration:
         - tests/integration/**/*.ts
-        - tests/bdd/tier-env.behaviour.test.ts
         - e2e/tests/steps/**/*.ts
       e2e:
         - e2e/tests/steps/**/*.ts

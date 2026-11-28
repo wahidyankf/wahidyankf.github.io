@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+
+const routesDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/routes");
 
 const routes = [
   { pathname: "/", source: "index.tsx" },
@@ -14,7 +17,7 @@ const awaitsSearchParams = /\bawait\s+searchParams\b/;
 describe("static portfolio routes", () => {
   for (const route of routes) {
     it(`${route.pathname} neither declares nor awaits searchParams`, () => {
-      const source = readFileSync(resolve(__dirname, route.source), "utf8");
+      const source = readFileSync(path.resolve(routesDirectory, route.source), "utf8");
 
       expect({
         declaresSearchParams: declaresSearchParams.test(source),

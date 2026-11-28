@@ -62,9 +62,8 @@ export default defineConfig({
         test: {
           name: "behaviour-unit",
           testTimeout: TEST_TIMEOUT_MS,
-          include: ["tests/bdd/**/*.{ts,tsx}", "tests/integration/cv-pdf.integration.test.ts"],
-          exclude: ["tests/bdd/test-layer.ts", "node_modules"],
-          env: { WAHIDYANKF_WWW_BEHAVIOUR_TEST_LAYER: "unit" },
+          include: ["tests/bdd/**/*.{ts,tsx}"],
+          exclude: ["node_modules"],
           environment: "jsdom",
           setupFiles: ["./src/test/behaviour-setup.ts"],
         },
@@ -77,9 +76,8 @@ export default defineConfig({
         test: {
           name: "integration",
           testTimeout: TEST_TIMEOUT_MS,
-          include: ["tests/integration/**/*.{ts,tsx}", "tests/bdd/tier-env.behaviour.test.ts"],
+          include: ["tests/integration/**/*.{ts,tsx}"],
           exclude: ["node_modules"],
-          env: { WAHIDYANKF_WWW_BEHAVIOUR_TEST_LAYER: "integration" },
           environment: "node",
         },
       },

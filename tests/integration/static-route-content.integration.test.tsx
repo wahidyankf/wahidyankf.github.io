@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { ComponentType, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { Route as IndexRoute } from "./index";
-import { Route as CvRoute } from "./cv";
-import { Route as ProjectsRoute } from "./personal-projects";
+import { Route as IndexRoute } from "@/routes/index";
+import { Route as CvRoute } from "@/routes/cv";
+import { Route as ProjectsRoute } from "@/routes/personal-projects";
+
+const routesDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/routes");
 
 /**
  * Every route file in this directory exports its page through `component`,
@@ -66,8 +69,8 @@ const routes = [
 describe("static portfolio route content", () => {
   for (const route of routes) {
     it(`${route.pathname} renders visible content before browser query seeding`, () => {
-      const source = readFileSync(resolve(__dirname, route.source), "utf8");
-      const contentSource = readFileSync(resolve(__dirname, route.contentSource), "utf8");
+      const source = readFileSync(path.resolve(routesDirectory, route.source), "utf8");
+      const contentSource = readFileSync(path.resolve(routesDirectory, route.contentSource), "utf8");
 
       expect(source).not.toContain("Suspense");
       expect(contentSource).not.toContain("useSearchParams");
