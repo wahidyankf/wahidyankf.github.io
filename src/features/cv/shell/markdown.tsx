@@ -4,17 +4,20 @@ import { HighlightText } from "@/features/ui/shell";
 export const parseMarkdownLinks = (text: string, searchTerm: string): React.ReactNode => {
   const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
   const parts = text.split(linkRegex);
+  // A key is each part's offset in the split output, not its array index. Every link has non-empty text and URL, so
+  // no two plain-text parts, and no two link texts, start at the same offset.
+  let offset = 0;
 
   return parts.map((part, index) => {
+    const start = offset;
+    offset += part.length;
     if (index % 3 === 1) {
       // This is the link text
       const linkText = part;
       const linkUrl = parts[index + 1];
-      // Array indices are positional here: split() parts keep their order and
-      // the same link text may appear twice, so the index is the identity.
       return (
         <a
-          key={index}
+          key={`link-${start}`}
           href={linkUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -25,9 +28,7 @@ export const parseMarkdownLinks = (text: string, searchTerm: string): React.Reac
       );
     } else if (index % 3 === 0) {
       // This is regular text
-      // Array indices are positional here: split() parts keep their order and
-      // the same text may appear twice, so the index is the identity.
-      return <HighlightText key={index} text={part} searchTerm={searchTerm} />;
+      return <HighlightText key={`text-${start}`} text={part} searchTerm={searchTerm} />;
     }
     return null;
   });

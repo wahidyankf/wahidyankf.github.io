@@ -86,9 +86,7 @@ vi.mock("@/features/cv/core/data", () => ({
   calculateTotalDuration: vi.fn(() => 12),
 }));
 
-const feature = await loadFeature(
-  path.resolve(process.cwd(), "specs/apps/wahidyankf-www/behaviours/static-filterable-routes.feature"),
-);
+const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/static-filterable-routes.feature"));
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(() => {
@@ -118,7 +116,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       expect(within(getRenderedCv()).getByText("Head of Engineering - Hijra Bank")).toBeVisible();
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/static-filterable-routes.feature:Search-filtered portfolio routes are static yet still filterable
+    // @scenario specs/behaviours/static-filterable-routes.feature: Search-filtered portfolio routes are static yet still filterable
     And('the "Database Design Fundamentals for Software Engineers" entry is hidden', () => {
       expect(
         within(getRenderedCv()).queryByText("Database Design Fundamentals for Software Engineers"),
@@ -133,7 +131,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       );
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/static-filterable-routes.feature:Public portfolio routes are available from the production server
+    // @scenario specs/behaviours/static-filterable-routes.feature: Public portfolio routes are available from the production server
     Then("each public portfolio page responds with a successful HTML document", () => {
       expect(renderedStaticPortfolioPages).toHaveLength(publicPortfolioPages.length);
       for (const [index, page] of renderedStaticPortfolioPages.entries()) {
@@ -155,7 +153,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       });
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/static-filterable-routes.feature:Crawlers receive discovery directives for every public route
+    // @scenario specs/behaviours/static-filterable-routes.feature: Crawlers receive discovery directives for every public route
     And("the sitemap lists every public portfolio route", () => {
       expect(crawlerSitemap).toEqual(
         expect.arrayContaining([

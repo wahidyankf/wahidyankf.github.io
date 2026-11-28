@@ -59,6 +59,29 @@ describe("Root route head", () => {
   });
 });
 
+function scriptBody(entry: unknown): string | undefined {
+  if (typeof entry !== "object" || entry === null) {
+    return undefined;
+  }
+  const children = (entry as Record<string, unknown>).children;
+  return typeof children === "string" ? children : undefined;
+}
+
+describe("Root route head scripts", () => {
+  it("loads the theme script and the analytics tags from the head, in that order", async () => {
+    const scripts = (await headResult()).scripts ?? [];
+    const [theme, gtagLoader, gtagConfig, gtm] = scripts;
+    expect(scripts).toHaveLength(4);
+    expect(scriptBody(theme)).toContain("light-theme");
+    expect(gtagLoader).toMatchObject({
+      src: "https://www.googletagmanager.com/gtag/js?id=G-0F62KPYGM3",
+      async: true,
+    });
+    expect(scriptBody(gtagConfig)).toContain("gtag('config', 'G-0F62KPYGM3')");
+    expect(scriptBody(gtm)).toContain("GTM-THSDKWSZ");
+  });
+});
+
 describe("Root route document", () => {
   it("frames every page with the theme toggle and the page content", async () => {
     const router = createRouter({

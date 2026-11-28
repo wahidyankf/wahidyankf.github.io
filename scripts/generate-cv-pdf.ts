@@ -1,16 +1,30 @@
 import fs from "node:fs";
-import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { cvData } from "../src/features/cv/core/data";
 import { buildCvPdfDocument } from "../src/features/cv/core/pdf";
 import { renderCvPdf } from "../src/features/cv/shell/pdf";
 
-const OUTPUT_PATH = path.resolve(__dirname, "../public/wahidyankf-kresna-fridayoka-cv.pdf");
+/** Renders the CV and pipes it into the stream `createStream` opens at `outputPath`, then reports where it wrote it. */
+export function generateCvPdf(
+  outputPath: string,
+  createStream: (path: string) => NodeJS.WritableStream,
+  log: (line: string) => void,
+): void {
+  const document = buildCvPdfDocument(cvData);
+  const pdf = renderCvPdf(document);
+  pdf.pipe(createStream(outputPath));
 
-const document = buildCvPdfDocument(cvData);
-const pdf = renderCvPdf(document);
-pdf.pipe(fs.createWriteStream(OUTPUT_PATH));
+  // This is a build script invoked by `generate:cv-pdf`. Stdout is how it tells
+  // the operator which file it wrote, so silencing it would make a successful
+  // run indistinguishable from one that produced nothing.
+  log(`Generated CV PDF at ${outputPath}`);
+}
 
-// This is a build script invoked by `generate:cv-pdf`. Stdout is how it tells
-// the operator which file it wrote, so silencing it would make a successful
-// run indistinguishable from one that produced nothing.
-console.log(`Generated CV PDF at ${OUTPUT_PATH}`);
+// The script runs only when this file is the entry point, so a test can import the module without writing the CV.
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  generateCvPdf(
+    fileURLToPath(new URL("../public/wahidyankf-kresna-fridayoka-cv.pdf", import.meta.url)),
+    fs.createWriteStream,
+    console.log,
+  );
+}

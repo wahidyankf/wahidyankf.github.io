@@ -7,26 +7,310 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: "pr-quality-gate-${{ github.event.pull_request.number }}"
+  cancel-in-progress: true
+
 jobs:
-  quality-gate:
+  typecheck:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .node-version
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Lint
-        run: npm run lint
-      - name: Unit tests with coverage
-        run: npm run test:coverage:unit
-      - name: Static prerender
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry typecheck
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry lint
+
+  verify-clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry verify-clean
+
+  test-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry test-unit
+
+  test-bdd-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry test-bdd-unit
+
+  coverage-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry coverage-unit
+
+  test-behaviour-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry test-behaviour-coverage
+
+  behaviour-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry behaviour-rules
+
+  md-mermaid:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry md-mermaid
+
+  test-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium for the browser integration run
+        run: npx playwright install --with-deps chromium
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry test-integration
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry build
+
+  validate-static-routes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Prerender the site (the route check reads its output)
         run: npm run build
-      - name: Validate static routes
-        run: npm run validate:static-routes
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry validate-static-routes
+
+  wiring:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry wiring
+
+  commit-range-lint:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_SAFETY_BASE: ${{ github.event.pull_request.base.sha }}
+      PUBLIC_SAFETY_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry commit-range-lint
+
+  leak-scan-range:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_SAFETY_BASE: ${{ github.event.pull_request.base.sha }}
+      PUBLIC_SAFETY_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry leak-scan-range
+
+  leak-scan-tree:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry leak-scan-tree
+
+  leak-scan-messages:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_SAFETY_MESSAGE: |
+        ${{ github.event.pull_request.title }}
+
+        ${{ github.event.pull_request.body }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry leak-scan-messages
+
+  quality-gate:
+    name: quality-gate
+    if: always()
+    needs:
+      - typecheck
+      - lint
+      - verify-clean
+      - test-unit
+      - test-bdd-unit
+      - coverage-unit
+      - test-behaviour-coverage
+      - behaviour-rules
+      - md-mermaid
+      - test-integration
+      - build
+      - validate-static-routes
+      - wiring
+      - commit-range-lint
+      - leak-scan-range
+      - leak-scan-tree
+      - leak-scan-messages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every gate to pass
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          printf '%s' "$NEEDS" | jq -e 'length > 0 and all(.[]; .result == "success")'

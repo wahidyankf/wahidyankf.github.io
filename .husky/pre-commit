@@ -1,1 +1,10 @@
-npx lint-staged
+#!/usr/bin/env bash
+# Dispatches the pre-commit surface through the runner. The surface holds staged-file formatting only (C6).
+set -euo pipefail
+
+# Husky puts the relative node_modules/.bin on PATH. The formatter runs in a snapshot of the index, outside this
+# checkout, where that relative entry finds nothing, so the absolute path is supplied.
+PATH="${PWD}/node_modules/.bin:${PATH}"
+export PATH
+
+exec npx --no tsx scripts/gate.ts run --surface pre-commit

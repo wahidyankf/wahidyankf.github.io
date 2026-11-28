@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   parseDate,
   calculateDuration,
@@ -7,6 +7,18 @@ import {
   getTopSkillsLastFiveYears,
   type CVEntry,
 } from "./data";
+
+// Every test runs against one fixed clock, so the "Present" end dates the module reads are deterministic.
+const FIXED_NOW = new Date(2026, 10, 28, 12);
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(FIXED_NOW);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("data.ts functions", () => {
   describe("parseDate", () => {
@@ -49,10 +61,10 @@ describe("data.ts functions", () => {
   describe("calculateTotalDuration", () => {
     it("should calculate total duration correctly for the entire work experience, ignoring overlaps and counting partial months", () => {
       const periods = [
-        { start: new Date(2017, 9, 1), end: new Date() }, // October 2017 to present
+        { start: new Date(2017, 9, 1), end: new Date(FIXED_NOW) }, // October 2017 to present
       ];
       const result = calculateTotalDuration(periods);
-      const currentDate = new Date();
+      const currentDate = new Date(FIXED_NOW);
       const expectedMonths = (currentDate.getFullYear() - 2017) * 12 + (currentDate.getMonth() - 9) + 1; // +1 to include both start and end months
       expect(result).toBe(expectedMonths);
     });
@@ -214,5 +226,15 @@ describe("data.ts functions", () => {
       // A window-clipped duration could never exceed 60 months.
       expect(topSkill.duration).toBeGreaterThan(60);
     });
+  });
+});
+
+describe("data.ts edge cases", () => {
+  it("counts no months when every period ends before it starts", () => {
+    expect(calculateTotalDuration([{ start: new Date(2022, 6, 1), end: new Date(2020, 0, 1) }])).toBe(0);
+  });
+
+  it("skips an entry whose period has no end to read", () => {
+    expect(getTopSkillsLastFiveYears([{ period: "January 2020", skills: ["Go"] }])).toEqual([]);
   });
 });

@@ -7,7 +7,7 @@ import { defineBddConfig } from "playwright-bdd";
 // when it is unset, and "local" is the one tier whose stray-file guard is skipped — so an unset
 // APP_ENV here would let Next.js auto-load a developer's real .env.local and hand the suite their
 // own environment instead of test fixtures. The contract those two sentences describe is specified
-// in specs/apps/wahidyankf-www/behaviours/tier-env-loading.feature.
+// in specs/behaviours/tier-env-loading.feature.
 process.env.APP_ENV = "test";
 
 async function allocateRunPort(): Promise<number> {
@@ -40,10 +40,20 @@ const e2eOrigin = `http://127.0.0.1:${e2ePort}`;
 process.env.WAHIDYANKF_WWW_E2E_RUN_PORT = String(e2ePort);
 process.env.WAHIDYANKF_WWW_PORT = String(e2ePort);
 
+// One Playwright suite runs at two levels from the same step files. `integration` is the pull-request gate against the
+// locally served export; `e2e` is the scheduled and main run. Each level generates into its own directory.
+const testLevel = process.env.WAHIDYANKF_WWW_TEST_LEVEL ?? "e2e";
+if (testLevel !== "integration" && testLevel !== "e2e") {
+  throw new Error(`WAHIDYANKF_WWW_TEST_LEVEL must be "integration" or "e2e", not "${testLevel}"`);
+}
+// Local-only scenarios (e2e-exempt) have no browser steps; the integration level leaves them to Vitest.
+const levelTags = testLevel === "integration" ? "not @integration-exempt and not @e2e-exempt" : "not @e2e-exempt";
+
 const testDir = defineBddConfig({
-  featuresRoot: "../specs/apps/wahidyankf-www/behaviours",
+  featuresRoot: "../specs/behaviours",
   steps: "./tests/steps/**/*.ts",
-  tags: "not @e2e-exempt",
+  tags: levelTags,
+  outputDir: `.features-gen/${testLevel}`,
 });
 
 export default defineConfig({

@@ -13,17 +13,21 @@ export const highlightText = (
 ): React.ReactNode => {
   if (!searchTerm) return text;
   const regex = new RegExp(`(${searchTerm})`, "gi");
-  // Array indices are positional here: split() parts keep their order and a
-  // repeated word is a legitimate duplicate, so the index is the identity.
-  return text.split(regex).map((part, index) =>
-    regex.test(part) ? (
-      <mark key={index} className={highlightClassName}>
+  const parts = text.split(regex);
+  // A highlight's key is its offset in the split output, not its array index. A repeated word is a legitimate
+  // duplicate, and it starts at a different offset, so the offset is the identity.
+  let offset = 0;
+  return parts.map((part) => {
+    const start = offset;
+    offset += part.length;
+    return regex.test(part) ? (
+      <mark key={start} className={highlightClassName}>
         {part}
       </mark>
     ) : (
       part
-    ),
-  );
+    );
+  });
 };
 
 export const HighlightText: React.FC<HighlightTextProps> = ({ text, searchTerm, highlightClassName }) => {

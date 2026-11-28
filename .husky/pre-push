@@ -1,1 +1,5 @@
-npm run typecheck && npm run lint && npm run test:coverage:unit && npm run build
+#!/usr/bin/env bash
+# Dispatches the pre-push surface through the runner. The runner reads Git's ref-update lines from standard input.
+set -euo pipefail
+
+exec npx --no tsx scripts/gate.ts run --surface pre-push

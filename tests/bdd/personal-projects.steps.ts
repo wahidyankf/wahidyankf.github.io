@@ -25,9 +25,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 
 // DOM cleanup runs after each scenario, allowing Then to inspect the component
 // instance mounted by When while keeping scenarios isolated.
-const feature = await loadFeature(
-  path.resolve(process.cwd(), "specs/apps/wahidyankf-www/behaviours/personal-projects.feature"),
-);
+const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/personal-projects.feature"));
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
@@ -44,7 +42,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(PersonalProjectsContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/personal-projects.feature:Personal projects page renders the heading
+    // @scenario specs/behaviours/personal-projects.feature: Personal projects page renders the heading
     Then('the H1 shows "Independent Projects"', () => {
       expect(screen.getByRole("heading", { level: 1, name: "Independent Projects" })).toBeInTheDocument();
     });
@@ -56,7 +54,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(PersonalProjectsContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/personal-projects.feature:Personal projects page renders a search input
+    // @scenario specs/behaviours/personal-projects.feature: Personal projects page renders a search input
     Then('a search input with placeholder "Search projects..." is visible', () => {
       expect(screen.getByPlaceholderText("Search projects...")).toBeInTheDocument();
     });
@@ -68,7 +66,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(PersonalProjectsContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/personal-projects.feature:Personal projects page lists at least one project card
+    // @scenario specs/behaviours/personal-projects.feature: Personal projects page lists at least one project card
     Then("at least one project card is visible", () => {
       const headings = screen.getAllByRole("heading", { level: 2 });
       expect(headings.length).toBeGreaterThan(0);
@@ -81,7 +79,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(PersonalProjectsContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/personal-projects.feature:Each project card exposes external links where applicable
+    // @scenario specs/behaviours/personal-projects.feature: Each project card exposes external links where applicable
     Then(
       "every project card exposes a Repository, Website, or YouTube link where the project has that resource",
       () => {
@@ -108,7 +106,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(PersonalProjectsContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/personal-projects.feature:Each project card shows how long the project has been running
+    // @scenario specs/behaviours/personal-projects.feature: Each project card shows how long the project has been running
     Then("every project card shows a duration next to its start date", () => {
       projects.forEach((_, index) => {
         const card = document.getElementById(`project-${index}`);
@@ -128,7 +126,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(PersonalProjectsContent));
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/personal-projects.feature:Each project card exposes clickable skill tags
+    // @scenario specs/behaviours/personal-projects.feature: Each project card exposes clickable skill tags
     Then("every project card exposes at least one clickable skill tag", () => {
       projects.forEach((_, index) => {
         const card = document.getElementById(`project-${index}`);
@@ -145,7 +143,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       fireEvent.click(screen.getAllByRole("button", { name: "TypeScript" })[0]);
     });
 
-    // @covers specs/apps/wahidyankf-www/behaviours/personal-projects.feature:Clicking a skill tag filters the project list
+    // @scenario specs/behaviours/personal-projects.feature: Clicking a skill tag filters the project list
     Then("the URL becomes /personal-projects?search=TypeScript", () => {
       expect(mockPush).toHaveBeenCalledWith("/personal-projects?search=TypeScript");
     });

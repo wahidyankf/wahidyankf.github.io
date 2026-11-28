@@ -9,12 +9,12 @@ When('the visitor types "TypeScript" in the search input', async ({ page }) => {
   await input.fill("TypeScript");
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/search.feature:Typing a term updates the URL query string
+// @scenario specs/behaviours/search.feature: Typing a term updates the URL query string
 Then("the URL becomes \\/?search=TypeScript", async ({ page }) => {
   await expect(page).toHaveURL(/\?search=TypeScript$/);
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/search.feature:Clicking a skill pill navigates to the CV with scrollTop
+// @scenario specs/behaviours/search.feature: Clicking a skill pill navigates to the CV with scrollTop
 Then("the URL becomes \\/cv?search=TypeScript&scrollTop=true", async ({ page }) => {
   expect(observedScrollTopUrls.get(page)).toMatch(/\/cv\?search=TypeScript&scrollTop=true$/);
 });
@@ -24,7 +24,7 @@ When('a visitor opens the home page with search term "TypeScript"', async ({ pag
   await page.waitForLoadState("load");
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/search.feature:Matching content is highlighted with a yellow mark
+// @scenario specs/behaviours/search.feature: Matching content is highlighted with a yellow mark
 Then('the matching pill wraps "TypeScript" in a mark element', async ({ page }) => {
   const mark = page
     .locator("mark")
@@ -38,7 +38,7 @@ When('a visitor opens the home page with search term "NoSuchTerm"', async ({ pag
   await page.waitForLoadState("load");
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/search.feature:Non-matching About Me shows a placeholder
+// @scenario specs/behaviours/search.feature: Non-matching About Me shows a placeholder
 Then('the About Me card shows "No matching content in the About Me section."', async ({ page }) => {
   await expect(page.getByText(/No matching content in the About Me section\./i)).toBeVisible();
 });
@@ -50,11 +50,63 @@ When('the visitor clicks the "TypeScript" skill pill', async ({ page }) => {
     .getByRole("button")
     .filter({ hasText: /^TypeScript$/ })
     .first();
-  const navigatedWithScrollTop = page.waitForEvent(
-    "framenavigated",
-    (frame) => frame === page.mainFrame() && frame.url().endsWith("/cv?search=TypeScript&scrollTop=true"),
-  );
+  // The CV page removes scrollTop from the URL as soon as it mounts, so the URL is read inside the predicate, when the
+  // navigation event fires. Reading it after the await could already miss the parameter.
+  const navigatedWithScrollTop = page.waitForEvent("framenavigated", (frame) => {
+    if (frame !== page.mainFrame()) return false;
+    const url = frame.url();
+    if (!url.endsWith("/cv?search=TypeScript&scrollTop=true")) return false;
+    observedScrollTopUrls.set(page, url);
+    return true;
+  });
   await pill.click();
-  const frame = await navigatedWithScrollTop;
-  observedScrollTopUrls.set(page, frame.url());
+  await navigatedWithScrollTop;
+});
+
+When("the visitor clears the search box", async ({ page }) => {
+  await page.getByRole("button", { name: "Clear search" }).click();
+});
+
+Then("the search box is empty", async ({ page }) => {
+  await expect(page.getByPlaceholder(/Search skills, languages, or frameworks/i)).toHaveValue("");
+});
+
+// @scenario specs/behaviours/search.feature: Clearing the search box empties the term and removes it from the URL
+Then("the URL becomes \\/", async ({ page }) => {
+  await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search).toBe("/");
+});
+
+When('a visitor opens the personal projects page with search term "typescript"', async ({ page }) => {
+  await page.goto("/personal-projects?search=typescript");
+  await page.waitForLoadState("load");
+});
+
+Then("the projects that name TypeScript are listed", async ({ page }) => {
+  const cards = page.locator('[id^="project-"]');
+  await expect(
+    cards
+      .locator("mark")
+      .filter({ hasText: /^typescript$/i })
+      .first(),
+  ).toBeVisible();
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+  for (let index = 0; index < count; index += 1) {
+    await expect(cards.nth(index)).toContainText(/TypeScript/i);
+  }
+});
+
+When('a visitor opens the CV page with search term "typescript"', async ({ page }) => {
+  await page.goto("/cv?search=typescript");
+  await page.waitForLoadState("load");
+});
+
+// @scenario specs/behaviours/search.feature: Search ignores letter case on the personal projects page and the CV
+Then("the CV entries that name TypeScript are listed", async ({ page }) => {
+  await expect(
+    page
+      .locator("mark")
+      .filter({ hasText: /^typescript$/i })
+      .first(),
+  ).toBeVisible();
 });

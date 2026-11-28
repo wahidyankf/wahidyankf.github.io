@@ -22,57 +22,135 @@ bare `PORT` never moves it.
 
 ## Check your changes
 
-```bash
-npm run test:quick
-npm run test:coverage
-npm run build && npm run validate:static-routes
-```
+Run the target that matches your change. Each one runs from the repository root.
 
-`test:quick` is the ordered gate: `build`, `validate:static-routes`, `typecheck`, `lint`, `test:unit`,
-`test:coverage:unit`, then `test:coverage:behaviour`. It deliberately stops short of `test:coverage`, which would pull
-the integration layer in behind it and write PDFs to the real filesystem on every push.
+- `npm run test:quick`: the ordered fast gate, `typecheck`, `lint`, `test:unit`, `test:bdd`, then
+  `test:behaviour:coverage` and `check:behaviour-rules`. It does not build or open a browser, and it stops short of
+  `test:coverage`, which would pull in the integration layer and write PDFs to the real filesystem.
+- `npm run test:unit`: the Vitest `unit` project, which is hermetic (jsdom and pure functions).
+- `npm run test:bdd`: the `behaviour-unit` project, which runs the Gherkin bindings under `tests/bdd/`.
+- `npm run test:coverage:unit`: the unit and behaviour projects together, with the 99% line floor.
+- `npm run test:behaviour:coverage`: `./rhino behaviour coverage validate`, which checks bindings and exemptions.
+- `npm run check:behaviour-rules`: checks each scenario's When and Then steps, each alternative proof's npm script and
+  scenario, and the forbidden tags.
+- `npm run test:coverage`: the unit coverage, the integration PDF coverage, and `test:bdd` in one run.
+- `npm run test:integration`: the Vitest `integration` project, then the browser suite at the integration level against
+  the locally served export. It needs Chromium, which `npm run install:e2e` installs.
+- `npm run test:e2e`: the browser suite at the end-to-end level. It needs the same Chromium.
+- `npm run lint`: Biome lint over the repository. Any warning fails the run.
+- `npm run format:check`: Prettier in check mode. `npm run format` writes the fixes.
+- `npm run check:wiring`: confirms that every hook and workflow dispatches registry entries by id and copies no command.
+
+The static build check reads the prerendered output. `npm run build && npm run validate:static-routes` prerenders the
+site and confirms that every public route is present with its content.
+
+## Gates
+
+`scripts/gates/registry.ts` declares every check once. Hooks and workflows dispatch an entry by id through
+`scripts/gate.ts`, and none of them copies a command.
+
+- **pre-commit** runs staged-file formatting only: `lint-staged` runs Prettier on the staged files.
+- **commit-msg** runs message lint only: `commitlint` checks the commit message.
+- **pre-push** runs the deterministic leak scan only, over the pushed range.
+- **pull-request** runs every other check as its own parallel job in `.github/workflows/pr-quality-gate.yml`. The
+  aggregate `quality-gate` job passes only when every one of those jobs succeeds.
+- **main** and the **scheduled** run, weekly on Monday, run the end-to-end suite (`test:e2e`) from
+  `.github/workflows/e2e.yml`. A push to main also deploys the site through `static.yml`, which builds it without
+  running the test suite.
+
+Each row below is one entry in `scripts/gates/registry.ts`. The Command column shows the full argv the registry runs.
+`${MESSAGE_FILE}`, `${PUBLIC_SAFETY_BASE}`, and `${PUBLIC_SAFETY_HEAD}` stand for values the caller supplies at run
+time. Scope uses the registry's scope words: `project` for checks that cover the whole project, `changed-files` for
+checks limited to the files a commit or push range changes, and `global` for the wiring check, which reads the registry,
+the hook files, and the workflow files across the repository.
+
+The table header is a checked literal, see the gate inventory check, so the table is excluded from Prettier alignment.
+
+<!-- prettier-ignore -->
+| Check | Surface | Scope | Command | Test layer |
+| --- | --- | --- | --- | --- |
+| format-staged | pre-commit | changed-files | `npx --no lint-staged` | static |
+| commit-message | commit-msg | changed-files | `npx --no -- commitlint --edit ${MESSAGE_FILE}` | n/a |
+| typecheck | pull-request | project | `npm run typecheck` | static |
+| lint | pull-request | project | `npm run lint` | static |
+| verify-clean | pull-request | project | `npm run format:check` | static |
+| test-unit | pull-request | project | `npm run test:unit` | unit |
+| test-bdd-unit | pull-request | project | `npm run test:bdd` | unit |
+| coverage-unit | pull-request | project | `npm run test:coverage:unit` | unit |
+| test-behaviour-coverage | pull-request | project | `npm run test:behaviour:coverage` | static |
+| behaviour-rules | pull-request | project | `npm run check:behaviour-rules` | static |
+| md-mermaid | pull-request | project | `./rhino md mermaid validate` | static |
+| test-integration | pull-request | project | `npm run test:integration` | integration |
+| build | pull-request | project | `npm run build` | n/a |
+| validate-static-routes | pull-request | project | `npm run validate:static-routes` | static |
+| wiring | pull-request | global | `npm run check:wiring` | static |
+| commit-range-lint | pull-request | changed-files | `npx --no -- commitlint --from ${PUBLIC_SAFETY_BASE} --to ${PUBLIC_SAFETY_HEAD}` | n/a |
+| leak-scan-range | pre-push, pull-request | changed-files | `scripts/public-safety/check.sh` | n/a |
+| leak-scan-tree | pull-request | project | `scripts/public-safety/check.sh` | n/a |
+| leak-scan-messages | pull-request | changed-files | `scripts/public-safety/check.sh` | n/a |
+| test-e2e | main, scheduled | project | `npm run test:e2e` | e2e |
+
+**Exempt layers** (not run under network denial):
+
+- **Unit**: no exemption is needed. Unit tests are hermetic by rule: Biome denies network, file, process, clock, and
+  randomness access in them.
+- **Integration**: runs a local browser against the locally served export, so it needs loopback networking.
+- **End-to-end**: the same browser suite against the served export, run only on main and scheduled. It needs loopback
+  networking too.
+
+**Network denial**:
+
+- Integration tests do not run under network denial. On the development host probed, `unshare -rn true` is refused with
+  `write failed /proc/self/uid_map: Operation not permitted`, so a network-namespace run is infeasible there. This is an
+  infeasible run, not a skipped one. The probe ran on one development host; the other hosts were not probed.
 
 ## Specifications
 
-The canonical Gherkin corpus is [specs/apps/wahidyankf-www/behaviours/](specs/apps/wahidyankf-www/behaviours/README.md),
-and the as-built C4 model is [specs/apps/wahidyankf-www/architecture.md](specs/apps/wahidyankf-www/architecture.md).
+The canonical Gherkin corpus is [specs/behaviours/](specs/behaviours/README.md), and the as-built C4 model is
+[specs/architecture.md](specs/architecture.md).
 
-Three adapters bind that one corpus across the owner and dedicated E2E projects. Which adapter a scenario reaches is a
-property of the boundary it touches:
+The one corpus runs at three levels, and a scenario reaches the levels that match what it touches:
 
-- **Unit behaviour**, `tests/bdd/` plus the CV export adapter — all scenarios under jsdom with injected filesystem and
-  environment seams for local-boundary concerns.
-- **Integration behaviour**, `tests/integration/` plus the shared env and port adapters — every non-exempt local
-  scenario under `node` against isolated real filesystem, environment, or process boundaries.
-- **Browser**, `e2e/tests/steps/` — Playwright against the static export served locally, with no Docker involved.
+- **Unit** (jsdom and pure functions), `tests/bdd/` plus the CV export adapter: every scenario, with injected filesystem
+  and environment seams for local-boundary concerns.
+- **Integration** (local file system and processes, plus the Playwright run against the locally served export):
+  `tests/integration/` and the shared env and port adapters for local-boundary scenarios under `node`, and
+  `e2e/tests/steps/` for browser scenarios.
+- **End-to-end**: the same Playwright suite from `e2e/tests/steps/`, run on the scheduled and main workflows.
 
 The shared env, port, and CV adapters execute once per Unit and Integration project with a boundary-specific driver.
-Static compliance requires exactly one Unit marker for every scenario, exactly one Integration marker for every
-non-exempt scenario, and no Integration marker for an exempt scenario.
+`./rhino behaviour coverage validate` requires a unit binding and an integration binding or a valid
+`@integration-exempt` for every scenario, plus an end-to-end binding or a valid `@e2e-exempt`. It rejects a stale
+exemption, one that sits beside a binding at the same level.
 
-## Browser exemptions
+## Scenario exemptions
 
-The browser project rejects missing and unused bindings. Scenarios whose concern cannot be observed at the browser
-boundary carry a scenario-level `@e2e-exempt` tag and an immediately preceding structured comment naming their
-alternative proof. Browser-rendered scenarios use `@integration-exempt` for the inverse boundary mismatch. Both tags may
-annotate one scenario when each omitted boundary is independently justified and Unit supplies substantive proof.
+A browser is not an exemption reason. A local browser needs no real secret, so browser scenarios run at the integration
+level and carry no `@integration-exempt` tag. A real secret is the only reason an `@integration-exempt` tag needs.
 
-```bash
-npm run test:coverage:behaviour:e2e
-npm run install:e2e
-npm run test:e2e
-```
+Scenarios whose concern cannot be observed at the browser boundary carry a scenario-level `@e2e-exempt` tag and an
+immediately preceding structured comment naming their alternative proof. Both tags may annotate one scenario when each
+omitted boundary is independently justified and Unit supplies substantive proof.
 
-No skip baseline exists. Static compliance rejects legacy layer tags, malformed or broad exemptions, unconditional
-Playwright skips, direct journey specs, undefined bindings, and unused steps.
+No skip baseline exists. `npm run test:behaviour:coverage` rejects malformed and stale exemptions and bindings that name
+no scenario. `npm run test:e2e` fails on an unconditional Playwright skip or focus marker, and Playwright generation
+rejects undefined or unused bindings.
 
 ## Coverage
 
-`test:coverage:unit` and `test:coverage:integration` each enforce a 99% line floor. `test:coverage:unit` counts `src/**`
-as the denominator, set explicitly in `vitest.config.ts`: without it only files some test imports would appear at all,
-and an untested module would vanish from the measurement rather than count against it. That include still leaves out
-stylesheets under `src/*.css`, and `src/test/**`, which are assets and test setup rather than code under test, along
-with configuration files and build output.
+`test:coverage:unit` and `test:coverage:integration` each enforce a 99% floor. The unit floor applies to lines and
+statements. Functions and branches carry no floor, because the contract sets none for them.
+
+`test:coverage:unit` counts `src/**` and `scripts/**/*.{ts,mjs}` as its denominator, set explicitly in
+`vitest.config.ts`: without it only files some test imports would appear at all, and an untested module would vanish
+from the measurement rather than count against it. Two exclusions remain, each in a contract category: `src/test/**`
+(non-production test support: setup files and doubles) and `**/*.css` (declarative configuration: stylesheets hold no
+executable statements, so the instrument cannot measure them). The generated `src/routeTree.gen.ts` is measured, not
+excluded.
+
+Each script under `scripts/` that runs directly ends in a guard that starts it only when it is the entry point, so a
+test can import it. The logic sits behind injected primitives, which the unit tests drive with fakes; the guard's single
+invoking statement is the only code no unit test executes.
 
 `test:coverage:integration` replaces that include with `--coverage.include='src/features/cv/**/pdf.ts'`, so it counts
 only `src/features/cv/core/pdf.ts` and `src/features/cv/shell/pdf.ts`, the modules that touch the filesystem. Every

@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/wahidyankf/rhino/v0.19.0/schemas/repo-config/v2.schema.json
+schema: rhino/repo-config/v2
+repository: {}
+scan:
+  exclude-directories:
+    - .git
+    - node_modules
+    - worktrees
+    - .output
+    - coverage
+    - dist
+    - test-results
+    - playwright-report
+    - .features-gen
+    - local-tmp
+policies:
+  # The levels mirror the test projects: unit (Vitest unit and behaviour-unit), integration (Vitest integration, plus the
+  # Playwright run against the locally served export), and e2e (the same Playwright suite on main and schedule).
+  behaviour:
+    corpus:
+      - specs/behaviours
+    levels:
+      unit:
+        - src/**/*.unit.test.ts
+        - src/**/*.unit.test.tsx
+        - tests/bdd/**/*.ts
+        - tests/bdd/**/*.tsx
+      integration:
+        - tests/integration/**/*.ts
+        - e2e/tests/steps/**/*.ts
+      e2e:
+        - e2e/tests/steps/**/*.ts
+  # Diagrams follow the rendered rule (contract C23): every Mermaid block is checked here, on the pull-request surface.
+  # The palette is the colour-blind-safe set the diagrams in specs/architecture.md use. The canvas is the light page
+  # background, the one the diagrams are authored against.
+  markdown:
+    mermaid:
+      authoring-rule: rendered
+      canvas-colors: ["#FFFFFF"]
+      fill-colors: ["#FFFFFF", "#0173B2", "#DE8F05", "#029E73"]
+      text-colors: ["#000000", "#FFFFFF"]
+      edge-colors: ["#000000"]
+      node-label-graphemes: 40
+      edge-label-graphemes: 24
+      require-default-class: true
+      forbid-theme-overrides: true

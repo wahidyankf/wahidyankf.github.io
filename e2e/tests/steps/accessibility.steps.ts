@@ -4,8 +4,8 @@ import AxeBuilder from "@axe-core/playwright";
 
 const { When, Then } = createBdd();
 
-// @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:Home page has zero axe-core WCAG 2.1 AA violations
-// @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:CV page has zero axe-core WCAG 2.1 AA violations
+// @scenario specs/behaviours/accessibility.feature: Home page has zero axe-core WCAG 2.1 AA violations
+// @scenario specs/behaviours/accessibility.feature: CV page has zero axe-core WCAG 2.1 AA violations
 Then("an axe-core scan against WCAG 2.1 AA reports zero violations", async ({ page }) => {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(results.violations).toEqual([]);
@@ -16,7 +16,7 @@ When("a visitor opens any of the home, CV, or personal-projects pages", async ({
   await page.waitForLoadState("load");
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:Every page has exactly one H1
+// @scenario specs/behaviours/accessibility.feature: Every page has exactly one H1
 Then("each of those pages has exactly one H1 element", async ({ page }) => {
   for (const path of ["/", "/cv", "/personal-projects"]) {
     await page.goto(path);
@@ -33,7 +33,7 @@ Then("the theme toggle button exposes an aria-label", async ({ page }) => {
   await expect(toggle).toBeVisible();
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:Interactive controls expose accessible names
+// @scenario specs/behaviours/accessibility.feature: Interactive controls expose accessible names
 Then("every navigation link exposes link text or an aria-label", async ({ page }) => {
   // These are the three labels `Navigation` renders, not the three route
   // names. The third route is `/personal-projects` but its link reads
@@ -52,7 +52,7 @@ When("a visitor opens an address the site does not have", async ({ page }) => {
   await page.waitForLoadState("load");
 });
 
-// @covers specs/apps/wahidyankf-www/behaviours/accessibility.feature:An unknown page says in its title that it was not found
+// @scenario specs/behaviours/accessibility.feature: An unknown page says in its title that it was not found
 Then("the page title says the page was not found", async ({ page }) => {
   await expect(page).toHaveTitle(/^Page not found \| /);
 });

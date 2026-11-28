@@ -1,0 +1,200 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": false },
+  "files": {
+    "includes": [
+      "src/**/*.{ts,tsx,js,jsx,mjs}",
+      "scripts/**/*.{ts,tsx,js,mjs}",
+      "tests/**/*.{ts,tsx,js,mjs}",
+      "e2e/**/*.{ts,tsx,js,mjs}",
+      "*.{ts,mjs}",
+      "!**/routeTree.gen.ts",
+      "!**/.output",
+      "!**/coverage",
+      "!**/dist",
+      "!**/node_modules",
+      "!**/worktrees",
+      "!**/playwright-report",
+      "!**/test-results",
+      "!**/public"
+    ]
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "domains": { "types": "recommended" },
+    "rules": {
+      "preset": "recommended",
+      "suspicious": { "noFocusedTests": "error", "noSkippedTests": "error" },
+      "style": { "useTemplate": "error" },
+      "nursery": { "noFloatingPromises": "error" }
+    }
+  },
+  "plugins": [
+    {
+      "path": "./biome/plugins/no-clock-new-date.grit",
+      "includes": [
+        "src/**/*.unit.test.ts",
+        "src/**/*.unit.test.tsx",
+        "scripts/**/*.unit.test.ts",
+        "tests/bdd/**/*.ts",
+        "tests/bdd/**/*.tsx",
+        "src/test/**"
+      ]
+    }
+  ],
+  "overrides": [
+    {
+      "includes": [
+        "src/**/*.unit.test.ts",
+        "src/**/*.unit.test.tsx",
+        "scripts/**/*.unit.test.ts",
+        "tests/bdd/**/*.ts",
+        "tests/bdd/**/*.tsx",
+        "src/test/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "node:fs": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "node:fs/promises": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "node:child_process": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "node:net": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "node:http": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "node:https": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "node:os": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "fs": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "fs/promises": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "child_process": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "net": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "http": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "https": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  },
+                  "os": {
+                    "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+                  }
+                }
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "Hermetic unit test: no network. Inject a seam.",
+                  "XMLHttpRequest": "Hermetic unit test: no network. Inject a seam.",
+                  "WebSocket": "Hermetic unit test: no network. Inject a seam.",
+                  "setTimeout": "Hermetic unit test: no real timers. Use vi.useFakeTimers().",
+                  "setInterval": "Hermetic unit test: no real timers. Use vi.useFakeTimers()."
+                }
+              }
+            }
+          },
+          "nursery": {
+            "noJsRestrictedProperties": {
+              "level": "error",
+              "options": {
+                "entries": [
+                  {
+                    "object": "process",
+                    "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+                  },
+                  {
+                    "object": "Date",
+                    "property": "now",
+                    "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+                  },
+                  {
+                    "object": "performance",
+                    "property": "now",
+                    "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+                  },
+                  {
+                    "object": "Math",
+                    "property": "random",
+                    "message": "Hermetic unit test: no randomness. Pass a fixed value."
+                  },
+                  { "property": "randomUUID", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+                  {
+                    "property": "getRandomValues",
+                    "message": "Hermetic unit test: no randomness. Pass a fixed value."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["tests/bdd/**/*.steps.ts"],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noJsRestrictedProperties": {
+              "level": "error",
+              "options": {
+                "entries": [
+                  {
+                    "object": "process",
+                    "allowProperties": ["cwd"],
+                    "message": "Hermetic unit test: no process state (env, argv, exit). Inject the value."
+                  },
+                  {
+                    "object": "Date",
+                    "property": "now",
+                    "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+                  },
+                  {
+                    "object": "performance",
+                    "property": "now",
+                    "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+                  },
+                  {
+                    "object": "Math",
+                    "property": "random",
+                    "message": "Hermetic unit test: no randomness. Pass a fixed value."
+                  },
+                  { "property": "randomUUID", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+                  {
+                    "property": "getRandomValues",
+                    "message": "Hermetic unit test: no randomness. Pass a fixed value."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

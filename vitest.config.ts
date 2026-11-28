@@ -34,15 +34,22 @@ export default defineConfig({
       // denominator explicitly is what makes an untested module count against
       // the 99% floor instead of vanishing from the report; without it the
       // gate measures what happened to be imported.
-      include: ["src/**"],
-      exclude: ["src/test/**", "**/*.css", "**/*.config.*", "**/.output/**", "**/dist/**", "**/coverage/**"],
+      include: ["src/**", "scripts/**/*.{ts,mjs}"],
+      exclude: [
+        // Category: non-production test support (contract C15). The Vitest setup files and doubles under src/test.
+        "src/test/**",
+        // Category: declarative configuration (contract C15). Stylesheets hold no executable statements, so v8 cannot
+        // measure them, and the stack's own build verifies them.
+        "**/*.css",
+      ],
       reporter: ["text", "json-summary", "lcov"],
-      // The 99% line floor for unit scope (`test:coverage:unit` runs the
-      // `unit` and `behaviour-unit` projects against this denominator).
-      // Kept here so every coverage run enforces it, not only the npm
-      // script that repeats it as a CLI flag.
+      // The 99% floor for unit scope, for lines and statements (`test:coverage:unit` runs the `unit` and
+      // `behaviour-unit` projects against this denominator). Kept here so every coverage run enforces it, not only the
+      // npm script that repeats the lines floor as a CLI flag. Functions and branches carry no floor: the contract sets
+      // none for them.
       thresholds: {
         lines: 99,
+        statements: 99,
       },
     },
     projects: [
@@ -51,7 +58,7 @@ export default defineConfig({
         test: {
           name: "unit",
           testTimeout: TEST_TIMEOUT_MS,
-          include: ["src/**/*.unit.test.{ts,tsx}"],
+          include: ["src/**/*.unit.test.{ts,tsx}", "scripts/**/*.unit.test.ts"],
           exclude: ["node_modules"],
           environment: "jsdom",
           setupFiles: ["./src/test/setup.ts"],
@@ -62,9 +69,8 @@ export default defineConfig({
         test: {
           name: "behaviour-unit",
           testTimeout: TEST_TIMEOUT_MS,
-          include: ["tests/bdd/**/*.{ts,tsx}", "tests/integration/cv-pdf.integration.test.ts"],
-          exclude: ["tests/bdd/test-layer.ts", "node_modules"],
-          env: { WAHIDYANKF_WWW_BEHAVIOUR_TEST_LAYER: "unit" },
+          include: ["tests/bdd/**/*.{ts,tsx}"],
+          exclude: ["node_modules"],
           environment: "jsdom",
           setupFiles: ["./src/test/behaviour-setup.ts"],
         },
@@ -77,13 +83,8 @@ export default defineConfig({
         test: {
           name: "integration",
           testTimeout: TEST_TIMEOUT_MS,
-          include: [
-            "tests/integration/**/*.{ts,tsx}",
-            "tests/bdd/env-loader.steps.ts",
-            "tests/bdd/tier-env.behaviour.test.ts",
-          ],
+          include: ["tests/integration/**/*.{ts,tsx}"],
           exclude: ["node_modules"],
-          env: { WAHIDYANKF_WWW_BEHAVIOUR_TEST_LAYER: "integration" },
           environment: "node",
         },
       },

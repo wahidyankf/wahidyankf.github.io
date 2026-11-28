@@ -1,0 +1,68 @@
+// The behaviour-rules gate's shell. It reads the root's package.json and specs/behaviours through node:fs, runs the
+// rules in scripts/gates/behaviour-rules.ts, and prints the result. Usage: tsx scripts/check-behaviour-rules.ts
+// [--root <dir>]
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { type Corpus, type CorpusIO, checkBehaviourRules, type DirEntry, loadCorpus } from "./gates/behaviour-rules.ts";
+
+const USAGE = "usage: check-behaviour-rules.ts [--root <dir>]";
+
+/** The two reads the corpus makes. The entry point passes node:fs; tests pass fakes. */
+export interface CorpusFileSystem {
+  readonly readFile: (path: string, encoding: "utf8") => Promise<string>;
+  readonly readdir: (path: string, options: { withFileTypes: true }) => Promise<readonly DirEntry[]>;
+}
+
+/** Reads the corpus below a root, resolving every relative path against it. */
+export function corpusIoOver(root: string, fileSystem: CorpusFileSystem): CorpusIO {
+  return {
+    readText: (path) => fileSystem.readFile(join(root, path), "utf8"),
+    readdir: (dir) => fileSystem.readdir(join(root, dir), { withFileTypes: true }),
+  };
+}
+
+/** Checks the root named after --root, or the current directory, and returns the exit code. */
+export async function runCheckBehaviourRules(
+  args: readonly string[],
+  fileSystem: CorpusFileSystem,
+  out: (line: string) => void,
+  err: (line: string) => void,
+): Promise<number> {
+  const root = rootArgument(args);
+  if (root === undefined) {
+    err(USAGE);
+    return 2;
+  }
+  let corpus: Corpus;
+  try {
+    corpus = await loadCorpus(corpusIoOver(root, fileSystem));
+  } catch (error) {
+    err(`check-behaviour-rules: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  }
+  const report = checkBehaviourRules(corpus);
+  if (report.findings.length > 0) {
+    for (const finding of report.findings) err(finding);
+    return 1;
+  }
+  const { features, scenarios, proofs } = report;
+  out(`behaviour rules: clean (features ${features}, scenarios ${scenarios}, alternative proofs ${proofs}).`);
+  return 0;
+}
+
+// The root is the value after --root, or the current directory when no argument is given.
+function rootArgument(args: readonly string[]): string | undefined {
+  if (args.length === 0) return ".";
+  return args.length === 2 && args[0] === "--root" && args[1] !== "" ? args[1] : undefined;
+}
+
+// The rules run only when this file is the entry point, so a test can import it without reading a corpus.
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  process.exitCode = await runCheckBehaviourRules(
+    process.argv.slice(2),
+    { readFile, readdir },
+    console.log,
+    console.error,
+  );
+}
