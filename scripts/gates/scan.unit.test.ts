@@ -32,7 +32,7 @@ describe("rawHookCommands", () => {
       "# A comment.",
       "set -euo pipefail",
       "",
-      'PATH="${PWD}/node_modules/.bin:${PATH}"',
+      `PATH="\${PWD}/node_modules/.bin:\${PATH}"`,
       "export PATH",
       "",
       "exec npx --no tsx scripts/gate.ts run --surface pre-commit",

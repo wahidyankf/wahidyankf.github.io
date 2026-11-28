@@ -32,7 +32,7 @@ const ports: Ports = {
   readStdin: async () => readFileSync(0, "utf8"),
   resolveCommit: async (ref) => {
     try {
-      return execFileSync("git", ["rev-parse", "--verify", "--quiet", ref + "^{commit}"], {
+      return execFileSync("git", ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], {
         encoding: "utf8",
         stdio: ["ignore", "pipe", "ignore"],
       }).trim();
@@ -44,7 +44,7 @@ const ports: Ports = {
     new Promise<number>((done) => {
       const child = spawn(argv[0], argv.slice(1), { stdio: ["ignore", "inherit", "inherit"], env: definedOnly(env) });
       child.on("error", (error) => {
-        console.error("gate: cannot start " + argv[0] + ": " + error.message);
+        console.error(`gate: cannot start ${argv[0]}: ${error.message}`);
         done(2);
       });
       child.on("close", (code) => done(code ?? 2));

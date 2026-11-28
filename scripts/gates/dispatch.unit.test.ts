@@ -7,7 +7,7 @@ const ZERO = "0".repeat(40);
 
 describe("parsePushUpdates", () => {
   it("reads each ref-update line of standard input", () => {
-    const text = "refs/heads/main " + SHA_B + " refs/heads/main " + SHA_A + "\n\n";
+    const text = `refs/heads/main ${SHA_B} refs/heads/main ${SHA_A}\n\n`;
     expect(parsePushUpdates(text)).toEqual({
       ok: true,
       value: [{ localRef: "refs/heads/main", localSha: SHA_B, remoteRef: "refs/heads/main", remoteSha: SHA_A }],
@@ -56,7 +56,7 @@ describe("pushRanges", () => {
 
 describe("expandArgv", () => {
   it("replaces each variable token inside an argument", () => {
-    expect(expandArgv(["commitlint", "--from", "${A}", "x${B}y"], { A: "one", B: "two" })).toEqual({
+    expect(expandArgv(["commitlint", "--from", `\${A}`, `x\${B}y`], { A: "one", B: "two" })).toEqual({
       ok: true,
       value: ["commitlint", "--from", "one", "xtwoy"],
     });
@@ -67,6 +67,6 @@ describe("expandArgv", () => {
   });
 
   it("refuses a token whose variable is unset or empty, naming each one once", () => {
-    expect(expandArgv(["${A}", "${A}", "${B}"], { B: "" })).toEqual({ ok: false, error: "A, B not set" });
+    expect(expandArgv([`\${A}`, `\${A}`, `\${B}`], { B: "" })).toEqual({ ok: false, error: "A, B not set" });
   });
 });

@@ -19,30 +19,30 @@ const registry: Registry = {
   allowedKinds: { "pre-commit": ["staged-format"], "commit-msg": ["message-lint"], "pre-push": ["leak-scan"] },
   entries: [
     entry("format-staged", "staged-format", ["pre-commit"], ["lint-staged"]),
-    entry("commit-message", "message-lint", ["commit-msg"], ["commitlint", "--edit", "${MESSAGE_FILE}"]),
+    entry("commit-message", "message-lint", ["commit-msg"], ["commitlint", "--edit", `\${MESSAGE_FILE}`]),
     entry("leak-scan-range", "leak-scan", ["pre-push", "pull-request"], ["check.sh"]),
     entry(
       "commit-range-lint",
       "message-lint",
       ["pull-request"],
-      ["commitlint", "--from", "${PUBLIC_SAFETY_BASE}", "--to", "${PUBLIC_SAFETY_HEAD}"],
+      ["commitlint", "--from", `\${PUBLIC_SAFETY_BASE}`, "--to", `\${PUBLIC_SAFETY_HEAD}`],
     ),
     entry("typecheck", "check", ["pull-request"], ["npm", "run", "typecheck"]),
   ],
 };
 
 const dispatch = (surface: string): string =>
-  "#!/usr/bin/env bash\nset -euo pipefail\nexec npx --no tsx scripts/gate.ts run --surface " + surface + "\n";
-const runCall = (id: string): string => "npx --no tsx scripts/gate.ts run --surface pull-request --entry " + id;
+  `#!/usr/bin/env bash\nset -euo pipefail\nexec npx --no tsx scripts/gate.ts run --surface ${surface}\n`;
+const runCall = (id: string): string => `npx --no tsx scripts/gate.ts run --surface pull-request --entry ${id}`;
 const workflow = (jobs: Record<string, string[]>): string =>
-  [
+  `${[
     "jobs:",
     ...Object.entries(jobs).flatMap(([name, runs]) => [
-      "  " + name + ":",
+      `  ${name}:`,
       "    steps:",
-      ...runs.map((run) => "      - run: " + run),
+      ...runs.map((run) => `      - run: ${run}`),
     ]),
-  ].join("\n") + "\n";
+  ].join("\n")}\n`;
 const cleanFiles = {
   ".husky/pre-commit": dispatch("pre-commit"),
   ".husky/commit-msg": dispatch("commit-msg"),
@@ -88,12 +88,12 @@ function harness(options: Options = {}): Harness {
       return registry;
     },
     readText: async (path) => {
-      if (!(path in files)) throw new Error("no such file " + path);
+      if (!(path in files)) throw new Error(`no such file ${path}`);
       return files[path];
     },
     listFiles: async (dir) =>
       Object.keys(files)
-        .filter((path) => path.startsWith(dir + "/"))
+        .filter((path) => path.startsWith(`${dir}/`))
         .map((path) => path.slice(dir.length + 1))
         .filter((name) => !name.includes("/")),
     readStdin: async () => options.stdin ?? "",
@@ -221,7 +221,7 @@ describe("main run", () => {
 });
 
 describe("main run on pre-push", () => {
-  const stdin = "refs/heads/main " + SHA_B + " refs/heads/main " + SHA_A + "\n";
+  const stdin = `refs/heads/main ${SHA_B} refs/heads/main ${SHA_A}\n`;
 
   it("screens the pushed range with the leaf, through the declared range", async () => {
     const h = harness({ stdin });
@@ -239,13 +239,13 @@ describe("main run on pre-push", () => {
   });
 
   it("uses the fallback base for a new ref", async () => {
-    const h = harness({ stdin: "refs/heads/new " + SHA_B + " refs/heads/new " + ZERO + "\n", fallback: SHA_A });
+    const h = harness({ stdin: `refs/heads/new ${SHA_B} refs/heads/new ${ZERO}\n`, fallback: SHA_A });
     expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(0);
     expect(h.spawned[0].env.PUBLIC_SAFETY_BASE).toBe(SHA_A);
   });
 
   it("refuses a new ref when the fallback base does not resolve", async () => {
-    const h = harness({ stdin: "refs/heads/new " + SHA_B + " refs/heads/new " + ZERO + "\n" });
+    const h = harness({ stdin: `refs/heads/new ${SHA_B} refs/heads/new ${ZERO}\n` });
     expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(2);
     expect(h.err[0]).toContain("refs/remotes/origin/main");
     expect(h.spawned).toEqual([]);

@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": false
+  },
+  "files": {
+    "includes": [
+      "src/**/*.{ts,tsx,js,jsx,mjs}",
+      "scripts/**/*.{ts,tsx,js,mjs}",
+      "tests/**/*.{ts,tsx,js,mjs}",
+      "e2e/**/*.{ts,tsx,js,mjs}",
+      "*.{ts,mjs}",
+      "!**/routeTree.gen.ts",
+      "!**/.output",
+      "!**/coverage",
+      "!**/dist",
+      "!**/node_modules",
+      "!**/worktrees",
+      "!**/playwright-report",
+      "!**/test-results",
+      "!**/public"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "assist": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "domains": {
+      "types": "recommended"
+    },
+    "rules": {
+      "preset": "recommended",
+      "suspicious": {
+        "noFocusedTests": "error",
+        "noSkippedTests": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error"
+      }
+    }
+  }
+}

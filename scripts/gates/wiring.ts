@@ -61,8 +61,7 @@ function undeclaredSurfaces(registry: Registry, callers: readonly Caller[]): Fin
           id: call.entry ?? "",
           surface: call.surface,
           path: caller.path,
-          message:
-            caller.path + ' calls the runner for surface "' + call.surface + '", which the registry does not declare',
+          message: `${caller.path} calls the runner for surface "${call.surface}", which the registry does not declare`,
         }),
       ),
   );
@@ -78,7 +77,7 @@ function uncalledSurfaces(registry: Registry, callers: readonly Caller[]): Findi
         id: "",
         surface,
         path: "",
-        message: 'surface "' + surface + '" has entries and no hook or workflow step calls it through the runner',
+        message: `surface "${surface}" has entries and no hook or workflow step calls it through the runner`,
       }),
     );
 }
@@ -91,7 +90,7 @@ function missingHookFiles(registry: Registry, hooks: Readonly<Record<string, str
         id: "",
         surface,
         path: "",
-        message: 'local surface "' + surface + '" has entries and no hook file named "' + surface + '"',
+        message: `local surface "${surface}" has entries and no hook file named "${surface}"`,
       }),
   );
 }
@@ -123,7 +122,7 @@ function rawHookLines(hooks: Readonly<Record<string, string>>): Finding[] {
           id: line,
           surface,
           path,
-          message: '"' + line + '" is outside the allowed list of ' + surface + "; a hook only dispatches the runner",
+          message: `"${line}" is outside the allowed list of ${surface}; a hook only dispatches the runner`,
         }),
       );
     });
@@ -138,7 +137,7 @@ function entriesOutsideAllowedList(registry: Registry): Finding[] {
           id: entry.id,
           surface,
           path: "registry",
-          message: 'entry "' + entry.id + '" (' + entry.kind + ") is outside the allowed list of " + surface,
+          message: `entry "${entry.id}" (${entry.kind}) is outside the allowed list of ${surface}`,
         }),
       ),
   );
@@ -153,7 +152,7 @@ function pullRequestSelection(
     const jobs = new Set(
       steps
         .filter((step) => step.calls.some((call) => call.surface === "pull-request" && call.entry === entry.id))
-        .map((step) => step.path + "#" + step.job),
+        .map((step) => `${step.path}#${step.job}`),
     );
     if (jobs.size === 1) return [];
     const message =
@@ -171,9 +170,7 @@ function pullRequestSelection(
 function notRun(entry: GateEntry, workflows: Readonly<Record<string, string>>): string {
   const raw = Object.keys(workflows).find((path) => workflows[path].includes(entry.argv.join(" ")));
   if (raw === undefined) {
-    return (
-      'pull-request entry "' + entry.id + "\" is not run by any workflow job through the runner's --entry selector"
-    );
+    return `pull-request entry "${entry.id}" is not run by any workflow job through the runner's --entry selector`;
   }
   return (
     'pull-request entry "' +

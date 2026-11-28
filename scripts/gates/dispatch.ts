@@ -22,7 +22,7 @@ export function parsePushUpdates(text: string): Result<PushUpdate[]> {
   for (const line of text.split(/\r?\n/)) {
     if (line.trim() === "") continue;
     const fields = line.trim().split(/\s+/);
-    if (fields.length !== 4) return { ok: false, error: "malformed ref-update line: " + line };
+    if (fields.length !== 4) return { ok: false, error: `malformed ref-update line: ${line}` };
     updates.push({ localRef: fields[0], localSha: fields[1], remoteRef: fields[2], remoteSha: fields[3] });
   }
   return { ok: true, value: updates };
@@ -36,7 +36,7 @@ export function pushRanges(updates: readonly PushUpdate[], fallbackBase: string 
     if (ZERO_ID.test(update.localSha)) continue;
     const base = ZERO_ID.test(update.remoteSha) ? fallbackBase : update.remoteSha;
     if (base === undefined) {
-      return { ok: false, error: "cannot resolve refs/remotes/origin/main as the base of new ref " + update.localRef };
+      return { ok: false, error: `cannot resolve refs/remotes/origin/main as the base of new ref ${update.localRef}` };
     }
     ranges.push({ base, head: update.localSha });
   }
@@ -59,5 +59,5 @@ export function expandArgv(
     }),
   );
   if (missing.length === 0) return { ok: true, value };
-  return { ok: false, error: [...new Set(missing)].join(", ") + " not set" };
+  return { ok: false, error: `${[...new Set(missing)].join(", ")} not set` };
 }

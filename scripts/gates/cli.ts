@@ -80,8 +80,8 @@ function parseFlags(args: readonly string[], allowed: readonly string[]): Result
   for (let i = 0; i < args.length; i += 2) {
     const flag = args[i];
     const value = args[i + 1];
-    if (!allowed.includes(flag)) return { ok: false, error: "unknown option " + flag };
-    if (value === undefined) return { ok: false, error: flag + " needs a value" };
+    if (!allowed.includes(flag)) return { ok: false, error: `unknown option ${flag}` };
+    if (value === undefined) return { ok: false, error: `${flag} needs a value` };
     values[flag] = value;
   }
   return { ok: true, value: values };
@@ -90,7 +90,7 @@ function parseFlags(args: readonly string[], allowed: readonly string[]): Result
 export async function main(args: readonly string[], ports: Ports): Promise<number> {
   const parsed = parseCommand(args);
   if (!parsed.ok) {
-    ports.err("gate: " + parsed.error);
+    ports.err(`gate: ${parsed.error}`);
     return 2;
   }
   const command = parsed.value;
@@ -124,7 +124,7 @@ async function wiring(command: WiringCommand, ports: Ports): Promise<number> {
 async function readTree(ports: Ports, dir: string): Promise<Record<string, string>> {
   const files = await Promise.all(
     (await ports.listFiles(dir)).map(async (name) => {
-      const path = dir + "/" + name;
+      const path = `${dir}/${name}`;
       return [path, await ports.readText(path)] as const;
     }),
   );
@@ -132,29 +132,29 @@ async function readTree(ports: Ports, dir: string): Promise<Record<string, strin
 }
 
 function formatFinding(found: Finding): string {
-  return found.rule + " " + (found.path || "-") + ": " + found.message;
+  return `${found.rule} ${found.path || "-"}: ${found.message}`;
 }
 
 async function run(command: RunCommand, ports: Ports): Promise<number> {
   const registry = await ports.loadRegistry(undefined);
   const declared: readonly string[] = registry.surfaces;
   if (!declared.includes(command.surface)) {
-    ports.err('gate: "' + command.surface + '" is not a declared surface');
+    ports.err(`gate: "${command.surface}" is not a declared surface`);
     return 2;
   }
   const onSurface = entriesOn(registry, command.surface);
   const selected = command.entry === undefined ? onSurface : onSurface.filter((entry) => entry.id === command.entry);
   if (selected.length === 0 && command.entry !== undefined) {
-    ports.err('gate: entry "' + command.entry + '" is not declared on ' + command.surface);
+    ports.err(`gate: entry "${command.entry}" is not declared on ${command.surface}`);
     return 2;
   }
   if (selected.length === 0) {
-    ports.out("gate: no entries on " + command.surface);
+    ports.out(`gate: no entries on ${command.surface}`);
     return 0;
   }
   const environments = await surfaceEnvironments(command, ports);
   if (!environments.ok) {
-    ports.err("gate: " + environments.error);
+    ports.err(`gate: ${environments.error}`);
     return 2;
   }
   if (environments.value.length === 0) {
@@ -165,7 +165,7 @@ async function run(command: RunCommand, ports: Ports): Promise<number> {
     for (const entry of selected) {
       const argv = expandArgv(entry.argv, env);
       if (!argv.ok) {
-        ports.err("gate: " + entry.id + ": " + argv.error);
+        ports.err(`gate: ${entry.id}: ${argv.error}`);
         return 2;
       }
       const code = await ports.spawn(argv.value, env);

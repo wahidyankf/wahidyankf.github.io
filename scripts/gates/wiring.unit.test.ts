@@ -24,7 +24,7 @@ const registry: Registry = {
       "commit-message",
       "message-lint",
       ["commit-msg"],
-      ["npx", "--no", "--", "commitlint", "--edit", "${MESSAGE_FILE}"],
+      ["npx", "--no", "--", "commitlint", "--edit", `\${MESSAGE_FILE}`],
     ),
     entry("leak-scan-range", "leak-scan", ["pre-push", "pull-request"], ["scripts/public-safety/check.sh"]),
     entry("typecheck", "check", ["pull-request"]),
@@ -32,24 +32,24 @@ const registry: Registry = {
 };
 
 const dispatch = (surface: string): string =>
-  "#!/usr/bin/env bash\nset -euo pipefail\n\nexec npx --no tsx scripts/gate.ts run --surface " + surface + "\n";
+  `#!/usr/bin/env bash\nset -euo pipefail\n\nexec npx --no tsx scripts/gate.ts run --surface ${surface}\n`;
 const hooks = {
   ".husky/pre-commit": dispatch("pre-commit"),
   ".husky/commit-msg": dispatch("commit-msg"),
   ".husky/pre-push": dispatch("pre-push"),
 };
 const runCall = (id: string, surface = "pull-request"): string =>
-  "npx --no tsx scripts/gate.ts run --surface " + surface + " --entry " + id;
+  `npx --no tsx scripts/gate.ts run --surface ${surface} --entry ${id}`;
 const workflow = (jobs: Record<string, string[]>): string =>
-  [
+  `${[
     "on: pull_request",
     "jobs:",
     ...Object.entries(jobs).flatMap(([name, runs]) => [
-      "  " + name + ":",
+      `  ${name}:`,
       "    steps:",
-      ...runs.map((run) => "      - run: " + run),
+      ...runs.map((run) => `      - run: ${run}`),
     ]),
-  ].join("\n") + "\n";
+  ].join("\n")}\n`;
 const cleanWorkflows = {
   ".github/workflows/pr-quality-gate.yml": workflow({
     "leak-scan": [runCall("leak-scan-range")],
@@ -105,10 +105,10 @@ describe("checkWiring", () => {
   });
 
   it.each([
-    ["continue-on-error: true", ["        continue-on-error: true", "        run: " + runCall("typecheck")]],
-    ["|| true", ["        run: " + runCall("typecheck") + " || true"]],
-    ["|| :", ["        run: " + runCall("typecheck") + " || :"]],
-    ["set +e", ["        run: |", "          set +e", "          " + runCall("typecheck")]],
+    ["continue-on-error: true", ["        continue-on-error: true", `        run: ${runCall("typecheck")}`]],
+    ["|| true", [`        run: ${runCall("typecheck")} || true`]],
+    ["|| :", [`        run: ${runCall("typecheck")} || :`]],
+    ["set +e", ["        run: |", "          set +e", `          ${runCall("typecheck")}`]],
   ])("reports a runner step that cannot fail, through %s (W05)", (_label, stepLines) => {
     const text = ["jobs:", "  typecheck:", "    steps:", "      - name: Typecheck", ...stepLines].join("\n");
     const findings = checkWiring({ ...clean, workflows: { "ci.yml": text } });

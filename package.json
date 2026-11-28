@@ -14,7 +14,7 @@
     "postbuild": "node scripts/copy-404.mjs",
     "start": "serve .output/public --listen ${WAHIDYANKF_WWW_PORT:-3000}",
     "typecheck": "tsc --noEmit && tsc --project e2e/tsconfig.json --noEmit",
-    "lint": "prettier --check .",
+    "lint": "biome lint --error-on-warnings .",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "prepare": "husky",
@@ -50,6 +50,7 @@
   "devDependencies": {
     "@amiceli/vitest-cucumber": "7.0.0",
     "@axe-core/playwright": "4.13.0",
+    "@biomejs/biome": "2.6.9",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@playwright/test": "1.64.1",
