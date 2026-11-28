@@ -33,7 +33,7 @@ function freePort(): Promise<number> {
 
 async function answers(port: number): Promise<boolean> {
   try {
-    const response = await fetch("http://127.0.0.1:" + port + "/");
+    const response = await fetch(`http://127.0.0.1:${port}/`);
     await response.text();
     return response.ok;
   } catch {

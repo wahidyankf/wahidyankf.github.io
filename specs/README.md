@@ -1,7 +1,7 @@
 # wahidyankf-www Specifications
 
 The canonical as-built boundaries for `wahidyankf-www` live in [architecture.md](architecture.md), and its executable
-behaviour lives in [behaviours/](behaviours/README.md). Ten feature files carry the executable scenarios.
+behaviour lives in [behaviours/](behaviours/README.md). Fifteen feature files carry the executable scenarios.
 
 The owner application hosts Unit and Integration adapters. `e2e/` owns the browser adapter and depends one-way on the
 owner; it owns no feature files.

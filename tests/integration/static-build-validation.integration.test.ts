@@ -21,7 +21,7 @@ function makeBuildDirectory(): string {
   for (const route of publicRoutes) {
     const file = path.join(dir, route.path);
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, route.marker + "\n");
+    writeFileSync(file, `${route.marker}\n`);
   }
   return dir;
 }

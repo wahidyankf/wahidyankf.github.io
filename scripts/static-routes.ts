@@ -51,10 +51,10 @@ export function validateStaticRoutes(
 export function describeStaticRouteFailure(report: StaticRouteReport): string {
   const lines: string[] = [];
   if (report.missing.length > 0) {
-    lines.push("static build output is missing static route(s): " + report.missing.join(", "));
+    lines.push(`static build output is missing static route(s): ${report.missing.join(", ")}`);
   }
   if (report.withoutContent.length > 0) {
-    lines.push("static route(s) rendered without their expected content: " + report.withoutContent.join(", "));
+    lines.push(`static route(s) rendered without their expected content: ${report.withoutContent.join(", ")}`);
   }
   return lines.join("\n");
 }

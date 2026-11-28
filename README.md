@@ -22,20 +22,84 @@ bare `PORT` never moves it.
 
 ## Check your changes
 
-```bash
-npm run test:quick
-npm run test:coverage
-npm run test:integration
-npm run build && npm run validate:static-routes
-```
+Run the target that matches your change. Each one runs from the repository root.
 
-`test:integration` runs the Vitest integration project, then the browser suite at the integration level against the
-locally served export. It needs Chromium, which `npm run install:e2e` installs.
+- `npm run test:quick`: the ordered fast gate, `typecheck`, `lint`, `test:unit`, `test:bdd`, then
+  `test:behaviour:coverage`. It does not build or open a browser, and it stops short of `test:coverage`, which would
+  pull in the integration layer and write PDFs to the real filesystem.
+- `npm run test:unit`: the Vitest `unit` project, which is hermetic (jsdom and pure functions).
+- `npm run test:bdd`: the `behaviour-unit` project, which runs the Gherkin bindings under `tests/bdd/`.
+- `npm run test:coverage:unit`: the unit and behaviour projects together, with the 99% line floor.
+- `npm run test:behaviour:coverage`: `./rhino behaviour coverage validate`, which checks bindings and exemptions.
+- `npm run test:coverage`: the unit coverage, the integration PDF coverage, and `test:bdd` in one run.
+- `npm run test:integration`: the Vitest `integration` project, then the browser suite at the integration level against
+  the locally served export. It needs Chromium, which `npm run install:e2e` installs.
+- `npm run test:e2e`: the browser suite at the end-to-end level. It needs the same Chromium.
+- `npm run lint`: Biome lint over the repository. Any warning fails the run.
+- `npm run format:check`: Prettier in check mode. `npm run format` writes the fixes.
+- `npm run check:wiring`: confirms that every hook and workflow dispatches registry entries by id and copies no command.
 
-`test:quick` is the ordered gate: `typecheck`, `lint`, `test:unit`, `test:bdd`, then `test:behaviour:coverage`. It no
-longer builds; the build and `validate:static-routes` run as their own pull-request gates. It deliberately stops short
-of `test:coverage`, which would pull the integration layer in behind it and write PDFs to the real filesystem on every
-push.
+The static build check reads the prerendered output. `npm run build && npm run validate:static-routes` prerenders the
+site and confirms that every public route is present with its content.
+
+## Gates
+
+`scripts/gates/registry.ts` declares every check once. Hooks and workflows dispatch an entry by id through
+`scripts/gate.ts`, and none of them copies a command.
+
+- **pre-commit** runs staged-file formatting only: `lint-staged` runs Prettier on the staged files.
+- **commit-msg** runs message lint only: `commitlint` checks the commit message.
+- **pre-push** runs the deterministic leak scan only, over the pushed range.
+- **pull-request** runs every other check as its own parallel job in `.github/workflows/pr-quality-gate.yml`. The
+  aggregate `quality-gate` job passes only when every one of those jobs succeeds.
+- **main** and the **scheduled** run, weekly on Monday, run the end-to-end suite (`test:e2e`) from
+  `.github/workflows/e2e.yml`. A push to main also deploys the site through `static.yml`, which builds it without
+  running the test suite.
+
+Each row below is one entry in `scripts/gates/registry.ts`. The Command column shows the full argv the registry runs.
+`${MESSAGE_FILE}`, `${PUBLIC_SAFETY_BASE}`, and `${PUBLIC_SAFETY_HEAD}` stand for values the caller supplies at run
+time. Scope uses the registry's scope words: `project` for checks that cover the whole project, `changed-files` for
+checks limited to the files a commit or push range changes, and `global` for the wiring check, which reads the registry,
+the hook files, and the workflow files across the repository.
+
+The table header is a checked literal, see the gate inventory check, so the table is excluded from Prettier alignment.
+
+<!-- prettier-ignore -->
+| Check | Surface | Scope | Command | Test layer |
+| --- | --- | --- | --- | --- |
+| format-staged | pre-commit | changed-files | `npx --no lint-staged` | static |
+| commit-message | commit-msg | changed-files | `npx --no -- commitlint --edit ${MESSAGE_FILE}` | n/a |
+| typecheck | pull-request | project | `npm run typecheck` | static |
+| lint | pull-request | project | `npm run lint` | static |
+| verify-clean | pull-request | project | `npm run format:check` | static |
+| test-unit | pull-request | project | `npm run test:unit` | unit |
+| test-bdd-unit | pull-request | project | `npm run test:bdd` | unit |
+| coverage-unit | pull-request | project | `npm run test:coverage:unit` | unit |
+| test-behaviour-coverage | pull-request | project | `npm run test:behaviour:coverage` | static |
+| md-mermaid | pull-request | project | `./rhino md mermaid validate` | static |
+| test-integration | pull-request | project | `npm run test:integration` | integration |
+| build | pull-request | project | `npm run build` | n/a |
+| validate-static-routes | pull-request | project | `npm run validate:static-routes` | static |
+| wiring | pull-request | global | `npm run check:wiring` | static |
+| commit-range-lint | pull-request | changed-files | `npx --no -- commitlint --from ${PUBLIC_SAFETY_BASE} --to ${PUBLIC_SAFETY_HEAD}` | n/a |
+| leak-scan-range | pre-push, pull-request | changed-files | `scripts/public-safety/check.sh` | n/a |
+| leak-scan-tree | pull-request | project | `scripts/public-safety/check.sh` | n/a |
+| leak-scan-messages | pull-request | changed-files | `scripts/public-safety/check.sh` | n/a |
+| test-e2e | main, scheduled | project | `npm run test:e2e` | e2e |
+
+**Exempt layers** (not run under network denial):
+
+- **Unit**: no exemption is needed. Unit tests are hermetic by rule: Biome denies network, file, process, clock, and
+  randomness access in them.
+- **Integration**: runs a local browser against the locally served export, so it needs loopback networking.
+- **End-to-end**: the same browser suite against the served export, run only on main and scheduled. It needs loopback
+  networking too.
+
+**Network denial**:
+
+- Integration tests do not run under network denial. On the development host probed, `unshare -rn true` is refused with
+  `write failed /proc/self/uid_map: Operation not permitted`, so a network-namespace run is infeasible there. This is an
+  infeasible run, not a skipped one. The probe ran on one development host; the other hosts were not probed.
 
 ## Specifications
 
@@ -56,7 +120,7 @@ The shared env, port, and CV adapters execute once per Unit and Integration proj
 `@integration-exempt` for every scenario, plus an end-to-end binding or a valid `@e2e-exempt`. It rejects a stale
 exemption, one that sits beside a binding at the same level.
 
-## Browser exemptions
+## Scenario exemptions
 
 A browser is not an exemption reason. A local browser needs no real secret, so browser scenarios run at the integration
 level and carry no `@integration-exempt` tag. A real secret is the only reason an `@integration-exempt` tag needs.
@@ -64,12 +128,6 @@ level and carry no `@integration-exempt` tag. A real secret is the only reason a
 Scenarios whose concern cannot be observed at the browser boundary carry a scenario-level `@e2e-exempt` tag and an
 immediately preceding structured comment naming their alternative proof. Both tags may annotate one scenario when each
 omitted boundary is independently justified and Unit supplies substantive proof.
-
-```bash
-npm run install:e2e
-npm run test:integration
-npm run test:e2e
-```
 
 No skip baseline exists. `npm run test:behaviour:coverage` rejects malformed and stale exemptions and bindings that name
 no scenario. `npm run test:e2e` fails on an unconditional Playwright skip or focus marker, and Playwright generation

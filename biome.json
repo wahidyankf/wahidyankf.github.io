@@ -27,6 +27,7 @@
     "rules": {
       "preset": "recommended",
       "suspicious": { "noFocusedTests": "error", "noSkippedTests": "error" },
+      "style": { "useTemplate": "error" },
       "nursery": { "noFloatingPromises": "error" }
     }
   },
