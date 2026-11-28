@@ -38,6 +38,7 @@ describe("registry", () => {
       "test-bdd-unit",
       "coverage-unit",
       "test-behaviour-coverage",
+      "behaviour-rules",
       "md-mermaid",
       "test-integration",
       "build",
@@ -54,6 +55,11 @@ describe("registry", () => {
     const argvOf = (id: string) => registry.entries.find((entry) => entry.id === id)?.argv;
     expect(argvOf("verify-clean")).toEqual(["npm", "run", "format:check"]);
     expect(argvOf("test-behaviour-coverage")).toEqual(["npm", "run", "test:behaviour:coverage"]);
+  });
+
+  it("runs the behaviour rules through their own target", () => {
+    const entry = registry.entries.find((candidate) => candidate.id === "behaviour-rules");
+    expect(entry?.argv).toEqual(["npm", "run", "check:behaviour-rules"]);
   });
 
   it("recognises the local surfaces", () => {

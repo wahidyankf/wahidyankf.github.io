@@ -25,12 +25,14 @@ bare `PORT` never moves it.
 Run the target that matches your change. Each one runs from the repository root.
 
 - `npm run test:quick`: the ordered fast gate, `typecheck`, `lint`, `test:unit`, `test:bdd`, then
-  `test:behaviour:coverage`. It does not build or open a browser, and it stops short of `test:coverage`, which would
-  pull in the integration layer and write PDFs to the real filesystem.
+  `test:behaviour:coverage` and `check:behaviour-rules`. It does not build or open a browser, and it stops short of
+  `test:coverage`, which would pull in the integration layer and write PDFs to the real filesystem.
 - `npm run test:unit`: the Vitest `unit` project, which is hermetic (jsdom and pure functions).
 - `npm run test:bdd`: the `behaviour-unit` project, which runs the Gherkin bindings under `tests/bdd/`.
 - `npm run test:coverage:unit`: the unit and behaviour projects together, with the 99% line floor.
 - `npm run test:behaviour:coverage`: `./rhino behaviour coverage validate`, which checks bindings and exemptions.
+- `npm run check:behaviour-rules`: checks each scenario's When and Then steps, each alternative proof's npm script and
+  scenario, and the forbidden tags.
 - `npm run test:coverage`: the unit coverage, the integration PDF coverage, and `test:bdd` in one run.
 - `npm run test:integration`: the Vitest `integration` project, then the browser suite at the integration level against
   the locally served export. It needs Chromium, which `npm run install:e2e` installs.
@@ -76,6 +78,7 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 | test-bdd-unit | pull-request | project | `npm run test:bdd` | unit |
 | coverage-unit | pull-request | project | `npm run test:coverage:unit` | unit |
 | test-behaviour-coverage | pull-request | project | `npm run test:behaviour:coverage` | static |
+| behaviour-rules | pull-request | project | `npm run check:behaviour-rules` | static |
 | md-mermaid | pull-request | project | `./rhino md mermaid validate` | static |
 | test-integration | pull-request | project | `npm run test:integration` | integration |
 | build | pull-request | project | `npm run build` | n/a |

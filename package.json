@@ -29,8 +29,9 @@
     "install:e2e": "playwright install --with-deps chromium",
     "validate:static-routes": "tsx scripts/validate-static-routes.ts",
     "check:wiring": "tsx scripts/gate.ts wiring",
+    "check:behaviour-rules": "tsx scripts/check-behaviour-rules.ts",
     "generate:cv-pdf": "tsx scripts/generate-cv-pdf.ts",
-    "test:quick": "npm run typecheck && npm run lint && npm run test:unit && npm run test:bdd && npm run test:behaviour:coverage"
+    "test:quick": "npm run typecheck && npm run lint && npm run test:unit && npm run test:bdd && npm run test:behaviour:coverage && npm run check:behaviour-rules"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.170.46",

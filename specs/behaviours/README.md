@@ -23,6 +23,8 @@ as-built boundaries these scenarios exercise live in [architecture.md](../archit
 
 The browser suite in `e2e/` consumes this corpus at the integration and end-to-end levels. RHINO checks the bindings and
 the exemption syntax, and Playwright generation rejects undefined, ambiguous, or unused browser bindings.
+`npm run check:behaviour-rules` checks each scenario's When and Then steps, each alternative proof's npm script and
+scenario, and the forbidden tags.
 
 ## Directory Map
 

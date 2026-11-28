@@ -4,7 +4,7 @@ Feature: Local port configuration
   I want the local server to use the port I name for this site
   So that a generic PORT variable set by my shell does not move it
 
-  # Exemption(e2e): Starting the local server has no browser boundary; alternative-proof: test:integration
+  # Exemption(e2e): Starting the local server has no browser boundary; alternative-proof: test:integration / The local server listens on the port named by WAHIDYANKF_WWW_PORT
   @e2e-exempt
   # Behaviour: GH-020
   Scenario: The local server listens on the port named by WAHIDYANKF_WWW_PORT
