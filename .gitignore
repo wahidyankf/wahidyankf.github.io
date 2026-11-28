@@ -31,3 +31,6 @@ storybook-static/
 
 # TypeScript
 *.tsbuildinfo
+
+# Task worktrees
+/worktrees/

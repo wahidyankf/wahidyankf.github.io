@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/wahidyankf/rhino/v0.19.0/schemas/repo-config/v2.schema.json
+schema: rhino/repo-config/v2
+repository: {}
+scan:
+  exclude-directories:
+    - .git
+    - node_modules
+    - worktrees
+    - .output
+    - coverage
+    - dist
+    - test-results
+    - playwright-report
+    - .features-gen
+    - local-tmp
+policies:
+  # The levels mirror the test projects: unit (Vitest unit and behaviour-unit), integration (Vitest integration),
+  # and e2e (Playwright).
+  behaviour:
+    corpus:
+      - specs/apps/wahidyankf-www/behaviours
+    levels:
+      unit:
+        - src/**/*.unit.test.ts
+        - src/**/*.unit.test.tsx
+        - tests/bdd/**/*.ts
+        - tests/bdd/**/*.tsx
+      integration:
+        - tests/integration/**/*.ts
+        - tests/bdd/env-loader.steps.ts
+        - tests/bdd/tier-env.behaviour.test.ts
+      e2e:
+        - e2e/tests/steps/**/*.ts
