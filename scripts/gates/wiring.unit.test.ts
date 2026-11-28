@@ -1,0 +1,159 @@
+import { describe, expect, it } from "vitest";
+import { checkWiring, type Finding, type WiringInput } from "./wiring.ts";
+import { type EntryKind, type GateEntry, type Registry, SURFACES, type Surface } from "./registry.ts";
+
+const entry = (
+  id: string,
+  kind: EntryKind,
+  surfaces: readonly Surface[],
+  argv: readonly string[] = ["npm", "run", id],
+): GateEntry => ({
+  id,
+  kind,
+  surfaces,
+  argv,
+  scope: "project",
+});
+
+const registry: Registry = {
+  surfaces: SURFACES,
+  allowedKinds: { "pre-commit": ["staged-format"], "commit-msg": ["message-lint"], "pre-push": ["leak-scan"] },
+  entries: [
+    entry("format-staged", "staged-format", ["pre-commit"], ["npx", "--no", "lint-staged"]),
+    entry(
+      "commit-message",
+      "message-lint",
+      ["commit-msg"],
+      ["npx", "--no", "--", "commitlint", "--edit", "${MESSAGE_FILE}"],
+    ),
+    entry("leak-scan-range", "leak-scan", ["pre-push", "pull-request"], ["scripts/public-safety/check.sh"]),
+    entry("typecheck", "check", ["pull-request"]),
+  ],
+};
+
+const dispatch = (surface: string): string =>
+  "#!/usr/bin/env bash\nset -euo pipefail\n\nexec npx --no tsx scripts/gate.ts run --surface " + surface + "\n";
+const hooks = {
+  ".husky/pre-commit": dispatch("pre-commit"),
+  ".husky/commit-msg": dispatch("commit-msg"),
+  ".husky/pre-push": dispatch("pre-push"),
+};
+const runCall = (id: string, surface = "pull-request"): string =>
+  "npx --no tsx scripts/gate.ts run --surface " + surface + " --entry " + id;
+const workflow = (jobs: Record<string, string[]>): string =>
+  [
+    "on: pull_request",
+    "jobs:",
+    ...Object.entries(jobs).flatMap(([name, runs]) => [
+      "  " + name + ":",
+      "    steps:",
+      ...runs.map((run) => "      - run: " + run),
+    ]),
+  ].join("\n") + "\n";
+const cleanWorkflows = {
+  ".github/workflows/pr-quality-gate.yml": workflow({
+    "leak-scan": [runCall("leak-scan-range")],
+    typecheck: [runCall("typecheck")],
+  }),
+};
+const clean: WiringInput = { registry, hooks, workflows: cleanWorkflows };
+
+const finds = (findings: readonly Finding[], rule: string): Finding[] =>
+  findings.filter((finding) => finding.rule === rule);
+
+describe("checkWiring", () => {
+  it("reports nothing when every surface is wired and every pull-request entry runs once", () => {
+    expect(checkWiring(clean)).toEqual([]);
+  });
+
+  it("asks nothing of a surface that holds no entries", () => {
+    const typecheckOnly = { ...registry, entries: [entry("typecheck", "check", ["pull-request"])] };
+    const findings = checkWiring({
+      registry: typecheckOnly,
+      hooks: {},
+      workflows: { "ci.yml": workflow({ typecheck: [runCall("typecheck")] }) },
+    });
+    expect(findings).toEqual([]);
+  });
+
+  it("reports a surface with entries that no hook or workflow step calls (W01)", () => {
+    const findings = checkWiring({ registry, hooks: {}, workflows: {} });
+    expect(findings).toContainEqual(expect.objectContaining({ rule: "W01", surface: "pull-request" }));
+    expect(findings).toContainEqual(expect.objectContaining({ rule: "W01", surface: "pre-push" }));
+  });
+
+  it("reports a local surface with entries and no hook file named for it (W04)", () => {
+    const withoutPrePush = {
+      ".husky/pre-commit": hooks[".husky/pre-commit"],
+      ".husky/commit-msg": hooks[".husky/commit-msg"],
+    };
+    const findings = checkWiring({ ...clean, hooks: withoutPrePush });
+    expect(finds(findings, "W04")).toEqual([expect.objectContaining({ surface: "pre-push" })]);
+  });
+
+  it("reports a hook that calls a surface the registry does not declare (W02)", () => {
+    const findings = checkWiring({ ...clean, hooks: { ...hooks, ".husky/pre-push": dispatch("deploy") } });
+    expect(findings).toContainEqual(
+      expect.objectContaining({ rule: "W02", surface: "deploy", path: ".husky/pre-push" }),
+    );
+  });
+
+  it("reports a workflow step that calls a surface the registry does not declare (W02)", () => {
+    const workflows = { "ci.yml": workflow({ deploy: [runCall("typecheck", "staging")] }) };
+    const findings = checkWiring({ ...clean, workflows });
+    expect(findings).toContainEqual(expect.objectContaining({ rule: "W02", surface: "staging", path: "ci.yml" }));
+  });
+
+  it.each([
+    ["continue-on-error: true", ["        continue-on-error: true", "        run: " + runCall("typecheck")]],
+    ["|| true", ["        run: " + runCall("typecheck") + " || true"]],
+    ["|| :", ["        run: " + runCall("typecheck") + " || :"]],
+    ["set +e", ["        run: |", "          set +e", "          " + runCall("typecheck")]],
+  ])("reports a runner step that cannot fail, through %s (W05)", (_label, stepLines) => {
+    const text = ["jobs:", "  typecheck:", "    steps:", "      - name: Typecheck", ...stepLines].join("\n");
+    const findings = checkWiring({ ...clean, workflows: { "ci.yml": text } });
+    expect(finds(findings, "W05")).toEqual([expect.objectContaining({ path: "ci.yml" })]);
+  });
+
+  it("reports a raw command in a local hook as outside the allowed list (W07)", () => {
+    const findings = checkWiring({ ...clean, hooks: { ...hooks, ".husky/pre-commit": "set -e\nnpx lint-staged\n" } });
+    expect(finds(findings, "W07")).toEqual([
+      expect.objectContaining({ id: "npx lint-staged", surface: "pre-commit", path: ".husky/pre-commit" }),
+    ]);
+  });
+
+  it("reports a registry entry outside its local surface's allowed list, naming the entry and the surface (W07)", () => {
+    const withTest = { ...registry, entries: [...registry.entries, entry("test-unit", "test", ["pre-push"])] };
+    const [found] = finds(checkWiring({ ...clean, registry: withTest }), "W07");
+    expect(found).toEqual(expect.objectContaining({ id: "test-unit", surface: "pre-push" }));
+    expect(found.message).toContain("test-unit");
+    expect(found.message).toContain("pre-push");
+  });
+
+  it("reports a pull-request entry that no workflow job runs through --entry (W08)", () => {
+    const findings = checkWiring({ ...clean, workflows: {} });
+    expect(findings).toContainEqual(expect.objectContaining({ rule: "W08", id: "typecheck", surface: "pull-request" }));
+    expect(finds(findings, "W08")[0].message).toContain("is not run by any workflow job");
+  });
+
+  it("reports a pull-request entry that two workflow jobs both run (W08)", () => {
+    const workflows = {
+      "ci.yml": workflow({
+        first: [runCall("typecheck")],
+        second: [runCall("typecheck")],
+        "leak-scan": [runCall("leak-scan-range")],
+      }),
+    };
+    const [found] = finds(checkWiring({ ...clean, workflows }), "W08");
+    expect(found).toEqual(expect.objectContaining({ id: "typecheck" }));
+    expect(found.message).toContain("run by 2 workflow jobs");
+  });
+
+  it("names a pull-request entry that runs as a raw command (W08)", () => {
+    const workflows = {
+      "ci.yml": workflow({ typecheck: ["npm run typecheck"], "leak-scan": [runCall("leak-scan-range")] }),
+    };
+    const [found] = finds(checkWiring({ ...clean, workflows }), "W08");
+    expect(found.message).toContain("raw command in ci.yml");
+  });
+});

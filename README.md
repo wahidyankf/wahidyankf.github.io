@@ -28,9 +28,10 @@ npm run test:coverage
 npm run build && npm run validate:static-routes
 ```
 
-`test:quick` is the ordered gate: `build`, `validate:static-routes`, `typecheck`, `lint`, `test:unit`,
-`test:coverage:unit`, then `test:coverage:behaviour`. It deliberately stops short of `test:coverage`, which would pull
-the integration layer in behind it and write PDFs to the real filesystem on every push.
+`test:quick` is the ordered gate: `typecheck`, `lint`, `test:unit`, `test:bdd`, then `test:behaviour:coverage`. It no
+longer builds; the build and `validate:static-routes` run as their own pull-request gates. It deliberately stops short
+of `test:coverage`, which would pull the integration layer in behind it and write PDFs to the real filesystem on every
+push.
 
 ## Specifications
 

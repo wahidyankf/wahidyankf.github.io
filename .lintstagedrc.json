@@ -1,4 +1,4 @@
 {
   "$schema": "https://json.schemastore.org/lint-staged",
-  "*": ["prettier --check --ignore-unknown"]
+  "*": ["prettier --write --ignore-unknown"]
 }

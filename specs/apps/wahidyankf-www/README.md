@@ -31,7 +31,7 @@ The comment above each command says what that target proves.
 
 ```sh
 # Unit, Integration, E2E rows, exemptions, and bindings are complete.
-npm run test:coverage:behaviour
+npm run test:behaviour:coverage
 
 # Unit and behaviour together reach the 99% line floor.
 npm run test:coverage:unit

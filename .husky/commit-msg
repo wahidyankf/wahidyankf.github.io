@@ -1,1 +1,5 @@
-npx --no -- commitlint --edit $1
+#!/usr/bin/env bash
+# Dispatches the commit-msg surface through the runner. Git's own message-file argument is passed on.
+set -euo pipefail
+
+exec npx --no tsx scripts/gate.ts run --surface commit-msg --message-file "$1"

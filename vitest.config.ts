@@ -34,7 +34,7 @@ export default defineConfig({
       // denominator explicitly is what makes an untested module count against
       // the 99% floor instead of vanishing from the report; without it the
       // gate measures what happened to be imported.
-      include: ["src/**"],
+      include: ["src/**", "scripts/gates/**"],
       exclude: ["src/test/**", "**/*.css", "**/*.config.*", "**/.output/**", "**/dist/**", "**/coverage/**"],
       reporter: ["text", "json-summary", "lcov"],
       // The 99% line floor for unit scope (`test:coverage:unit` runs the
@@ -51,7 +51,7 @@ export default defineConfig({
         test: {
           name: "unit",
           testTimeout: TEST_TIMEOUT_MS,
-          include: ["src/**/*.unit.test.{ts,tsx}"],
+          include: ["src/**/*.unit.test.{ts,tsx}", "scripts/gates/**/*.unit.test.ts"],
           exclude: ["node_modules"],
           environment: "jsdom",
           setupFiles: ["./src/test/setup.ts"],

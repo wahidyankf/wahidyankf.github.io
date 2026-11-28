@@ -15,6 +15,7 @@
     "start": "serve .output/public --listen ${WAHIDYANKF_WWW_PORT:-3000}",
     "typecheck": "tsc --noEmit && tsc --project e2e/tsconfig.json --noEmit",
     "lint": "prettier --check .",
+    "format:check": "prettier --check .",
     "format": "prettier --write .",
     "prepare": "husky",
     "test:unit": "vitest run --project unit",
@@ -22,14 +23,15 @@
     "test:integration": "vitest run --project integration",
     "test:coverage:unit": "vitest run --project unit --project behaviour-unit --coverage --coverage.thresholds.lines=99",
     "test:coverage:integration": "vitest run --project integration --coverage --coverage.include='src/features/cv/**/pdf.ts' --coverage.thresholds.lines=99",
-    "test:coverage:behaviour": "vitest run --project behaviour-unit",
+    "test:behaviour:coverage": "./rhino behaviour coverage validate",
     "test:coverage:behaviour:e2e": "node --test e2e/tools/behaviour-compliance.test.mjs && node e2e/tools/check-behaviour-compliance.mjs",
-    "test:coverage": "npm run test:coverage:unit && npm run test:coverage:integration && npm run test:coverage:behaviour && npm run test:coverage:behaviour:e2e",
+    "test:coverage": "npm run test:coverage:unit && npm run test:coverage:integration && npm run test:bdd && npm run test:coverage:behaviour:e2e",
     "test:e2e": "if grep -rnE '\\btest\\.(skip|only|fixme)\\s*\\(' e2e/tests; then echo 'ERROR: unconditional Playwright skip/focus marker found' >&2; exit 1; fi && (cd e2e && playwright test --config playwright.config.ts)",
     "install:e2e": "playwright install --with-deps chromium",
     "validate:static-routes": "node scripts/validate-static-routes.mjs",
+    "check:wiring": "tsx scripts/gate.ts wiring",
     "generate:cv-pdf": "tsx scripts/generate-cv-pdf.ts",
-    "test:quick": "npm run build && npm run validate:static-routes && npm run typecheck && npm run lint && npm run test:unit && npm run test:coverage:unit && npm run test:coverage:behaviour"
+    "test:quick": "npm run typecheck && npm run lint && npm run test:unit && npm run test:bdd && npm run test:behaviour:coverage"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.170.46",

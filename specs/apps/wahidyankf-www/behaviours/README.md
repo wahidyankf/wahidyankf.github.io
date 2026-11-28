@@ -2,7 +2,7 @@
 
 The canonical Gherkin corpus for `wahidyankf-www`. Eleven feature files carry 49 scenario declarations and 53 expanded
 scenarios. A scenario added here must have one Unit row, one Integration row or valid `@integration-exempt`, and one
-browser row or valid `@e2e-exempt`; `test:coverage:behaviour` enforces that contract.
+browser row or valid `@e2e-exempt`; `test:behaviour:coverage` enforces that contract.
 
 The site's own features bind under `tests/bdd/`. `tier-env-loading.feature` describes the environment loader that was
 inlined into the application during the migration and would otherwise have arrived with no corpus at all. It is here
