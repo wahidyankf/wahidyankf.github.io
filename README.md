@@ -77,11 +77,19 @@ rejects undefined or unused bindings.
 
 ## Coverage
 
-`test:coverage:unit` and `test:coverage:integration` each enforce a 99% line floor. `test:coverage:unit` counts `src/**`
-as the denominator, set explicitly in `vitest.config.ts`: without it only files some test imports would appear at all,
-and an untested module would vanish from the measurement rather than count against it. That include still leaves out
-stylesheets under `src/*.css`, and `src/test/**`, which are assets and test setup rather than code under test, along
-with configuration files and build output.
+`test:coverage:unit` and `test:coverage:integration` each enforce a 99% floor. The unit floor applies to lines and
+statements. Functions and branches carry no floor, because the contract sets none for them.
+
+`test:coverage:unit` counts `src/**` and `scripts/**/*.{ts,mjs}` as its denominator, set explicitly in
+`vitest.config.ts`: without it only files some test imports would appear at all, and an untested module would vanish
+from the measurement rather than count against it. Two exclusions remain, each in a contract category: `src/test/**`
+(non-production test support: setup files and doubles) and `**/*.css` (declarative configuration: stylesheets hold no
+executable statements, so the instrument cannot measure them). The generated `src/routeTree.gen.ts` is measured, not
+excluded.
+
+Each script under `scripts/` that runs directly ends in a guard that starts it only when it is the entry point, so a
+test can import it. The logic sits behind injected primitives, which the unit tests drive with fakes; the guard's single
+invoking statement is the only code no unit test executes.
 
 `test:coverage:integration` replaces that include with `--coverage.include='src/features/cv/**/pdf.ts'`, so it counts
 only `src/features/cv/core/pdf.ts` and `src/features/cv/shell/pdf.ts`, the modules that touch the filesystem. Every

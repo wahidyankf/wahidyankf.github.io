@@ -30,3 +30,17 @@ policies:
         - e2e/tests/steps/**/*.ts
       e2e:
         - e2e/tests/steps/**/*.ts
+  # Diagrams follow the rendered rule (contract C23): every Mermaid block is checked here, on the pull-request surface.
+  # The palette is the colour-blind-safe set the diagrams in specs/architecture.md use. The canvas is the light page
+  # background, the one the diagrams are authored against.
+  markdown:
+    mermaid:
+      authoring-rule: rendered
+      canvas-colors: ["#FFFFFF"]
+      fill-colors: ["#FFFFFF", "#0173B2", "#DE8F05", "#029E73"]
+      text-colors: ["#000000", "#FFFFFF"]
+      edge-colors: ["#000000"]
+      node-label-graphemes: 40
+      edge-label-graphemes: 24
+      require-default-class: true
+      forbid-theme-overrides: true

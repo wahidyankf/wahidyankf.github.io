@@ -50,13 +50,17 @@ When('the visitor clicks the "TypeScript" skill pill', async ({ page }) => {
     .getByRole("button")
     .filter({ hasText: /^TypeScript$/ })
     .first();
-  const navigatedWithScrollTop = page.waitForEvent(
-    "framenavigated",
-    (frame) => frame === page.mainFrame() && frame.url().endsWith("/cv?search=TypeScript&scrollTop=true"),
-  );
+  // The CV page removes scrollTop from the URL as soon as it mounts, so the URL is read inside the predicate, when the
+  // navigation event fires. Reading it after the await could already miss the parameter.
+  const navigatedWithScrollTop = page.waitForEvent("framenavigated", (frame) => {
+    if (frame !== page.mainFrame()) return false;
+    const url = frame.url();
+    if (!url.endsWith("/cv?search=TypeScript&scrollTop=true")) return false;
+    observedScrollTopUrls.set(page, url);
+    return true;
+  });
   await pill.click();
-  const frame = await navigatedWithScrollTop;
-  observedScrollTopUrls.set(page, frame.url());
+  await navigatedWithScrollTop;
 });
 
 When("the visitor clears the search box", async ({ page }) => {

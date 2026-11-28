@@ -38,6 +38,7 @@ describe("registry", () => {
       "test-bdd-unit",
       "coverage-unit",
       "test-behaviour-coverage",
+      "md-mermaid",
       "test-integration",
       "build",
       "validate-static-routes",

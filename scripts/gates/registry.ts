@@ -70,6 +70,7 @@ export const registry: Registry = {
     entry("test-bdd-unit", "test", ["pull-request"], npm("test:bdd"), "project"),
     entry("coverage-unit", "test", ["pull-request"], npm("test:coverage:unit"), "project"),
     entry("test-behaviour-coverage", "test", ["pull-request"], npm("test:behaviour:coverage"), "project"),
+    entry("md-mermaid", "check", ["pull-request"], ["./rhino", "md", "mermaid", "validate"], "project"),
     entry("test-integration", "test", ["pull-request"], npm("test:integration"), "project"),
     entry("build", "build", ["pull-request"], npm("build"), "project"),
     entry("validate-static-routes", "check", ["pull-request"], npm("validate:static-routes"), "project"),

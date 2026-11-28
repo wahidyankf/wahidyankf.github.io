@@ -228,3 +228,13 @@ describe("data.ts functions", () => {
     });
   });
 });
+
+describe("data.ts edge cases", () => {
+  it("counts no months when every period ends before it starts", () => {
+    expect(calculateTotalDuration([{ start: new Date(2022, 6, 1), end: new Date(2020, 0, 1) }])).toBe(0);
+  });
+
+  it("skips an entry whose period has no end to read", () => {
+    expect(getTopSkillsLastFiveYears([{ period: "January 2020", skills: ["Go"] }])).toEqual([]);
+  });
+});
