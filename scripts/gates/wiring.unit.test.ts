@@ -58,6 +58,23 @@ const cleanWorkflows = {
 };
 const clean: WiringInput = { registry, hooks, workflows: cleanWorkflows };
 
+const aggregateWorkflow = (needs: readonly string[]): string =>
+  [
+    "on: pull_request",
+    "jobs:",
+    "  typecheck:",
+    "    steps:",
+    `      - run: ${runCall("typecheck")}`,
+    "  md-mermaid:",
+    "    steps:",
+    `      - run: ${runCall("md-mermaid")}`,
+    "  quality-gate:",
+    ...needs,
+    "    steps:",
+    "      - run: echo ok",
+    "",
+  ].join("\n");
+
 const finds = (findings: readonly Finding[], rule: string): Finding[] =>
   findings.filter((finding) => finding.rule === rule);
 
@@ -155,5 +172,35 @@ describe("checkWiring", () => {
     };
     const [found] = finds(checkWiring({ ...clean, workflows }), "W08");
     expect(found.message).toContain("raw command in ci.yml");
+  });
+
+  it("reports a job of the aggregate's workflow that the aggregate does not need (W09)", () => {
+    const workflows = { "pr.yml": aggregateWorkflow(["    needs:", "      - typecheck"]) };
+    expect(finds(checkWiring({ ...clean, workflows }), "W09")).toEqual([
+      expect.objectContaining({ id: "md-mermaid", path: "pr.yml", surface: "pull-request" }),
+    ]);
+  });
+
+  it.each([
+    ["a block list", ["    needs:", "      - typecheck", "      - md-mermaid"]],
+    ["an inline list", ["    needs: [typecheck, md-mermaid]"]],
+  ])("accepts a needs list in %s that names every other job (W09)", (_label, needs) => {
+    const workflows = { "pr.yml": aggregateWorkflow(needs) };
+    expect(finds(checkWiring({ ...clean, workflows }), "W09")).toEqual([]);
+  });
+
+  it("reports every job the aggregate does not need when it has no needs at all (W09)", () => {
+    const workflows = { "pr.yml": aggregateWorkflow([]) };
+    expect(finds(checkWiring({ ...clean, workflows }), "W09").map((found) => found.id)).toEqual([
+      "typecheck",
+      "md-mermaid",
+    ]);
+  });
+
+  it("asks nothing of a workflow that holds no aggregate job (W09)", () => {
+    const workflows = {
+      "ci.yml": workflow({ typecheck: [runCall("typecheck")], "md-mermaid": [runCall("md-mermaid")] }),
+    };
+    expect(finds(checkWiring({ ...clean, workflows }), "W09")).toEqual([]);
   });
 });

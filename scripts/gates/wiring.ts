@@ -1,10 +1,13 @@
-// The wiring rules of the test and gate contract (W01, W02, W04, W05, W07, W08). Pure: the caller reads the
+// The wiring rules of the test and gate contract (W01, W02, W04, W05, W07, W08, W09). Pure: the caller reads the
 // registry, the hook files, and the workflow files, and passes their text in.
 
 import { entriesOn, isLocalSurface, LOCAL_SURFACES, type GateEntry, type Registry } from "./registry.ts";
-import { rawHookCommands, runnerCalls, unsafeStep, workflowSteps, type RunnerCall } from "./scan.ts";
+import { rawHookCommands, runnerCalls, unsafeStep, workflowJobs, workflowSteps, type RunnerCall } from "./scan.ts";
 
-export type WiringRule = "W01" | "W02" | "W04" | "W05" | "W07" | "W08";
+export type WiringRule = "W01" | "W02" | "W04" | "W05" | "W07" | "W08" | "W09";
+
+// The job that gates the required pull-request check. Every other job of its workflow file must be in its needs list.
+const AGGREGATE_JOB = "quality-gate";
 
 export interface Finding {
   readonly rule: WiringRule;
@@ -48,6 +51,7 @@ export function checkWiring(input: WiringInput): Finding[] {
     ...rawHookLines(hooks),
     ...entriesOutsideAllowedList(registry),
     ...pullRequestSelection(registry, steps, workflows),
+    ...aggregateNeeds(workflows),
   ];
 }
 
@@ -164,6 +168,25 @@ function pullRequestSelection(
           jobs.size +
           " workflow jobs through --entry; exactly one is required";
     return [finding("W08", { id: entry.id, surface: "pull-request", path: "", message })];
+  });
+}
+
+// W09: a failing job must fail the aggregate job, so every other job of its workflow must be in the needs list.
+function aggregateNeeds(workflows: Readonly<Record<string, string>>): Finding[] {
+  return Object.entries(workflows).flatMap(([path, text]) => {
+    const jobs = workflowJobs(text);
+    const aggregate = jobs.find((job) => job.name === AGGREGATE_JOB);
+    if (aggregate === undefined) return [];
+    return jobs
+      .filter((job) => job.name !== AGGREGATE_JOB && !aggregate.needs.includes(job.name))
+      .map((job) =>
+        finding("W09", {
+          id: job.name,
+          surface: "pull-request",
+          path,
+          message: `job "${job.name}" in ${path} is not in the needs list of the aggregate job "${AGGREGATE_JOB}"`,
+        }),
+      );
   });
 }
 
