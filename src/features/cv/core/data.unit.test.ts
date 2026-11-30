@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  cvData,
   parseDate,
   calculateDuration,
   formatDuration,
@@ -213,6 +214,25 @@ describe("data.ts functions", () => {
       const [topSkill] = getTopSkillsLastFiveYears(mockData);
       // A window-clipped duration could never exceed 60 months.
       expect(topSkill.duration).toBeGreaterThan(60);
+    });
+  });
+
+  describe("cvData", () => {
+    it("places the current INA Digital Edu role directly after About Me, as the newest work entry", () => {
+      expect(cvData[0]).toMatchObject({ type: "about", title: "About Me" });
+      expect(cvData[1]).toMatchObject({
+        type: "work",
+        title: "Senior Engineering Manager",
+        organization: "INA Digital Edu",
+        period: "November 2026 - Present",
+        employmentType: "Contract",
+        location: "Jakarta, Indonesia",
+        locationType: "Remote",
+        aiSkills: ["AI agents and agentic workflows"],
+      });
+      expect(cvData[1].details).toHaveLength(8);
+      expect(cvData[1].programmingLanguages).toBeUndefined();
+      expect(cvData[1].frameworks).toBeUndefined();
     });
   });
 });
