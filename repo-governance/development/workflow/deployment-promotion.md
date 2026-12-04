@@ -14,7 +14,7 @@ one environment of one project, every part explicit.
 
 This repository is outside that scope. Every push to `main` builds and deploys the site through
 [static.yml](../../../.github/workflows/static.yml), so here merging to `main` is deploying, and it needs the owner's
-authorization. There is no promotion pointer; the rules below do not make a merge safe to run unasked.
+authorization. There is no promotion pointer here, so the pointer rules below do not apply.
 
 Scoped to adopters whose hosting platform builds each deployed project from a branch; tag, pipeline, and built-artifact
 promotion are out of scope.
