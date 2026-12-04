@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Dispatches the pre-commit surface through the runner. The surface holds staged-file formatting only (C6).
+# Dispatches the pre-commit surface through the runner. The surface holds staged-file formatting, then the guard that
+# refuses a secret, environment, or machine-local path in the index (C6).
 set -euo pipefail
 
 # Husky puts the relative node_modules/.bin on PATH. The formatter runs in a snapshot of the index, outside this

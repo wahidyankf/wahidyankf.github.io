@@ -11,8 +11,12 @@ coverage/
 generated-contracts/
 src/generated-contracts/
 
-# Environment files
-.env*.local
+# Every path .agents/agent-policy.json protects, in any letter case, so that a search which follows ignore rules
+# returns none of them. This repository tracks no environment template. Never re-include a protected path in a nested
+# ignore file.
+.[Ee][Nn][Vv]*
+[Ss][Ee][Cc][Rr][Ee][Tt][Ss]
+[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll][Ss]
 
 # Build output
 dist/
@@ -27,10 +31,31 @@ storybook-static/
 
 # Vercel
 .vercel
-.env*.local
 
 # TypeScript
 *.tsbuildinfo
 
 # Task worktrees
 /worktrees/
+
+# Untracked working notes and gate logs
+local-tmp/
+
+# Machine-local customization. A *.local.yml file holds one person's models or agent context; only its example is
+# tracked. Agent adapters are generated on each machine with `./rhino harness adapters generate`; skill adapters and
+# CLAUDE.md stay tracked. .agents/agents/ holds only generated adapters, because the canonical agents are in agents/.
+*.local.yml
+.claude/agents/
+.codex/agents/
+.opencode/agents/
+.commandcode/agents/
+.agents/agents/
+.pi/agents/
+.rhino-adapter-transaction-*
+# Personal harness settings and tool state.
+hippo.local.json
+.claude/settings.local.json
+.commandcode/settings.local.json
+.commandcode/taste/
+.serena/*
+!.serena/project.yml

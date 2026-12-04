@@ -211,6 +211,141 @@ jobs:
       - name: Run the pull-request gate
         run: npx --no tsx scripts/gate.ts run --surface pull-request --entry wiring
 
+  staged-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry staged-environment
+
+  repo-config:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry repo-config
+
+  word-budget:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry word-budget
+
+  harness-adapters:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry harness-adapters
+
+  tracked-paths-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry tracked-paths-tests
+
+  local-adapters-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry local-adapters-tests
+
+  pi-agent-policy-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry pi-agent-policy-tests
+
+  remote-dispatch-refusal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-refusal
+
+  remote-dispatch-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run the pull-request gate
+        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-tests
+
   commit-range-lint:
     runs-on: ubuntu-latest
     env:
@@ -303,6 +438,15 @@ jobs:
       - build
       - validate-static-routes
       - wiring
+      - staged-environment
+      - repo-config
+      - word-budget
+      - harness-adapters
+      - tracked-paths-tests
+      - local-adapters-tests
+      - pi-agent-policy-tests
+      - remote-dispatch-refusal
+      - remote-dispatch-tests
       - commit-range-lint
       - leak-scan-range
       - leak-scan-tree

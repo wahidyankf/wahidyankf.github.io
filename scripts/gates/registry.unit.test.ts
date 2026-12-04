@@ -44,6 +44,15 @@ describe("registry", () => {
       "build",
       "validate-static-routes",
       "wiring",
+      "staged-environment",
+      "repo-config",
+      "word-budget",
+      "harness-adapters",
+      "tracked-paths-tests",
+      "local-adapters-tests",
+      "pi-agent-policy-tests",
+      "remote-dispatch-refusal",
+      "remote-dispatch-tests",
       "commit-range-lint",
       "leak-scan-range",
       "leak-scan-tree",
@@ -60,6 +69,32 @@ describe("registry", () => {
   it("runs the behaviour rules through their own target", () => {
     const entry = registry.entries.find((candidate) => candidate.id === "behaviour-rules");
     expect(entry?.argv).toEqual(["npm", "run", "check:behaviour-rules"]);
+  });
+
+  it("guards the index after formatting, before a commit and again on the pull request", () => {
+    expect(entriesOn(registry, "pre-commit").map((entry) => entry.id)).toEqual(["format-staged", "staged-environment"]);
+    const guard = registry.entries.find((entry) => entry.id === "staged-environment");
+    expect(guard?.kind).toBe("staged-guard");
+    expect(guard?.argv).toEqual(["bash", "scripts/check-tracked-paths.sh"]);
+    expect(registry.allowedKinds["pre-commit"]).toEqual(["staged-format", "staged-guard"]);
+  });
+
+  it("runs each agent-surface check on the pull request only", () => {
+    const argv: Record<string, readonly string[]> = {
+      "repo-config": ["./rhino", "repo-config", "validate"],
+      "word-budget": ["./rhino", "governance", "word-budget", "validate"],
+      "harness-adapters": ["./rhino", "harness", "adapters", "validate"],
+      "tracked-paths-tests": ["bash", "scripts/check-tracked-paths.test.sh"],
+      "local-adapters-tests": ["bash", "scripts/generate-local-adapters.test.sh"],
+      "pi-agent-policy-tests": ["bash", "scripts/pi-agent-policy.test.sh"],
+      "remote-dispatch-refusal": ["bash", "scripts/check-remote-dispatch-refusal.sh"],
+      "remote-dispatch-tests": ["bash", "scripts/check-remote-dispatch-refusal.test.sh"],
+    };
+    for (const [id, command] of Object.entries(argv)) {
+      const found = registry.entries.find((entry) => entry.id === id);
+      expect(found?.surfaces).toEqual(["pull-request"]);
+      expect(found?.argv).toEqual(command);
+    }
   });
 
   it("recognises the local surfaces", () => {

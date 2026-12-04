@@ -9,7 +9,8 @@ export type Surface = (typeof SURFACES)[number];
 export const LOCAL_SURFACES = ["pre-commit", "commit-msg", "pre-push"] as const;
 export type LocalSurface = (typeof LOCAL_SURFACES)[number];
 
-export type EntryKind = "staged-format" | "message-lint" | "leak-scan" | "check" | "test" | "build" | "e2e";
+export type EntryKind =
+  "staged-format" | "staged-guard" | "message-lint" | "leak-scan" | "check" | "test" | "build" | "e2e";
 export type EntryScope = "project" | "changed-files" | "global";
 
 export interface GateEntry {
@@ -46,11 +47,14 @@ const entry = (
 const COMMITLINT = ["npx", "--no", "--", "commitlint"];
 const LEAK_SCAN = ["scripts/public-safety/check.sh"];
 const npm = (script: string): string[] => ["npm", "run", script];
+const bash = (script: string): string[] => ["bash", `scripts/${script}`];
 
 export const registry: Registry = {
   surfaces: SURFACES,
   allowedKinds: {
-    "pre-commit": ["staged-format"],
+    // The guard is the one check allowed beside formatting, which runs first: only the index can refuse a force-added
+    // secret or machine-local file before it enters history.
+    "pre-commit": ["staged-format", "staged-guard"],
     "commit-msg": ["message-lint"],
     "pre-push": ["leak-scan"],
   },
@@ -76,6 +80,21 @@ export const registry: Registry = {
     entry("build", "build", ["pull-request"], npm("build"), "project"),
     entry("validate-static-routes", "check", ["pull-request"], npm("validate:static-routes"), "project"),
     entry("wiring", "check", ["pull-request"], npm("check:wiring"), "global"),
+    entry(
+      "staged-environment",
+      "staged-guard",
+      ["pre-commit", "pull-request"],
+      ["bash", "scripts/check-tracked-paths.sh"],
+      "global",
+    ),
+    entry("repo-config", "check", ["pull-request"], ["./rhino", "repo-config", "validate"], "global"),
+    entry("word-budget", "check", ["pull-request"], ["./rhino", "governance", "word-budget", "validate"], "project"),
+    entry("harness-adapters", "check", ["pull-request"], ["./rhino", "harness", "adapters", "validate"], "project"),
+    entry("tracked-paths-tests", "test", ["pull-request"], bash("check-tracked-paths.test.sh"), "project"),
+    entry("local-adapters-tests", "test", ["pull-request"], bash("generate-local-adapters.test.sh"), "project"),
+    entry("pi-agent-policy-tests", "test", ["pull-request"], bash("pi-agent-policy.test.sh"), "project"),
+    entry("remote-dispatch-refusal", "check", ["pull-request"], bash("check-remote-dispatch-refusal.sh"), "global"),
+    entry("remote-dispatch-tests", "test", ["pull-request"], bash("check-remote-dispatch-refusal.test.sh"), "project"),
     entry(
       "commit-range-lint",
       "message-lint",
