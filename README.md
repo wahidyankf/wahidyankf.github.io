@@ -49,7 +49,8 @@ site and confirms that every public route is present with its content.
 `scripts/gates/registry.ts` declares every check once. Hooks and workflows dispatch an entry by id through
 `scripts/gate.ts`, and none of them copies a command.
 
-- **pre-commit** runs staged-file formatting only: `lint-staged` runs Prettier on the staged files.
+- **pre-commit** formats the staged files (`lint-staged` runs Prettier on them), then refuses a secret, environment, or
+  machine-local path in the Git index (`staged-environment`).
 - **commit-msg** runs message lint only: `commitlint` checks the commit message.
 - **pre-push** runs the deterministic leak scan only, over the pushed range.
 - **pull-request** runs every other check as its own parallel job in `.github/workflows/pr-quality-gate.yml`. The
@@ -61,8 +62,9 @@ site and confirms that every public route is present with its content.
 Each row below is one entry in `scripts/gates/registry.ts`. The Command column shows the full argv the registry runs.
 `${MESSAGE_FILE}`, `${PUBLIC_SAFETY_BASE}`, and `${PUBLIC_SAFETY_HEAD}` stand for values the caller supplies at run
 time. Scope uses the registry's scope words: `project` for checks that cover the whole project, `changed-files` for
-checks limited to the files a commit or push range changes, and `global` for the wiring check, which reads the registry,
-the hook files, and the workflow files across the repository.
+checks limited to the files a commit or push range changes, and `global` for checks that read the repository's own
+declarations or the whole Git index, such as the wiring check, which reads the registry, the hook files, and the
+workflow files.
 
 The table header is a checked literal, see the gate inventory check, so the table is excluded from Prettier alignment.
 
@@ -84,6 +86,15 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 | build | pull-request | project | `npm run build` | n/a |
 | validate-static-routes | pull-request | project | `npm run validate:static-routes` | static |
 | wiring | pull-request | global | `npm run check:wiring` | static |
+| staged-environment | pre-commit, pull-request | global | `bash scripts/check-tracked-paths.sh` | static |
+| repo-config | pull-request | global | `./rhino repo-config validate` | static |
+| word-budget | pull-request | project | `./rhino governance word-budget validate` | static |
+| harness-adapters | pull-request | project | `./rhino harness adapters validate` | static |
+| tracked-paths-tests | pull-request | project | `bash scripts/check-tracked-paths.test.sh` | integration |
+| local-adapters-tests | pull-request | project | `bash scripts/generate-local-adapters.test.sh` | integration |
+| pi-agent-policy-tests | pull-request | project | `bash scripts/pi-agent-policy.test.sh` | integration |
+| remote-dispatch-refusal | pull-request | global | `bash scripts/check-remote-dispatch-refusal.sh` | static |
+| remote-dispatch-tests | pull-request | project | `bash scripts/check-remote-dispatch-refusal.test.sh` | integration |
 | commit-range-lint | pull-request | changed-files | `npx --no -- commitlint --from ${PUBLIC_SAFETY_BASE} --to ${PUBLIC_SAFETY_HEAD}` | n/a |
 | leak-scan-range | pre-push, pull-request | changed-files | `scripts/public-safety/check.sh` | n/a |
 | leak-scan-tree | pull-request | project | `scripts/public-safety/check.sh` | n/a |
@@ -103,6 +114,22 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 - Integration tests do not run under network denial. On the development host probed, `unshare -rn true` is refused with
   `write failed /proc/self/uid_map: Operation not permitted`, so a network-namespace run is infeasible there. This is an
   infeasible run, not a skipped one. The probe ran on one development host; the other hosts were not probed.
+
+## Coding agents
+
+[AGENTS.md](AGENTS.md) holds the instructions every coding harness reads. The agents are in [agents/](agents/README.md),
+their skills in [.agents/skills/](.agents/skills/README.md), and the rules they cite under
+[repo-governance/](repo-governance/README.md).
+
+Agent adapters are not committed. `npm ci`, the `post-merge` and `post-checkout` Git hooks, and harness session starts
+generate them with `./rhino harness adapters generate --local`; run that command by hand when one is missing. A new
+worktree gets them from its first `npm ci`. See
+[Adapter Generation Hooks](repo-governance/development/agents/harness-adapters/004-adapter-generation-hooks.md).
+
+To choose your own models, copy [repo-config.local.example.yml](repo-config.local.example.yml) to
+`repo-config.local.yml`. To tell agents where things are on your machine, copy
+[agent-context.local.example.yml](agent-context.local.example.yml) to `agent-context.local.yml` and check it with
+`./rhino context list`. Git ignores both copies. Never commit them.
 
 ## Specifications
 

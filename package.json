@@ -17,7 +17,7 @@
     "lint": "biome lint --error-on-warnings .",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "prepare": "husky",
+    "prepare": "husky && bash scripts/generate-local-adapters.sh",
     "test:unit": "vitest run --project unit",
     "test:bdd": "vitest run --project behaviour-unit",
     "test:integration": "vitest run --project integration && (cd e2e && WAHIDYANKF_WWW_TEST_LEVEL=integration bddgen && WAHIDYANKF_WWW_TEST_LEVEL=integration playwright test --config playwright.config.ts)",
