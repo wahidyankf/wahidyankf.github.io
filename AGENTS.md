@@ -7,6 +7,8 @@ specifications, and the code map.
 
 - This repository is public. Put nothing private in a file, a commit, a branch name, or pull-request text.
 - A push to `main` deploys the site, so merging is deploying. Never deploy by hand.
+- Nobody pushes to `main`. Work on a task branch in a worktree at `worktrees/<task>`, never a sibling, and open a pull
+  request against `main`. Remove both after the merge.
 - Commit, push, and merge only when the owner asks. Skip a hook or force a Git operation only with the owner's
   authorization for that one operation.
 - The Gherkin scenarios in `specs/behaviours/` are the record of behaviour.
