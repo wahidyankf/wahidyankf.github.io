@@ -11,7 +11,9 @@ specifications, and the code map.
   request against `main`. Remove both after the merge. Whoever merges immediately removes what that delivery created —
   worktree, branch, build output and cache, and `local-tmp/` scratch — in the same session, then proves they are gone.
   Waiting until a session ends violates this rule; no deterministic check gates it, because only the delivering actor
-  can prove which artifacts the delivery created.
+  can prove which artifacts the delivery created. When the owner says propagate, propagasi, adopt, or adopsi to
+  {{some projects}}, land it on `origin/main` where one exists, else local `main` (uncommitted is fine), and clean up
+  the delivery's artifacts, build cache, and worktrees.
 - Commit, push, and merge only when the owner asks. Skip a hook or force a Git operation only with the owner's
   authorization for that one operation.
 - The Gherkin scenarios in `specs/behaviours/` are the record of behaviour.
