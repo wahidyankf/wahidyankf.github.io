@@ -106,7 +106,7 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 | js-typecheck | pull-request | project | `pnpm run js-typecheck` | static |
 | js-audit | pull-request | global | `pnpm run js-audit` | static |
 | hermetic-clock | pull-request | global | `pnpm run check:hermetic-clock` | static |
-| js-toolchain-tests | pull-request | project | `node --test scripts/check-js-toolchain.test.mjs` | unit |
+| js-toolchain-tests | pull-request | project | `node --test scripts/check-js-toolchain.test.mjs` | integration |
 
 **Exempt layers** (not run under network denial):
 
