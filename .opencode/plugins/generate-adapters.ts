@@ -2,40 +2,70 @@
 // bounds its own wait, reports its failure as one warning, and exits 0, so nothing here waits for it.
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 const script = fileURLToPath(new URL("../../scripts/generate-local-adapters.sh", import.meta.url));
+const runScript = promisify(execFile);
 
 interface Events {
   readonly subscribe: (filter: { readonly types: readonly string[] }) => AsyncIterable<unknown>;
 }
 
-export default {
+// The text of a failed run: its stderr when it printed any, otherwise the error's message.
+function failureText(error: unknown): string {
+  if (typeof error !== "object" || error === null) {
+    return String(error);
+  }
+  const stderr = "stderr" in error && typeof error.stderr === "string" ? error.stderr.trim() : "";
+  if (stderr !== "") {
+    return stderr;
+  }
+  return "message" in error && typeof error.message === "string" ? error.message : "";
+}
+
+function warn(text: string): void {
+  if (text !== "") {
+    console.warn(text);
+  }
+}
+
+// The background work this plugin started. Each promise settles without rejecting, so a stored one is never lost.
+const background = { generation: Promise.resolve(), watch: Promise.resolve() };
+
+const plugin = {
   id: "generate-adapters",
   setup: async ({ event }: { readonly event: Events }): Promise<void> => {
     let running = false;
-    const generate = (): void => {
+    const generate = async (): Promise<void> => {
       if (running) {
         return;
       }
       running = true;
-      execFile("bash", [script], (error, _stdout, stderr) => {
+      try {
+        const { stderr } = await runScript("bash", [script]);
+        warn(stderr.trim());
+      } catch (error: unknown) {
+        warn(failureText(error));
+      } finally {
         running = false;
-        const warning = stderr.trim() || error?.message;
-        if (warning) {
-          console.warn(warning);
-        }
-      });
+      }
+    };
+    const launch = (): void => {
+      background.generation = generate();
     };
     // OpenCode can create a project's first session before it loads the project's plugins, so loading generates too.
-    generate();
-    void (async () => {
-      for await (const _created of event.subscribe({
-        types: ["session.created"],
-      })) {
-        generate();
+    launch();
+    const watchSessions = async (): Promise<void> => {
+      try {
+        for await (const _ of event.subscribe({ types: ["session.created"] })) {
+          launch();
+        }
+      } catch (error: unknown) {
+        console.warn(`warning: adapter generation stopped watching: ${String(error)}`);
       }
-    })().catch((error: unknown) => {
-      console.warn(`warning: adapter generation stopped watching: ${error}`);
-    });
+    };
+    background.watch = watchSessions();
   },
 };
+
+export default plugin;

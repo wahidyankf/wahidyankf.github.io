@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../../scripts/generate-local-adapters.sh", import.meta.url));
 
-export default function (pi) {
+function generateAdapters(pi) {
   pi.on("session_start", async (_event, ctx) => {
     const warning = await new Promise((resolve) => {
       execFile("bash", [script], { timeout: 120_000 }, (_error, _out, stderr) => resolve(stderr.trim()));
@@ -15,3 +15,5 @@ export default function (pi) {
     }
   });
 }
+
+export default generateAdapters;

@@ -4,7 +4,7 @@
 // (commit `3fc68b4`), whose extension asks a policy endpoint this repository does not have.
 import { readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const guard = new URL("../lib/agent-secret-guard.mjs", import.meta.url);
@@ -15,7 +15,7 @@ const spaces = /[\u{A0}\u{2000}-\u{200A}\u{202F}\u{205F}\u{3000}]/gu;
 function opened(path) {
   const plain = path.replaceAll(spaces, " ").replace(/^@/u, "");
   if (plain === "~" || plain.startsWith("~/")) {
-    return join(homedir(), plain.slice(2));
+    return path.join(homedir(), plain.slice("~/".length));
   }
   return plain.startsWith("file://") ? fileURLToPath(plain) : plain;
 }
@@ -61,7 +61,7 @@ async function judge(cwd, tool, input) {
     const policy = JSON.parse(readFileSync(new URL("../../.agents/agent-policy.json", guard), "utf8"));
     const judged = { ...input };
     if (typeof judged.path === "string") {
-      judged.path = resolve(cwd, opened(judged.path));
+      judged.path = path.resolve(cwd, opened(judged.path));
     }
     const name = tool === "bash" || tool === "powershell" ? "Bash" : tool;
     const result = decide({ tool_name: name, tool_input: judged }, policy, root);
@@ -71,9 +71,11 @@ async function judge(cwd, tool, input) {
   }
 }
 
-export default function (pi) {
+function agentPolicy(pi) {
   pi.on("tool_call", async (event, ctx) => {
     const reason = refusal(event.toolName, event.input) || (await judge(ctx.cwd, event.toolName, event.input));
     return reason ? { block: true, reason } : undefined;
   });
 }
+
+export default agentPolicy;
