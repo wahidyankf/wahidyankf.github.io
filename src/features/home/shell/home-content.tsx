@@ -7,6 +7,7 @@ import {
   getTopFrameworksLastFiveYears,
   getTopAISkillsLastFiveYears,
   formatDuration,
+  contactLinkEntries,
 } from "@/features/cv/core/data";
 import { projects } from "@/features/personal-projects/core/projects";
 import { Navigation } from "@/features/app-shell/shell/navigation";
@@ -53,29 +54,29 @@ export function HomeContent(): ReactElement {
 
   const filteredAISkills = filterItems(
     topAISkills.map((item) => ({
-      name: item.name,
       duration: item.duration.toString(),
+      name: item.name,
     })),
     searchTerm,
     ["name"],
   );
   const filteredSkills = filterItems(
-    topSkills.map((item) => ({ name: item.name, duration: item.duration.toString() })),
+    topSkills.map((item) => ({ duration: item.duration.toString(), name: item.name })),
     searchTerm,
     ["name"],
   );
   const filteredLanguages = filterItems(
     topLanguages.map((item) => ({
-      name: item.name,
       duration: item.duration.toString(),
+      name: item.name,
     })),
     searchTerm,
     ["name"],
   );
   const filteredFrameworks = filterItems(
     topFrameworks.map((item) => ({
-      name: item.name,
       duration: item.duration.toString(),
+      name: item.name,
     })),
     searchTerm,
     ["name"],
@@ -270,7 +271,7 @@ export function HomeContent(): ReactElement {
           <h2 className="mb-4 text-xl text-yellow-400 sm:text-2xl md:text-3xl">Connect With Me</h2>
           <div className="flex flex-wrap gap-4">
             {aboutMe?.links !== undefined &&
-              Object.entries(aboutMe.links).map(([key, value]) => (
+              contactLinkEntries(aboutMe.links).map(([key, value]) => (
                 <a
                   key={key}
                   href={value}

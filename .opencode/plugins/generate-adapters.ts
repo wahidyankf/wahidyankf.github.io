@@ -2,10 +2,20 @@
 // bounds its own wait, reports its failure as one warning, and exits 0, so nothing here waits for it.
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 
 const script = fileURLToPath(new URL("../../scripts/generate-local-adapters.sh", import.meta.url));
-const runScript = promisify(execFile);
+// Runs the adapter script; a failed run rejects with the error, which carries the stderr and stdout it printed.
+const runScript = async (command: string, args: readonly string[]): Promise<{ readonly stderr: string }> =>
+  new Promise((resolve, reject) => {
+    execFile(command, args, (failure, stdout, stderr) => {
+      if (failure !== null) {
+        const failed: Error = Object.assign(failure, { stderr, stdout });
+        reject(failed);
+        return;
+      }
+      resolve({ stderr });
+    });
+  });
 
 interface Events {
   readonly subscribe: (filter: { readonly types: readonly string[] }) => AsyncIterable<unknown>;

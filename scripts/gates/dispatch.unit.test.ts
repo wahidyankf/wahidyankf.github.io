@@ -35,8 +35,8 @@ describe("parsePushUpdates", () => {
 
   it("refuses a line that is not four fields", () => {
     expect(parsePushUpdates("refs/heads/main abc\n")).toEqual({
-      ok: false,
       error: containing("malformed"),
+      ok: false,
     });
   });
 });
@@ -52,8 +52,8 @@ describe("pushRanges", () => {
 
   it("refuses a new ref when no fallback base resolves", () => {
     expect(pushRanges([update(SHA_B, ZERO)], noFallback)).toEqual({
-      ok: false,
       error: containing("refs/remotes/origin/main"),
+      ok: false,
     });
   });
 
@@ -75,6 +75,6 @@ describe("expandArgv", () => {
   });
 
   it("refuses a token whose variable is unset or empty, naming each one once", () => {
-    expect(expandArgv([`\${A}`, `\${A}`, `\${B}`], { B: "" })).toEqual({ ok: false, error: "A, B not set" });
+    expect(expandArgv([`\${A}`, `\${A}`, `\${B}`], { B: "" })).toEqual({ error: "A, B not set", ok: false });
   });
 });

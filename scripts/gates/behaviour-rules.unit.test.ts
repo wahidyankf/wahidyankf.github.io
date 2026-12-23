@@ -22,7 +22,7 @@ function exempted(proof: string): string {
 function check(
   ...features: readonly { readonly path: string; readonly source: string }[]
 ): ReturnType<typeof checkBehaviourRules> {
-  return checkBehaviourRules({ scripts: SCRIPTS, features });
+  return checkBehaviourRules({ features, scripts: SCRIPTS });
 }
 
 // Files keyed by relative path, read the way the shell reads the real checkout.
@@ -49,9 +49,9 @@ function fakeIo(files: Readonly<Record<string, string>>): CorpusIO {
         throw new Error(`ENOENT: ${dir}`);
       }
       return [...children].map(([name, directory]) => ({
-        name,
         isDirectory: () => directory,
         isFile: () => !directory,
+        name,
       }));
     },
   };
@@ -206,14 +206,14 @@ describe("alternative-proof references", () => {
 
 describe("corpus", () => {
   it("names an empty corpus", () => {
-    expect(checkBehaviourRules({ scripts: SCRIPTS, features: [] }).findings).toEqual([
+    expect(checkBehaviourRules({ features: [], scripts: SCRIPTS }).findings).toEqual([
       `${FEATURE_DIR}: no feature files found.`,
     ]);
   });
 
   it("counts the features, scenarios, and alternative proofs of a clean corpus", () => {
     const report = check({ path: FILE, source: exempted("test:integration / Loads the file") });
-    expect(report).toEqual({ findings: [], features: 1, scenarios: 1, proofs: 1 });
+    expect(report).toEqual({ features: 1, findings: [], proofs: 1, scenarios: 1 });
   });
 });
 
@@ -221,14 +221,14 @@ describe("loadCorpus", () => {
   it("reads the script names and every feature file below the corpus directory", async () => {
     const corpus = await loadCorpus(
       fakeIo({
-        "package.json": JSON.stringify({ scripts: { "test:integration": "x", "check:wiring": "y" } }),
+        "package.json": JSON.stringify({ scripts: { "check:wiring": "y", "test:integration": "x" } }),
+        "specs/behaviours/README.md": "# Not a feature",
         "specs/behaviours/b.feature": "Feature: B",
         "specs/behaviours/nested/a.feature": "Feature: A",
-        "specs/behaviours/README.md": "# Not a feature",
         "specs/other/c.feature": "Feature: C",
       }),
     );
-    expect(corpus.scripts).toEqual(["test:integration", "check:wiring"]);
+    expect(corpus.scripts).toEqual(["check:wiring", "test:integration"]);
     expect(corpus.features).toEqual([
       { path: "specs/behaviours/b.feature", source: "Feature: B" },
       { path: "specs/behaviours/nested/a.feature", source: "Feature: A" },

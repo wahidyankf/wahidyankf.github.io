@@ -7,19 +7,19 @@ const { When, Then } = createBdd();
 const PRIMARY_LINKS = [/^Home$/u, /^CV$/u, /^Independent Projects$/u];
 
 When("a visitor opens the home page at 1440 by 900 viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ height: 900, width: 1440 });
   await page.goto("/");
   await page.waitForLoadState("load");
 });
 
 When("a visitor opens the home page at 768 by 1024 viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.setViewportSize({ height: 1024, width: 768 });
   await page.goto("/");
   await page.waitForLoadState("load");
 });
 
 When("a visitor opens the home page at 375 by 812 viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ height: 812, width: 375 });
   await page.goto("/");
   await page.waitForLoadState("load");
 });
@@ -58,7 +58,7 @@ Then("the theme toggle button is present in the DOM and clickable", async ({ pag
 });
 
 When("a visitor opens the CV page at 375 by 812 viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ height: 812, width: 375 });
   await page.goto("/cv");
   await page.waitForLoadState("load");
 });

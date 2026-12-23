@@ -37,21 +37,21 @@ class FakeChild {
 function fakeSystem(overrides: Partial<GateSystem> = {}): GateSystem & { child: FakeChild } {
   const child = new FakeChild();
   return {
-    env: { KEPT: "1", DROPPED: undefined },
+    child,
+    env: { DROPPED: undefined, KEPT: "1" },
+    execFileSync: vi.fn(() => "abc123\n"),
     importModule: vi.fn(async () => ({ registry: realRegistry })),
     readFile: vi.fn(async () => "file text"),
-    readdir: vi.fn(async () => []),
     readFileSync: vi.fn(() => "stdin text"),
-    execFileSync: vi.fn(() => "abc123\n"),
+    readdir: vi.fn(async () => []),
     spawn: vi.fn(() => child),
-    stdout: sink(),
     stderr: sink(),
-    child,
+    stdout: sink(),
     ...overrides,
   };
 }
 
-const entry = (name: string, file: boolean): DirectoryEntry => ({ name, isFile: () => file });
+const entry = (name: string, file: boolean): DirectoryEntry => ({ isFile: () => file, name });
 
 describe("createPorts", () => {
   it("exposes the injected environment", () => {
@@ -120,8 +120,8 @@ describe("createPorts", () => {
     const system = fakeSystem();
     const pending = createPorts(system).spawn(["npm", "run", "lint"], system.env);
     expect(system.spawn).toHaveBeenCalledWith("npm", ["run", "lint"], {
-      stdio: ["ignore", "inherit", "inherit"],
       env: { KEPT: "1" },
+      stdio: ["ignore", "inherit", "inherit"],
     });
     system.child.fireClose(0);
     await expect(pending).resolves.toBe(0);

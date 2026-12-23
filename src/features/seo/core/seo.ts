@@ -9,6 +9,8 @@
 export const siteUrl = "https://wahidyankf.com";
 
 export const siteMetadata = {
+  authors: [{ name: "Wahidyan Kresna Fridayoka" }],
+  creator: "Wahidyan Kresna Fridayoka",
   description:
     "Portfolio and CV of Wahidyan Kresna Fridayoka, an engineering leader with nearly nine years of experience in Sharia-compliant digital banking, fintech, and RegTech, leading cross-functional engineering teams and open-source work.",
   icons: [
@@ -27,41 +29,39 @@ export const siteMetadata = {
     "Core Banking",
     "ISO 27001",
   ],
-  authors: [{ name: "Wahidyan Kresna Fridayoka" }],
-  creator: "Wahidyan Kresna Fridayoka",
   openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    siteName: "Wahidyan Kresna Fridayoka",
-    title: "Wahidyan Kresna Fridayoka | Engineering Leader — Digital Banking, Fintech & RegTech",
     description:
       "Portfolio and CV of Wahidyan Kresna Fridayoka, an engineering leader with nearly nine years of experience in Sharia-compliant digital banking, fintech, and RegTech, leading cross-functional engineering teams and open-source work.",
     images: [
       {
+        height: 630,
         url: `${siteUrl}/og-image.jpg`,
         width: 1200,
-        height: 630,
       },
     ],
+    locale: "en_US",
+    siteName: "Wahidyan Kresna Fridayoka",
+    title: "Wahidyan Kresna Fridayoka | Engineering Leader — Digital Banking, Fintech & RegTech",
+    type: "website",
+    url: siteUrl,
+  },
+  robots: {
+    follow: true,
+    googleBot: {
+      follow: true,
+      index: true,
+      "max-image-preview": "large" as const,
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+    index: true,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wahidyan Kresna Fridayoka | Engineering Leader — Digital Banking, Fintech & RegTech",
     description:
       "Portfolio and CV of Wahidyan Kresna Fridayoka, an engineering leader with nearly nine years of experience in Sharia-compliant digital banking, fintech, and RegTech, leading cross-functional engineering teams and open-source work.",
     images: [`${siteUrl}/og-image.jpg`],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large" as const,
-      "max-snippet": -1,
-    },
+    title: "Wahidyan Kresna Fridayoka | Engineering Leader — Digital Banking, Fintech & RegTech",
   },
 } as const;
 
@@ -70,14 +70,14 @@ export const routeMetadata = {
     title: "Wahidyan Kresna Fridayoka | Engineering Leader — Digital Banking, Fintech & RegTech",
   },
   "/cv": {
-    title: "CV | Wahidyan Kresna Fridayoka",
     description:
       "Full curriculum vitae of Wahidyan Kresna Fridayoka — work experience, skills, education, and certifications.",
+    title: "CV | Wahidyan Kresna Fridayoka",
   },
   "/personal-projects": {
-    title: "Independent Projects | Wahidyan Kresna Fridayoka",
     description:
       "Open-source and independent projects by Wahidyan Kresna Fridayoka, including OSE, AyoKoding, OrganicLever, and more.",
+    title: "Independent Projects | Wahidyan Kresna Fridayoka",
   },
   notFound: {
     title: "Page not found | Wahidyan Kresna Fridayoka",
@@ -100,12 +100,12 @@ export interface SitemapEntry {
  */
 export function buildSitemap(): SitemapEntry[] {
   return [
-    { url: siteUrl, changeFrequency: "monthly", priority: 1 },
-    { url: `${siteUrl}/cv`, changeFrequency: "monthly", priority: 0.8 },
+    { changeFrequency: "monthly", priority: 1, url: siteUrl },
+    { changeFrequency: "monthly", priority: 0.8, url: `${siteUrl}/cv` },
     {
-      url: `${siteUrl}/personal-projects`,
       changeFrequency: "monthly",
       priority: 0.8,
+      url: `${siteUrl}/personal-projects`,
     },
   ];
 }
@@ -125,7 +125,7 @@ export interface RobotsDirectives {
  */
 export function buildRobots(): RobotsDirectives {
   return {
-    rules: [{ userAgent: "*", allow: "/" }],
+    rules: [{ allow: "/", userAgent: "*" }],
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

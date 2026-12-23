@@ -6,7 +6,7 @@ const NUMBER_0_8 = 0.8;
 
 describe("robots", () => {
   it("allows every crawler to reach every path", () => {
-    expect(buildRobots().rules).toEqual([{ userAgent: "*", allow: "/" }]);
+    expect(buildRobots().rules).toEqual([{ allow: "/", userAgent: "*" }]);
   });
 
   it("names the sitemap by absolute URL", () => {
@@ -36,7 +36,7 @@ describe("sitemap", () => {
   });
 
   it("declares every route as monthly", () => {
-    expect(buildSitemap().every((entry) => entry.changeFrequency === "monthly")).toBe(true);
+    expect(new Set(buildSitemap().map((entry) => entry.changeFrequency))).toEqual(new Set(["monthly"]));
   });
 
   it("serializes to the XML document crawlers read", () => {
@@ -50,9 +50,9 @@ describe("site metadata", () => {
   it("references the og-image.jpg asset for OpenGraph and Twitter previews", () => {
     expect(siteMetadata.openGraph.images).toEqual([
       {
+        height: 630,
         url: "https://wahidyankf.com/og-image.jpg",
         width: 1200,
-        height: 630,
       },
     ]);
     expect(siteMetadata.twitter.images).toEqual(["https://wahidyankf.com/og-image.jpg"]);

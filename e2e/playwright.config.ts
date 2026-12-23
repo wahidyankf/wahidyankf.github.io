@@ -63,23 +63,28 @@ const levelTags = testLevel === "integration" ? "not @integration-exempt and not
 
 const testDir = defineBddConfig({
   featuresRoot: "../specs/behaviours",
+  outputDir: `.features-gen/${testLevel}`,
   steps: "./tests/steps/**/*.ts",
   tags: levelTags,
-  outputDir: `.features-gen/${testLevel}`,
 });
 
 export default defineConfig({
+  forbidOnly: isCi,
+  fullyParallel: false,
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+    },
+  ],
+  reporter: isCi ? [["list"], ["html"]] : "list",
+  retries: isCi ? 1 : 0,
   testDir,
   timeout: 60_000,
-  fullyParallel: false,
-  forbidOnly: isCi,
-  retries: isCi ? 1 : 0,
-  workers: 1,
-  reporter: isCi ? [["list"], ["html"]] : "list",
   use: {
     baseURL: e2eOrigin,
-    trace: "on-first-retry",
     screenshot: "only-on-failure",
+    trace: "on-first-retry",
   },
   // The suite drives the static prerender (`vite build` writes
   // `.output/public`, and `pnpm run start` serves it) because there is no
@@ -94,16 +99,11 @@ export default defineConfig({
   // freshly built application.
   webServer: {
     command: "pnpm run build && pnpm run start",
-    url: e2eOrigin,
     cwd: "..",
+    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
     reuseExistingServer: false,
     timeout: 120_000,
-    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
+    url: e2eOrigin,
   },
-  projects: [
-    {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
-    },
-  ],
+  workers: 1,
 });

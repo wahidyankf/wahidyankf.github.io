@@ -16,7 +16,7 @@ describeFeature(feature, ({ Scenario }) => {
     let port = 0;
 
     Given("WAHIDYANKF_WWW_PORT names one free port and PORT names another", () => {
-      env = { WAHIDYANKF_WWW_PORT: String(WWW_PORT), PORT: String(OTHER_PORT) };
+      env = { PORT: String(OTHER_PORT), WAHIDYANKF_WWW_PORT: String(WWW_PORT) };
     });
 
     When("the static server starts", () => {

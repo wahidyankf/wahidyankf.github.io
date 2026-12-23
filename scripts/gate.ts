@@ -56,26 +56,26 @@ export function adaptSpawn(
     options: Readonly<{ stdio: readonly ("ignore" | "inherit")[]; env: Readonly<Record<string, string>> }>,
   ) => SpawnedChild,
 ): GateSystem["spawn"] {
-  return (command, args, options) => start(command, [...args], { stdio: [...options.stdio], env: { ...options.env } });
+  return (command, args, options) => start(command, [...args], { env: { ...options.env }, stdio: [...options.stdio] });
 }
 
 export const system: GateSystem = {
   env: process.env,
+  execFileSync: adaptExecFileSync((file, args, options) =>
+    execFileSync(file, [...args], { encoding: options.encoding, stdio: [...options.stdio] }),
+  ),
   importModule: adaptImportModule(async (url) => {
     const loaded: unknown = await import(url);
     return loaded;
   }),
   readFile,
-  readdir,
   readFileSync,
-  execFileSync: adaptExecFileSync((file, args, options) =>
-    execFileSync(file, [...args], { encoding: options.encoding, stdio: [...options.stdio] }),
-  ),
+  readdir,
   spawn: adaptSpawn((command, args, options) =>
-    spawn(command, [...args], { stdio: [...options.stdio], env: { ...options.env } }),
+    spawn(command, [...args], { env: { ...options.env }, stdio: [...options.stdio] }),
   ),
-  stdout: console.log,
   stderr: console.error,
+  stdout: console.log,
 };
 
 // The gate runs only when this file is the entry point, so a test can import the module without starting a gate.

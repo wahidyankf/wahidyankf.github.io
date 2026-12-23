@@ -25,9 +25,9 @@ When("a link-preview crawler reads a page of the site", async ({ page }) => {
     heads.push(
       await page.evaluate(() => ({
         canonical: document.querySelector('meta[property="og:url"]')?.getAttribute("content") ?? null,
-        title: document.title,
         description: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? null,
         ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? null,
+        title: document.title,
         twitterImage: document.querySelector('meta[name="twitter:image"]')?.getAttribute("content") ?? null,
       })),
     );

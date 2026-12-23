@@ -8,6 +8,21 @@ import nodePath from "node:path";
 import { fileURLToPath } from "node:url";
 
 const guard = new URL("../lib/agent-secret-guard.mjs", import.meta.url);
+
+/**
+ * The part of the guard module that this extension calls.
+ *
+ * @typedef {{ decide: (payload: unknown, policy: unknown, root: string) => { readonly hookSpecificOutput: { readonly permissionDecisionReason: string } } | undefined }} GuardModule
+ */
+
+/**
+ * Tells whether a loaded module exposes the decide function that this extension calls.
+ *
+ * @param {unknown} value - The loaded module.
+ * @returns {value is GuardModule} Whether the module can judge a call.
+ */
+const isGuardModule = (value) =>
+  typeof value === "object" && value !== null && "decide" in value && typeof value.decide === "function";
 // The spaces that Pi's tools read as a plain space.
 const spaces = /[\u{A0}\u{2000}-\u{200A}\u{202F}\u{205F}\u{3000}]/gu;
 
@@ -77,15 +92,21 @@ function refusal(tool, input) {
  */
 async function judge(cwd, tool, input) {
   try {
-    const { decide } = await import(guard.href);
+    /** @type {unknown} */
+    const loaded = await import(guard.href);
+    if (!isGuardModule(loaded)) {
+      throw new TypeError("The secret guard module exports no decide function.");
+    }
+    const { decide } = loaded;
     const root = realpathSync(fileURLToPath(new URL("../../", guard)));
+    /** @type {unknown} */
     const policy = JSON.parse(readFileSync(new URL("../../.agents/agent-policy.json", guard), "utf8"));
     const judged = { ...input };
     if (typeof judged.path === "string") {
       judged.path = nodePath.resolve(cwd, opened(judged.path));
     }
     const name = tool === "bash" || tool === "powershell" ? "Bash" : tool;
-    const result = decide({ tool_name: name, tool_input: judged }, policy, root);
+    const result = decide({ tool_input: judged, tool_name: name }, policy, root);
     return result?.hookSpecificOutput.permissionDecisionReason ?? "";
   } catch {
     return "Repository secret policy could not judge this call; tool refused.";

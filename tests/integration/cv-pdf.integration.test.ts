@@ -61,7 +61,7 @@ function messageOf(failure: unknown): string {
 describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
   AfterEachScenario(() => {
     for (const dir of tmpDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { force: true, recursive: true });
     }
   });
 
@@ -99,7 +99,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
       // Created and immediately removed, rather than naming a path that was never there. The parent is a real temp
       // location this process owns, and the only thing missing is the directory the export was told to write into.
       missingDirectory = makeOutputDirectory();
-      rmSync(missingDirectory, { recursive: true, force: true });
+      rmSync(missingDirectory, { force: true, recursive: true });
       missingFile = path.join(missingDirectory, "cv.pdf");
       expect(existsSync(missingDirectory)).toBe(false);
     });

@@ -51,15 +51,31 @@ const USAGE =
   "usage: gate.ts run --surface <surface> [--entry <id>] [--message-file <path>] | wiring [--registry-file <file>] [--hooks-dir <dir>] [--workflows-dir <dir>] | list";
 
 const OPTIONS: Readonly<Record<string, readonly string[]>> = {
+  list: [],
   run: ["--surface", "--entry", "--message-file"],
   wiring: ["--registry-file", "--hooks-dir", "--workflows-dir"],
-  list: [],
 };
+
+function parseFlags(args: readonly string[], allowed: readonly string[]): Result<Partial<Record<string, string>>> {
+  const values: Record<string, string> = {};
+  for (let i = 0; i < args.length; i += FLAG_STRIDE) {
+    const flag = args.at(i);
+    const value = args.at(i + 1);
+    if (flag === undefined || !allowed.includes(flag)) {
+      return { error: `unknown option ${flag ?? ""}`, ok: false };
+    }
+    if (value === undefined) {
+      return { error: `${flag} needs a value`, ok: false };
+    }
+    values[flag] = value;
+  }
+  return { ok: true, value: values };
+}
 
 export function parseCommand(args: readonly string[]): Result<Command> {
   const [name = "", ...rest] = args;
   if (!Object.hasOwn(OPTIONS, name)) {
-    return { ok: false, error: USAGE };
+    return { error: USAGE, ok: false };
   }
   const flags = parseFlags(rest, OPTIONS[name] ?? []);
   if (!flags.ok) {
@@ -70,21 +86,21 @@ export function parseCommand(args: readonly string[]): Result<Command> {
     case "run": {
       const surface = values["--surface"];
       if (surface === undefined) {
-        return { ok: false, error: "run needs --surface" };
+        return { error: "run needs --surface", ok: false };
       }
       const command: RunCommand = {
-        kind: "run",
-        surface,
         entry: values["--entry"],
+        kind: "run",
         messageFile: values["--message-file"],
+        surface,
       };
       return { ok: true, value: command };
     }
     case "wiring": {
       const command: WiringCommand = {
+        hooksDir: values["--hooks-dir"] ?? ".husky",
         kind: "wiring",
         registryFile: values["--registry-file"],
-        hooksDir: values["--hooks-dir"] ?? ".husky",
         workflowsDir: values["--workflows-dir"] ?? ".github/workflows",
       };
       return { ok: true, value: command };
@@ -95,60 +111,11 @@ export function parseCommand(args: readonly string[]): Result<Command> {
   }
 }
 
-function parseFlags(args: readonly string[], allowed: readonly string[]): Result<Partial<Record<string, string>>> {
-  const values: Record<string, string> = {};
-  for (let i = 0; i < args.length; i += FLAG_STRIDE) {
-    const flag = args.at(i);
-    const value = args.at(i + 1);
-    if (flag === undefined || !allowed.includes(flag)) {
-      return { ok: false, error: `unknown option ${flag ?? ""}` };
-    }
-    if (value === undefined) {
-      return { ok: false, error: `${flag} needs a value` };
-    }
-    values[flag] = value;
-  }
-  return { ok: true, value: values };
-}
-
-export async function main(args: readonly string[], ports: Ports): Promise<number> {
-  const parsed = parseCommand(args);
-  if (!parsed.ok) {
-    ports.err(`gate: ${parsed.error}`);
-    return ERROR_EXIT;
-  }
-  const command = parsed.value;
-  if (command.kind === "list") {
-    return list(await ports.loadRegistry(), ports);
-  }
-  if (command.kind === "wiring") {
-    return wiring(command, ports);
-  }
-  return run(command, ports);
-}
-
 function list(registry: Registry, ports: Ports): number {
   for (const entry of registry.entries) {
     ports.out([entry.id, entry.kind, entry.scope, entry.surfaces.join(",")].join("\t"));
   }
   return 0;
-}
-
-async function wiring(command: WiringCommand, ports: Ports): Promise<number> {
-  const registry = await ports.loadRegistry(command.registryFile);
-  const findings = checkWiring({
-    registry,
-    hooks: await readTree(ports, command.hooksDir),
-    workflows: await readTree(ports, command.workflowsDir),
-  });
-  if (findings.length === 0) {
-    ports.out("wiring: clean");
-    return 0;
-  }
-  for (const found of findings) {
-    ports.out(formatFinding(found));
-  }
-  return 1;
 }
 
 async function readTree(ports: Ports, dir: string): Promise<Record<string, string>> {
@@ -164,6 +131,60 @@ async function readTree(ports: Ports, dir: string): Promise<Record<string, strin
 
 function formatFinding(found: Finding): string {
   return `${found.rule} ${found.path || "-"}: ${found.message}`;
+}
+
+async function wiring(command: WiringCommand, ports: Ports): Promise<number> {
+  const registry = await ports.loadRegistry(command.registryFile);
+  const findings = checkWiring({
+    hooks: await readTree(ports, command.hooksDir),
+    registry,
+    workflows: await readTree(ports, command.workflowsDir),
+  });
+  if (findings.length === 0) {
+    ports.out("wiring: clean");
+    return 0;
+  }
+  for (const found of findings) {
+    ports.out(formatFinding(found));
+  }
+  return 1;
+}
+
+// One environment per run. A pre-push runs once per pushed range, each with its declared range in the environment.
+async function surfaceEnvironments(command: RunCommand, ports: Ports): Promise<Result<Env[]>> {
+  const base: Env = { ...ports.env, MESSAGE_FILE: command.messageFile, RHINO_GATE_SURFACE: command.surface };
+  if (command.surface !== "pre-push") {
+    return { ok: true, value: [base] };
+  }
+  const updates = parsePushUpdates(await ports.readStdin());
+  if (!updates.ok) {
+    return { error: updates.error, ok: false };
+  }
+  const fallback = await ports.resolveCommit("refs/remotes/origin/main");
+  const ranges = pushRanges(updates.value, fallback);
+  if (!ranges.ok) {
+    return { error: ranges.error, ok: false };
+  }
+  const environments: Env[] = [];
+  for (const range of ranges.value) {
+    environments.push({ ...base, PUBLIC_SAFETY_BASE: range.base, PUBLIC_SAFETY_HEAD: range.head });
+  }
+  return { ok: true, value: environments };
+}
+
+// Runs each step after the one before it, and stops at the first step that fails or cannot expand its arguments.
+async function runInOrder(steps: readonly Step[], ports: Ports): Promise<number> {
+  const step = steps.at(0);
+  if (step === undefined) {
+    return 0;
+  }
+  const argv = expandArgv(step.entry.argv, step.env);
+  if (!argv.ok) {
+    ports.err(`gate: ${step.entry.id}: ${argv.error}`);
+    return ERROR_EXIT;
+  }
+  const code = await ports.spawn(argv.value, step.env);
+  return code === 0 ? runInOrder(steps.slice(1), ports) : code;
 }
 
 async function run(command: RunCommand, ports: Ports): Promise<number> {
@@ -192,43 +213,22 @@ async function run(command: RunCommand, ports: Ports): Promise<number> {
     ports.out("gate: no commits to scan");
     return 0;
   }
-  const steps = environments.value.flatMap((env) => selected.map((entry): Step => ({ env, entry })));
+  const steps = environments.value.flatMap((env) => selected.map((entry): Step => ({ entry, env })));
   return runInOrder(steps, ports);
 }
 
-// Runs each step after the one before it, and stops at the first step that fails or cannot expand its arguments.
-async function runInOrder(steps: readonly Step[], ports: Ports): Promise<number> {
-  const step = steps.at(0);
-  if (step === undefined) {
-    return 0;
-  }
-  const argv = expandArgv(step.entry.argv, step.env);
-  if (!argv.ok) {
-    ports.err(`gate: ${step.entry.id}: ${argv.error}`);
+export async function main(args: readonly string[], ports: Ports): Promise<number> {
+  const parsed = parseCommand(args);
+  if (!parsed.ok) {
+    ports.err(`gate: ${parsed.error}`);
     return ERROR_EXIT;
   }
-  const code = await ports.spawn(argv.value, step.env);
-  return code === 0 ? runInOrder(steps.slice(1), ports) : code;
-}
-
-// One environment per run. A pre-push runs once per pushed range, each with its declared range in the environment.
-async function surfaceEnvironments(command: RunCommand, ports: Ports): Promise<Result<Env[]>> {
-  const base: Env = { ...ports.env, RHINO_GATE_SURFACE: command.surface, MESSAGE_FILE: command.messageFile };
-  if (command.surface !== "pre-push") {
-    return { ok: true, value: [base] };
+  const command = parsed.value;
+  if (command.kind === "list") {
+    return list(await ports.loadRegistry(), ports);
   }
-  const updates = parsePushUpdates(await ports.readStdin());
-  if (!updates.ok) {
-    return { ok: false, error: updates.error };
+  if (command.kind === "wiring") {
+    return wiring(command, ports);
   }
-  const fallback = await ports.resolveCommit("refs/remotes/origin/main");
-  const ranges = pushRanges(updates.value, fallback);
-  if (!ranges.ok) {
-    return { ok: false, error: ranges.error };
-  }
-  const environments: Env[] = [];
-  for (const range of ranges.value) {
-    environments.push({ ...base, PUBLIC_SAFETY_BASE: range.base, PUBLIC_SAFETY_HEAD: range.head });
-  }
-  return { ok: true, value: environments };
+  return run(command, ports);
 }

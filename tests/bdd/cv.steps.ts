@@ -12,8 +12,6 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
-    useLocation: () => ({ pathname: "/cv" }),
     Link: ({
       to,
       children,
@@ -22,7 +20,9 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
       readonly to: string;
       readonly children: string;
       readonly className?: string;
-    }) => React.createElement("a", { href: to, className }, children),
+    }) => React.createElement("a", { className, href: to }, children),
+    useLocation: () => ({ pathname: "/cv" }),
+    useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
   };
 });
 

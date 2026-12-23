@@ -1,5 +1,5 @@
 import { copyFileSync } from "node:fs";
-import { resolve } from "node:path";
+import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // GitHub Pages serves `404.html` for every unknown path, but the prerenderers
@@ -15,8 +15,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  * @param {(line: string) => void} [log] - Receives the line that names the copy.
  */
 export function copyNotFoundPage(appRoot, copy = copyFileSync, log = console.log) {
-  const rendered = resolve(appRoot, ".output/public/404/index.html");
-  copy(rendered, resolve(appRoot, ".output/public/404.html"));
+  const rendered = path.resolve(appRoot, ".output/public/404/index.html");
+  copy(rendered, path.resolve(appRoot, ".output/public/404.html"));
   log("Copied the prerendered not-found page to 404.html.");
 }
 

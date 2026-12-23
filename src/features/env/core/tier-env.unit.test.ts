@@ -3,7 +3,7 @@ import { loadTierEnv } from "./tier-env";
 
 describe("loadTierEnv", () => {
   it("returns the values the tier file defines, leaving out the keys the process already sets", () => {
-    const env = { APP_ENV: "stag", ALREADY: "process-value" };
+    const env = { ALREADY: "process-value", APP_ENV: "stag" };
     const loaded = loadTierEnv({
       appDir: "/app",
       env,

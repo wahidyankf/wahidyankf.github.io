@@ -89,7 +89,7 @@ function makeTmpAppDir(): string {
 describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
   AfterEachScenario(() => {
     for (const dir of tmpDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { force: true, recursive: true });
     }
   });
 

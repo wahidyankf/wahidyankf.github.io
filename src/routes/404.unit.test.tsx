@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { routeMetadata } from "@/features/seo/core/seo";
-import { Route } from "./404";
+import { notFoundHead, Route } from "./404";
 
 describe("Not-found fallback route", () => {
   it("renders the shared not-found content", () => {
@@ -13,8 +13,7 @@ describe("Not-found fallback route", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("404: This page could not be found.");
   });
 
-  it("titles the fallback document so the tab never carries another page's title", async () => {
-    const head = await Route.options.head?.({} as never);
-    expect(head?.meta).toEqual([{ title: routeMetadata.notFound.title }]);
+  it("titles the fallback document so the tab never carries another page's title", () => {
+    expect(notFoundHead().meta).toEqual([{ title: routeMetadata.notFound.title }]);
   });
 });

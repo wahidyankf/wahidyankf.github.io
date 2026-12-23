@@ -24,7 +24,8 @@ export const parseMarkdownLinks = (text: string, searchTerm: string): React.Reac
           href={linkUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="content-link" // Changed from about-me-link to content-link
+          // Changed from about-me-link to content-link
+          className="content-link"
         >
           <HighlightText text={linkText} searchTerm={searchTerm} />
         </a>

@@ -90,18 +90,21 @@ describe("data.ts functions", () => {
   describe("calculateTotalDuration", () => {
     it("should calculate total duration correctly for the entire work experience, ignoring overlaps and counting partial months", () => {
       const periods = [
-        { start: new Date(YEAR_2017, NUMBER_9, 1).getTime(), end: new Date(FIXED_NOW).getTime() }, // October 2017 to present
+        // October 2017 to present
+        { end: new Date(FIXED_NOW).getTime(), start: new Date(YEAR_2017, NUMBER_9, 1).getTime() },
       ];
       const result = calculateTotalDuration(periods);
       const currentDate = new Date(FIXED_NOW);
       const expectedMonths =
-        (currentDate.getFullYear() - YEAR_2017) * NUMBER_12 + (currentDate.getMonth() - NUMBER_9) + 1; // +1 to include both start and end months
+        // +1 to include both start and end months
+        (currentDate.getFullYear() - YEAR_2017) * NUMBER_12 + (currentDate.getMonth() - NUMBER_9) + 1;
       expect(result).toBe(expectedMonths);
     });
 
     it("should count October 2017 - December 2017 as 3 months (Junior Frontend Engineer)", () => {
       const periods = [
-        { start: new Date(YEAR_2017, NUMBER_9, 1).getTime(), end: new Date(YEAR_2017, NUMBER_11, NUMBER_31).getTime() }, // October 1, 2017 to December 31, 2017
+        // October 1, 2017 to December 31, 2017
+        { end: new Date(YEAR_2017, NUMBER_11, NUMBER_31).getTime(), start: new Date(YEAR_2017, NUMBER_9, 1).getTime() },
       ];
       const result = calculateTotalDuration(periods);
       expect(result).toBe(NUMBER_3);
@@ -109,8 +112,10 @@ describe("data.ts functions", () => {
 
     it("should handle overlapping periods correctly", () => {
       const periods = [
-        { start: new Date(YEAR_2020, 0, 1).getTime(), end: new Date(YEAR_2020, NUMBER_11, NUMBER_31).getTime() }, // Jan 2020 to Dec 2020
-        { start: new Date(YEAR_2020, NUMBER_6, 1).getTime(), end: new Date(YEAR_2021, NUMBER_5, NUMBER_30).getTime() }, // Jul 2020 to Jun 2021
+        // Jan 2020 to Dec 2020
+        { end: new Date(YEAR_2020, NUMBER_11, NUMBER_31).getTime(), start: new Date(YEAR_2020, 0, 1).getTime() },
+        // Jul 2020 to Jun 2021
+        { end: new Date(YEAR_2021, NUMBER_5, NUMBER_30).getTime(), start: new Date(YEAR_2020, NUMBER_6, 1).getTime() },
       ];
       const result = calculateTotalDuration(periods);
       // Jan 2020 to Jun 2021 inclusive. The overlapping Jul-Dec 2020 counts once.
@@ -122,44 +127,56 @@ describe("data.ts functions", () => {
       // that month counted twice, inflating the career total by a month per
       // handover.
       const periods = [
-        { start: new Date(YEAR_2021, NUMBER_10, 1).getTime(), end: new Date(YEAR_2022, NUMBER_6, 1).getTime() }, // Nov 2021 to Jul 2022
-        { start: new Date(YEAR_2022, NUMBER_6, 1).getTime(), end: new Date(YEAR_2022, NUMBER_11, 1).getTime() }, // Jul 2022 to Dec 2022
+        // Nov 2021 to Jul 2022
+        { end: new Date(YEAR_2022, NUMBER_6, 1).getTime(), start: new Date(YEAR_2021, NUMBER_10, 1).getTime() },
+        // Jul 2022 to Dec 2022
+        { end: new Date(YEAR_2022, NUMBER_11, 1).getTime(), start: new Date(YEAR_2022, NUMBER_6, 1).getTime() },
       ];
       const result = calculateTotalDuration(periods);
-      expect(result).toBe(NUMBER_14); // Nov 2021 to Dec 2022 inclusive, not 15
+      // Nov 2021 to Dec 2022 inclusive, not 15
+      expect(result).toBe(NUMBER_14);
     });
 
     it("should absorb a period fully nested inside another", () => {
       const periods = [
-        { start: new Date(YEAR_2019, NUMBER_8, 1).getTime(), end: new Date(YEAR_2021, NUMBER_9, 1).getTime() }, // Sep 2019 to Oct 2021
-        { start: new Date(YEAR_2021, NUMBER_7, 1).getTime(), end: new Date(YEAR_2021, NUMBER_9, 1).getTime() }, // Aug 2021 to Oct 2021
+        // Sep 2019 to Oct 2021
+        { end: new Date(YEAR_2021, NUMBER_9, 1).getTime(), start: new Date(YEAR_2019, NUMBER_8, 1).getTime() },
+        // Aug 2021 to Oct 2021
+        { end: new Date(YEAR_2021, NUMBER_9, 1).getTime(), start: new Date(YEAR_2021, NUMBER_7, 1).getTime() },
       ];
       const result = calculateTotalDuration(periods);
-      expect(result).toBe(NUMBER_26); // Sep 2019 to Oct 2021 inclusive
+      // Sep 2019 to Oct 2021 inclusive
+      expect(result).toBe(NUMBER_26);
     });
 
     it("should join back-to-back periods without inventing a gap", () => {
       const periods = [
-        { start: new Date(YEAR_2017, NUMBER_9, 1).getTime(), end: new Date(YEAR_2017, NUMBER_11, 1).getTime() }, // Oct 2017 to Dec 2017
-        { start: new Date(YEAR_2018, 0, 1).getTime(), end: new Date(YEAR_2018, NUMBER_2, 1).getTime() }, // Jan 2018 to Mar 2018
+        // Oct 2017 to Dec 2017
+        { end: new Date(YEAR_2017, NUMBER_11, 1).getTime(), start: new Date(YEAR_2017, NUMBER_9, 1).getTime() },
+        // Jan 2018 to Mar 2018
+        { end: new Date(YEAR_2018, NUMBER_2, 1).getTime(), start: new Date(YEAR_2018, 0, 1).getTime() },
       ];
       const result = calculateTotalDuration(periods);
-      expect(result).toBe(NUMBER_6); // Oct 2017 to Mar 2018 inclusive
+      // Oct 2017 to Mar 2018 inclusive
+      expect(result).toBe(NUMBER_6);
     });
 
     it("should exclude months in a genuine gap between periods", () => {
       const periods = [
-        { start: new Date(YEAR_2018, 0, 1).getTime(), end: new Date(YEAR_2018, NUMBER_2, 1).getTime() }, // Jan 2018 to Mar 2018 (3)
-        { start: new Date(YEAR_2019, 0, 1).getTime(), end: new Date(YEAR_2019, 1, 1).getTime() }, // Jan 2019 to Feb 2019 (2)
+        // Jan 2018 to Mar 2018 (3)
+        { end: new Date(YEAR_2018, NUMBER_2, 1).getTime(), start: new Date(YEAR_2018, 0, 1).getTime() },
+        // Jan 2019 to Feb 2019 (2)
+        { end: new Date(YEAR_2019, 1, 1).getTime(), start: new Date(YEAR_2019, 0, 1).getTime() },
       ];
       const result = calculateTotalDuration(periods);
-      expect(result).toBe(NUMBER_5); // The 9-month gap is not counted
+      // The 9-month gap is not counted
+      expect(result).toBe(NUMBER_5);
     });
 
     it("should not mutate the caller's periods array", () => {
       const periods = [
-        { start: new Date(YEAR_2022, 0, 1).getTime(), end: new Date(YEAR_2022, NUMBER_5, 1).getTime() },
-        { start: new Date(YEAR_2020, 0, 1).getTime(), end: new Date(YEAR_2020, NUMBER_5, 1).getTime() },
+        { end: new Date(YEAR_2022, NUMBER_5, 1).getTime(), start: new Date(YEAR_2022, 0, 1).getTime() },
+        { end: new Date(YEAR_2020, NUMBER_5, 1).getTime(), start: new Date(YEAR_2020, 0, 1).getTime() },
       ];
       const original = [...periods];
       calculateTotalDuration(periods);
@@ -172,7 +189,8 @@ describe("data.ts functions", () => {
 
     it("should count July 2022 - December 2022 as 6 months", () => {
       const periods = [
-        { start: new Date(YEAR_2022, NUMBER_6, 1).getTime(), end: new Date(YEAR_2022, NUMBER_11, NUMBER_31).getTime() }, // July 1, 2022 to December 31, 2022
+        // July 1, 2022 to December 31, 2022
+        { end: new Date(YEAR_2022, NUMBER_11, NUMBER_31).getTime(), start: new Date(YEAR_2022, NUMBER_6, 1).getTime() },
       ];
       const result = calculateTotalDuration(periods);
       expect(result).toBe(NUMBER_6);
@@ -183,30 +201,30 @@ describe("data.ts functions", () => {
     it("should return top skills from the last five years", () => {
       const mockData: CVEntry[] = [
         {
-          title: "Frontend Engineer",
-          organization: "PT. Ruangguru Indonesia",
-          period: "January 2020 - Present",
           details: [],
-          skills: ["JavaScript", "React", "Node.js"],
-          type: "work",
           employmentType: "Full-time",
+          frameworks: ["React.js", "React Native", "ReasonReact"],
           location: "Jakarta, Indonesia",
           locationType: "Remote",
+          organization: "PT. Ruangguru Indonesia",
+          period: "January 2020 - Present",
           programmingLanguages: ["JavaScript", "TypeScript", "ReasonML", "SQL", "HTML", "CSS"],
-          frameworks: ["React.js", "React Native", "ReasonReact"],
+          skills: ["JavaScript", "React", "Node.js"],
+          title: "Frontend Engineer",
+          type: "work",
         },
         {
-          title: "Frontend Engineer",
-          organization: "PT. Ruangguru Indonesia",
-          period: "January 2018 - December 2019",
           details: [],
-          skills: ["Python", "Django", "JavaScript"],
-          type: "work",
           employmentType: "Full-time",
+          frameworks: ["React.js", "React Native", "ReasonReact"],
           location: "Jakarta, Indonesia",
           locationType: "On-site",
+          organization: "PT. Ruangguru Indonesia",
+          period: "January 2018 - December 2019",
           programmingLanguages: ["JavaScript", "Python", "TypeScript"],
-          frameworks: ["React.js", "React Native", "ReasonReact"],
+          skills: ["Python", "Django", "JavaScript"],
+          title: "Frontend Engineer",
+          type: "work",
         },
       ];
 
@@ -218,19 +236,19 @@ describe("data.ts functions", () => {
     it("should omit skills whose most recent role ended outside the five-year window", () => {
       const mockData: CVEntry[] = [
         {
-          title: "Current Role",
+          details: [],
           organization: "Now Corp",
           period: "January 2024 - Present",
-          details: [],
           skills: ["TypeScript"],
+          title: "Current Role",
           type: "work",
         },
         {
-          title: "Ancient Role",
+          details: [],
           organization: "Then Corp",
           period: "January 2010 - December 2012",
-          details: [],
           skills: ["COBOL"],
+          title: "Ancient Role",
           type: "work",
         },
       ];
@@ -243,11 +261,11 @@ describe("data.ts functions", () => {
     it("should report a lifetime total duration rather than one clipped to five years", () => {
       const mockData: CVEntry[] = [
         {
-          title: "Long Haul",
+          details: [],
           organization: "Same Corp",
           period: "January 2010 - Present",
-          details: [],
           skills: ["Software Engineering"],
+          title: "Long Haul",
           type: "work",
         },
       ];
@@ -260,16 +278,16 @@ describe("data.ts functions", () => {
 
   describe("cvData", () => {
     it("places the current INA Digital Edu role directly after About Me, as the newest work entry", () => {
-      expect(cvData[0]).toMatchObject({ type: "about", title: "About Me" });
+      expect(cvData[0]).toMatchObject({ title: "About Me", type: "about" });
       expect(cvData[1]).toMatchObject({
-        type: "work",
-        title: "Senior Engineering Manager",
-        organization: "INA Digital Edu",
-        period: "November 2026 - Present",
+        aiSkills: ["AI agents and agentic workflows"],
         employmentType: "Contract",
         location: "Jakarta, Indonesia",
         locationType: "Remote",
-        aiSkills: ["AI agents and agentic workflows"],
+        organization: "INA Digital Edu",
+        period: "November 2026 - Present",
+        title: "Senior Engineering Manager",
+        type: "work",
       });
       expect(cvData.at(1)?.details).toHaveLength(NUMBER_8);
       expect(cvData.at(1)?.programmingLanguages).toBeUndefined();
@@ -282,7 +300,7 @@ describe("data.ts edge cases", () => {
   it("counts no months when every period ends before it starts", () => {
     expect(
       calculateTotalDuration([
-        { start: new Date(YEAR_2022, NUMBER_6, 1).getTime(), end: new Date(YEAR_2020, 0, 1).getTime() },
+        { end: new Date(YEAR_2020, 0, 1).getTime(), start: new Date(YEAR_2022, NUMBER_6, 1).getTime() },
       ]),
     ).toBe(0);
   });

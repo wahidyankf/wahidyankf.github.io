@@ -15,13 +15,15 @@ const SPAWN_FAILURE_EXIT = 2;
 /** One directory entry, as the runner reads it. */
 export interface DirectoryEntry {
   readonly name: string;
-  isFile(): boolean;
+  readonly isFile: () => boolean;
 }
 
 /** The part of a started child process the runner reads: its start failure and its exit code. */
 export interface SpawnedChild {
-  on(event: "error", listener: (error: Readonly<Error>) => void): unknown;
-  on(event: "close", listener: (code: number | null) => void): unknown;
+  readonly on: {
+    (event: "error", listener: (error: Readonly<Error>) => void): unknown;
+    (event: "close", listener: (code: number | null) => void): unknown;
+  };
 }
 
 /** The host primitives the runner needs. scripts/gate.ts passes the real ones; tests pass fakes. */
@@ -57,12 +59,7 @@ const definedOnly = (env: Env): Record<string, string> =>
 export function createPorts(system: GateSystem): Ports {
   return {
     env: system.env,
-    loadRegistry: async (file) => {
-      const url = file === undefined ? defaultRegistry : pathToFileURL(path.resolve(file)).href;
-      const loaded = await system.importModule(url);
-      return loaded.registry;
-    },
-    readText: async (filePath) => system.readFile(filePath, "utf8"),
+    err: system.stderr,
     listFiles: async (dir) => {
       try {
         const entries = await system.readdir(dir, { withFileTypes: true });
@@ -75,7 +72,14 @@ export function createPorts(system: GateSystem): Ports {
         throw error;
       }
     },
+    loadRegistry: async (file) => {
+      const url = file === undefined ? defaultRegistry : pathToFileURL(path.resolve(file)).href;
+      const loaded = await system.importModule(url);
+      return loaded.registry;
+    },
+    out: system.stdout,
     readStdin: async () => system.readFileSync(0, "utf8"),
+    readText: async (filePath) => system.readFile(filePath, "utf8"),
     resolveCommit: async (ref) => {
       let commit: string | undefined;
       try {
@@ -94,8 +98,8 @@ export function createPorts(system: GateSystem): Ports {
       const [program = "", ...args] = argv;
       return new Promise<number>((resolve) => {
         const child = system.spawn(program, args, {
-          stdio: ["ignore", "inherit", "inherit"],
           env: definedOnly(env),
+          stdio: ["ignore", "inherit", "inherit"],
         });
         child.on("error", (error) => {
           system.stderr(`gate: cannot start ${program}: ${error.message}`);
@@ -106,7 +110,5 @@ export function createPorts(system: GateSystem): Ports {
         });
       });
     },
-    out: system.stdout,
-    err: system.stderr,
   };
 }

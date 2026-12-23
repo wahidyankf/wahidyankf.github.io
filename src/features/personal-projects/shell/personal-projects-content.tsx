@@ -1,13 +1,15 @@
 import { Navigation } from "@/features/app-shell/shell/navigation";
-import { projects, filterProjects } from "@/features/personal-projects/core/projects";
+import { orderedEntries } from "@/features/app-shell/core/record-entries";
+import { PROJECT_LINK_ORDER, projects, filterProjects } from "@/features/personal-projects/core/projects";
 import { calculateDuration, formatDuration } from "@/features/cv/core/data";
 import { Code, Globe, Package, Sparkles, Star } from "lucide-react";
+import type { ReactElement } from "react";
 import { useState, useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { SearchComponent, HighlightText } from "@/features/ui/shell";
 import { GithubIcon, YoutubeIcon } from "@/features/ui/shell/brand-icons";
 
-const LinkIcon = ({ type }: { type: string }) => {
+const LinkIcon = ({ type }: { readonly type: string }): ReactElement => {
   switch (type.toLowerCase()) {
     case "repository": {
       return <GithubIcon className="mr-1 inline-block h-4 w-4" />;
@@ -26,13 +28,15 @@ const LinkIcon = ({ type }: { type: string }) => {
  * it. The exported wrapper below supplies the navigation and layout, which
  * keeps the search and filter behaviour in a component that depends on
  * neither.
+ *
+ * @returns {ReactElement} The project list.
  */
-function ProjectsContent() {
+function ProjectsContent(): ReactElement {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    const syncSearchTerm = () => {
+    const syncSearchTerm = (): void => {
       setSearchTerm(new URLSearchParams(globalThis.location.search).get("search") ?? "");
     };
 
@@ -43,12 +47,12 @@ function ProjectsContent() {
     };
   }, []);
 
-  const updateURL = (term: string) => {
+  const updateURL = (term: string): void => {
     const newURL = term ? `/personal-projects?search=${encodeURIComponent(term)}` : "/personal-projects";
     router.history.push(newURL);
   };
 
-  const handleSkillClick = (skill: string) => {
+  const handleSkillClick = (skill: string): void => {
     setSearchTerm(skill);
     updateURL(skill);
   };
@@ -98,13 +102,13 @@ function ProjectsContent() {
             </ul>
             {(() => {
               const tags = [
-                ...project.aiSkills.map((name) => ({ name, icon: Sparkles })),
-                ...project.skills.map((name) => ({ name, icon: Star })),
+                ...project.aiSkills.map((name) => ({ icon: Sparkles, name })),
+                ...project.skills.map((name) => ({ icon: Star, name })),
                 ...project.programmingLanguages.map((name) => ({
-                  name,
                   icon: Code,
+                  name,
                 })),
-                ...project.frameworks.map((name) => ({ name, icon: Package })),
+                ...project.frameworks.map((name) => ({ icon: Package, name })),
               ];
               return (
                 tags.length > 0 && (
@@ -129,7 +133,7 @@ function ProjectsContent() {
               );
             })()}
             <div className="mt-4">
-              {Object.entries(project.links).map(([key, value]) => (
+              {orderedEntries(project.links, PROJECT_LINK_ORDER).map(([key, value]) => (
                 <a
                   key={key}
                   href={value}
@@ -155,8 +159,10 @@ function ProjectsContent() {
  * Renders the personal projects page: the navigation, the page frame, and the
  * project list inside it. This is the component the route imports; the list
  * itself is `ProjectsContent` above.
+ *
+ * @returns {ReactElement} The personal projects page.
  */
-export function PersonalProjectsContent() {
+export function PersonalProjectsContent(): ReactElement {
   return (
     <main className="flex min-h-screen flex-col bg-gray-900 p-4 pb-20 text-green-400 sm:p-8 md:p-12 lg:ml-80 lg:p-16 lg:pb-0">
       <Navigation />

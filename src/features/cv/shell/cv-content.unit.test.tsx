@@ -10,7 +10,7 @@ import { CvContent } from "./cv-content";
 const mockReplace = vi.fn();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: vi.fn(), replace: mockReplace } }),
@@ -23,7 +23,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 
 vi.stubGlobal("scrollTo", vi.fn());
 
-const recentOnlyToggle = () => screen.getByRole("button", { name: "Show recent work experience only" });
+const recentOnlyToggle = (): HTMLElement => screen.getByRole("button", { name: "Show recent work experience only" });
 
 describe("CvContent recent-only filter", () => {
   it("offers the filter switched off, showing all work experience", () => {

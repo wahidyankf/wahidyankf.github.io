@@ -46,7 +46,7 @@ describe("gate runner shell", () => {
       ) => child,
     );
     const launch = adaptSpawn(start);
-    expect(launch("node", ["x"], { stdio: ["ignore", "inherit", "inherit"], env: { A: "1" } })).toBe(child);
-    expect(start).toHaveBeenCalledWith("node", ["x"], { stdio: ["ignore", "inherit", "inherit"], env: { A: "1" } });
+    expect(launch("node", ["x"], { env: { A: "1" }, stdio: ["ignore", "inherit", "inherit"] })).toBe(child);
+    expect(start).toHaveBeenCalledWith("node", ["x"], { env: { A: "1" }, stdio: ["ignore", "inherit", "inherit"] });
   });
 });

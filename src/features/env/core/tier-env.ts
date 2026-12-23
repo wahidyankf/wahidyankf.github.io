@@ -103,7 +103,7 @@ export interface LoadTierEnvOptions {
 // absent file defines no values (rule 4).
 function readTierFile(envFilePath: string): Readonly<Record<string, string>> {
   const values: Record<string, string> = {};
-  dotenv.config({ path: envFilePath, override: false, processEnv: values });
+  dotenv.config({ override: false, path: envFilePath, processEnv: values });
   return values;
 }
 

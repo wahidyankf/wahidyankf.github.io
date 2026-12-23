@@ -9,7 +9,7 @@ import { PersonalProjectsContent } from "./personal-projects-content";
 const mockPush = vi.fn();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
@@ -20,7 +20,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
   Navigation: () => React.createElement("div", { "data-testid": "navigation" }, "Navigation"),
 }));
 
-const searchBox = () => screen.getByPlaceholderText("Search projects...");
+const searchBox = (): HTMLElement => screen.getByPlaceholderText("Search projects...");
 
 describe("PersonalProjectsContent search URL", () => {
   beforeEach(() => {

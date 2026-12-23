@@ -19,9 +19,9 @@ describe("static portfolio routes", () => {
       const source = readFileSync(path.resolve(routesDirectory, route.source), "utf8");
 
       expect({
-        declaresSearchParams: declaresSearchParams.test(source),
         awaitsSearchParams: awaitsSearchParams.test(source),
-      }).toEqual({ declaresSearchParams: false, awaitsSearchParams: false });
+        declaresSearchParams: declaresSearchParams.test(source),
+      }).toEqual({ awaitsSearchParams: false, declaresSearchParams: false });
     });
   }
 });

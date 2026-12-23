@@ -1,6 +1,5 @@
 // Reads the gate calls a hook or a workflow makes. Plain text parsing: these files are small and fixed in shape,
 // and the repository has no YAML parser dependency.
-
 export interface RunnerCall {
   readonly surface: string;
   readonly entry: string | undefined;
@@ -33,7 +32,7 @@ export function runnerCalls(text: string): RunnerCall[] {
   return text.split(LINE_BREAK).flatMap((line) => {
     const tail = RUNNER.exec(line)?.groups?.tail ?? "";
     const surface = SURFACE.exec(tail)?.groups?.surface;
-    return surface === undefined ? [] : [{ surface, entry: ENTRY.exec(tail)?.groups?.entry }];
+    return surface === undefined ? [] : [{ entry: ENTRY.exec(tail)?.groups?.entry, surface }];
   });
 }
 
@@ -84,6 +83,20 @@ export function workflowSteps(text: string): WorkflowStep[] {
   return steps.map((s) => ({ job: s.job, text: s.lines.join("\n").trimEnd() }));
 }
 
+// The names in one needs value: "[a, b]", "a", or the item text of a block list.
+function needsValue(value: string): string[] {
+  const inline = /^\s*\[(?<items>.*)\]\s*$/u.exec(value);
+  return (inline?.groups?.items ?? value)
+    .split(",")
+    .map((name) =>
+      name
+        .replace(/\s+#.*$/u, "")
+        .trim()
+        .replaceAll(/^["']|["']$/gu, ""),
+    )
+    .filter((name) => name !== "");
+}
+
 // The jobs of a workflow's jobs section, each with the job names its needs list gives (block, inline, or one name).
 export function workflowJobs(text: string): WorkflowJob[] {
   const jobs: { name: string; needs: string[] }[] = [];
@@ -126,20 +139,6 @@ export function workflowJobs(text: string): WorkflowJob[] {
     }
   }
   return jobs;
-}
-
-// The names in one needs value: "[a, b]", "a", or the item text of a block list.
-function needsValue(value: string): string[] {
-  const inline = /^\s*\[(?<items>.*)\]\s*$/u.exec(value);
-  return (inline?.groups?.items ?? value)
-    .split(",")
-    .map((name) =>
-      name
-        .replace(/\s+#.*$/u, "")
-        .trim()
-        .replaceAll(/^["']|["']$/gu, ""),
-    )
-    .filter((name) => name !== "");
 }
 
 export function unsafeStep(text: string): boolean {

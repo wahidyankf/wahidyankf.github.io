@@ -6,41 +6,41 @@ import type { CvPdfDocumentModel, CvPdfSection } from "@/features/cv/core/pdf";
 // rather than imported, so changing one is a deliberate divergence from the
 // printed resume rather than a sync with it.
 const COLORS = {
-  navy: "#1F4E79",
-  gray: "#6B7280",
   black: "#000000",
+  gray: "#6B7280",
+  navy: "#1F4E79",
 };
 
 // The page margins, in points: top, bottom, left, and right.
-const PAGE_MARGINS = { top: 44, bottom: 54, left: 50, right: 50 };
+const PAGE_MARGINS = { bottom: 54, left: 50, right: 50, top: 44 };
 
 // The footer sits this far above the bottom edge of the page.
 const FOOTER_MARGIN_FROM_BOTTOM = 34;
 
 const FONT_SIZE = {
-  name: 22,
-  tagline: 13,
-  contact: 10,
-  sectionHeading: 13,
-  entryTitle: 11.5,
-  entrySubtitle: 10.5,
   body: 10.5,
-  meta: 9.5,
+  contact: 10,
+  entrySubtitle: 10.5,
+  entryTitle: 11.5,
   footer: 9,
+  meta: 9.5,
+  name: 22,
+  sectionHeading: 13,
+  tagline: 13,
 };
 
 // The vertical space, in lines, between the blocks of the page.
 const GAP = {
-  afterName: 0.15,
-  afterTagline: 0.3,
   afterContact: 0.8,
-  beforeHeading: 0.8,
-  afterHeading: 0.35,
-  afterSubtitle: 0.25,
-  betweenBullets: 0.15,
   afterEntry: 0.6,
-  afterParagraph: 0.4,
+  afterHeading: 0.35,
   afterLanguage: 0.15,
+  afterName: 0.15,
+  afterParagraph: 0.4,
+  afterSubtitle: 0.25,
+  afterTagline: 0.3,
+  beforeHeading: 0.8,
+  betweenBullets: 0.15,
 };
 
 const LINE_GAP = { body: 3, meta: 2 };
@@ -48,9 +48,9 @@ const BULLET_INDENT = 10;
 
 export const renderCvPdf = (document: CvPdfDocumentModel): PDFKit.PDFDocument => {
   const pdf = new PdfKitDocument({
-    size: "A4",
     bufferPages: true,
     margins: PAGE_MARGINS,
+    size: "A4",
   });
 
   const addSectionHeading = (title: string): void => {
@@ -99,8 +99,8 @@ export const renderCvPdf = (document: CvPdfDocumentModel): PDFKit.PDFDocument =>
         .fontSize(FONT_SIZE.footer)
         .fillColor(COLORS.gray)
         .text(`${name} | Page ${i - range.start + 1}`, left, pdf.page.height - FOOTER_MARGIN_FROM_BOTTOM, {
-          width: pdf.page.width - left - right,
           align: "right",
+          width: pdf.page.width - left - right,
         });
       pdf.page.margins.bottom = bottom;
     }

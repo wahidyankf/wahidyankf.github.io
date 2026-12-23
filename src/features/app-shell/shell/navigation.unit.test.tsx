@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { render, screen, within } from "@testing-library/react";
 import { Navigation } from "./navigation";
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -12,12 +11,12 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useLocation: () => ({ pathname: mockPathname }),
     Link: ({ to, children, ...rest }: Readonly<{ to: string; children: string }>) => (
       <a href={to} {...rest}>
         {children}
       </a>
     ),
+    useLocation: () => ({ pathname: mockPathname }),
   };
 });
 

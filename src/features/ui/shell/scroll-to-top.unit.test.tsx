@@ -41,8 +41,8 @@ describe("ScrollToTop", () => {
     fireEvent.click(button);
 
     expect(window.scrollTo).toHaveBeenCalledWith({
-      top: 0,
       behavior: "smooth",
+      top: 0,
     });
   });
 

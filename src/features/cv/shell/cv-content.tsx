@@ -31,31 +31,31 @@ import {
   getTopLanguagesLastFiveYears,
   getTopFrameworksLastFiveYears,
   getTopAISkillsLastFiveYears,
+  contactLinkEntries,
 } from "@/features/cv/core/data";
 import type { CVEntry } from "@/features/cv/core/data";
 import { projects } from "@/features/personal-projects/core/projects";
 import { SearchComponent, HighlightText } from "@/features/ui/shell";
 import { parseMarkdownLinks } from "@/features/cv/shell/markdown";
-
 // The years of the recent-only window.
 const WINDOW_YEARS = 5;
 
 // The labels that the links of a CV entry carry, by link key.
 const LINK_LABELS: Readonly<Record<string, string>> = {
+  credential: "View Credential",
+  email: "Email",
   github: "GitHub",
   githubOrg: "GitHub (Org)",
   linkedin: "LinkedIn",
   website: "Website",
-  email: "Email",
-  credential: "View Credential",
 };
-
-// Orders entries most recent first, by the start of their period.
-const byRecency = (a: CVEntry, b: CVEntry): number => startTime(b.period) - startTime(a.period);
 
 // The start of a period entry, as a time in milliseconds, and the text of its end.
 const startTime = (period: string): number => parseDate(period.split(" - ").at(0) ?? "").getTime();
 const endText = (period: string): string => period.split(" - ").at(1) ?? "";
+
+// Orders entries most recent first, by the start of their period.
+const byRecency = (a: CVEntry, b: CVEntry): number => startTime(b.period) - startTime(a.period);
 
 const linkLabel = (key: string): string => (Object.hasOwn(LINK_LABELS, key) ? (LINK_LABELS[key] ?? key) : key);
 
@@ -282,7 +282,7 @@ const EntryLinks = ({
   searchTerm,
 }: Readonly<{ links: Readonly<Record<string, string>>; searchTerm: string }>): ReactElement => (
   <div className="mt-4 flex flex-wrap gap-4">
-    {Object.entries(links).map(([key, value]) => (
+    {contactLinkEntries(links).map(([key, value]) => (
       <a
         key={key}
         href={value}
@@ -441,8 +441,8 @@ const isWithinLastFiveYears = (endDate: string): boolean => {
 const periodOf = (period: string): { readonly start: number; readonly end: number } => {
   const endValue = endText(period);
   return {
-    start: startTime(period),
     end: endValue === "Present" ? Date.now() : parseDate(endValue).getTime(),
+    start: startTime(period),
   };
 };
 

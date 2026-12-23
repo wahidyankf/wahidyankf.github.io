@@ -41,8 +41,6 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
-    useLocation: () => ({ pathname: "/cv" }),
     Link: ({
       to,
       children,
@@ -51,7 +49,9 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
       readonly to: string;
       readonly children: string;
       readonly className?: string;
-    }) => React.createElement("a", { href: to, className }, children),
+    }) => React.createElement("a", { className, href: to }, children),
+    useLocation: () => ({ pathname: "/cv" }),
+    useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
   };
 });
 
@@ -60,46 +60,47 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
+  HighlightText: ({ text }: Readonly<{ text: string }>) => React.createElement("span", null, text),
   SearchComponent: ({ searchTerm, placeholder }: Readonly<{ searchTerm: string; placeholder: string }>) =>
     React.createElement("input", {
       "data-testid": "search-component",
-      value: searchTerm,
       placeholder,
       readOnly: true,
+      value: searchTerm,
     }),
-  HighlightText: ({ text }: Readonly<{ text: string }>) => React.createElement("span", null, text),
 }));
 
 const { DURATION_MONTHS } = vi.hoisted(() => ({ DURATION_MONTHS: 12 }));
 
 vi.mock("@/features/cv/core/data", () => ({
-  cvData: [
-    {
-      type: "work",
-      title: "Head of Engineering - Hijra Bank",
-      organization: "Hijra",
-      period: "March 2025 - Present",
-      details: ["Leads the engineering organization."],
-      skills: ["Software Engineering"],
-      programmingLanguages: ["TypeScript"],
-      frameworks: ["Next.js"],
-    },
-    {
-      type: "certification",
-      title: "Database Design Fundamentals for Software Engineers",
-      organization: "Educative, Inc.",
-      period: "June 2021",
-      details: ["Credential ID: database-design"],
-    },
-  ],
-  getTopSkillsLastFiveYears: () => [],
-  getTopLanguagesLastFiveYears: () => [],
-  getTopFrameworksLastFiveYears: () => [],
-  getTopAISkillsLastFiveYears: () => [],
-  formatDuration: (duration: number) => `${duration} months`,
-  parseDate: vi.fn((date: string) => new Date(date)),
   calculateDuration: vi.fn(() => DURATION_MONTHS),
   calculateTotalDuration: vi.fn(() => DURATION_MONTHS),
+  contactLinkEntries: (links: Readonly<Record<string, string>>): [string, string][] => Object.entries(links),
+  cvData: [
+    {
+      details: ["Leads the engineering organization."],
+      frameworks: ["Next.js"],
+      organization: "Hijra",
+      period: "March 2025 - Present",
+      programmingLanguages: ["TypeScript"],
+      skills: ["Software Engineering"],
+      title: "Head of Engineering - Hijra Bank",
+      type: "work",
+    },
+    {
+      details: ["Credential ID: database-design"],
+      organization: "Educative, Inc.",
+      period: "June 2021",
+      title: "Database Design Fundamentals for Software Engineers",
+      type: "certification",
+    },
+  ],
+  formatDuration: (duration: number) => `${duration} months`,
+  getTopAISkillsLastFiveYears: () => [],
+  getTopFrameworksLastFiveYears: () => [],
+  getTopLanguagesLastFiveYears: () => [],
+  getTopSkillsLastFiveYears: () => [],
+  parseDate: vi.fn((date: string) => new Date(date)),
 }));
 
 const feature = await loadFeature(`${process.cwd()}/specs/behaviours/static-filterable-routes.feature`);
@@ -164,7 +165,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     Then("robots permits crawling and names the canonical sitemap", () => {
       expect(crawlerRobots).toEqual({
-        rules: [{ userAgent: "*", allow: "/" }],
+        rules: [{ allow: "/", userAgent: "*" }],
         sitemap: "https://wahidyankf.com/sitemap.xml",
       });
     });

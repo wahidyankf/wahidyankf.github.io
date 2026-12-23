@@ -33,6 +33,14 @@ export function corpusIoOver(root: string, fileSystem: CorpusFileSystem): Corpus
   };
 }
 
+// The root is the value after --root, or the current directory when no argument is given.
+function rootArgument(args: readonly string[]): string | undefined {
+  if (args.length === 0) {
+    return ".";
+  }
+  return args.length === ROOT_ARGS && args[0] === "--root" && args[1] !== "" ? args[1] : undefined;
+}
+
 /**
  * Checks the root named after --root, or the current directory, and returns the exit code.
  *
@@ -70,14 +78,6 @@ export async function runCheckBehaviourRules(
   const { features, scenarios, proofs } = report;
   out(`behaviour rules: clean (features ${features}, scenarios ${scenarios}, alternative proofs ${proofs}).`);
   return 0;
-}
-
-// The root is the value after --root, or the current directory when no argument is given.
-function rootArgument(args: readonly string[]): string | undefined {
-  if (args.length === 0) {
-    return ".";
-  }
-  return args.length === ROOT_ARGS && args[0] === "--root" && args[1] !== "" ? args[1] : undefined;
 }
 
 // The rules run only when this file is the entry point, so a test can import it without reading a corpus.

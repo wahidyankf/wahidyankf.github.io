@@ -34,8 +34,8 @@ const LinkedinIcon = createLucideIcon("linkedin", [
       key: "c2jq9f",
     },
   ],
-  ["rect", { width: "4", height: "12", x: "2", y: "9", key: "mk3on5" }],
-  ["circle", { cx: "4", cy: "4", r: "2", key: "bt5ra8" }],
+  ["rect", { height: "12", key: "mk3on5", width: "4", x: "2", y: "9" }],
+  ["circle", { cx: "4", cy: "4", key: "bt5ra8", r: "2" }],
 ]);
 
 const YoutubeIcon = createLucideIcon("youtube", [

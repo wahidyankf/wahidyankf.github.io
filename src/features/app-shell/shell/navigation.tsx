@@ -47,9 +47,9 @@ export const Navigation: React.FC = () => {
   const pathname = useLocation({ select: (location) => location.pathname });
 
   const navItems = [
-    { to: "/", label: "Home" },
-    { to: "/cv", label: "CV" },
-    { to: "/personal-projects", label: "Independent Projects" },
+    { label: "Home", to: "/" },
+    { label: "CV", to: "/cv" },
+    { label: "Independent Projects", to: "/personal-projects" },
   ];
 
   return (

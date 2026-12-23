@@ -25,15 +25,16 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
+  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
   SearchComponent: ({
     searchTerm,
     setSearchTerm,
     placeholder,
-  }: {
+  }: Readonly<{
     searchTerm: string;
     setSearchTerm: (term: string) => void;
     placeholder: string;
-  }) => (
+  }>) => (
     <input
       data-testid="search-component"
       value={searchTerm}
@@ -43,47 +44,47 @@ vi.mock("@/features/ui/shell", () => ({
       placeholder={placeholder}
     />
   ),
-  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
 }));
 
 vi.mock("@/features/cv/core/data", () => ({
-  cvData: [
-    {
-      type: "about",
-      title: "About Me",
-      details: ["Test about me"],
-      links: {
-        github: "https://github.com",
-        linkedin: "https://linkedin.com",
-        email: "test@example.com",
-      },
-    },
-    {
-      type: "work",
-      title: "Software Engineer",
-      organization: "Tech Company",
-      period: "Jan 2020 - Present",
-      details: ["Worked on various projects"],
-      skills: ["React", "TypeScript"],
-      programmingLanguages: ["JavaScript"],
-      frameworks: ["Next.js"],
-    },
-    {
-      type: "education",
-      title: "Bachelor of Science in Computer Science",
-      organization: "University of Example",
-      period: "2015 - 2019",
-      details: ["Graduated with honors"],
-    },
-  ],
-  getTopSkillsLastFiveYears: () => [{ name: "React", duration: 60 }],
-  getTopLanguagesLastFiveYears: () => [{ name: "JavaScript", duration: 60 }],
-  getTopFrameworksLastFiveYears: () => [{ name: "Next.js", duration: 60 }],
-  getTopAISkillsLastFiveYears: () => [{ name: "AI-Agent Orchestration", duration: 10 }],
-  formatDuration: (duration: number) => `${duration} months`,
-  parseDate: vi.fn((dateStr: string) => new Date(dateStr)),
   calculateDuration: vi.fn(() => NUMBER_12),
   calculateTotalDuration: vi.fn(() => NUMBER_12),
+  contactLinkEntries: (links: Readonly<Record<string, string>>): [string, string][] => Object.entries(links),
+  cvData: [
+    {
+      details: ["Test about me"],
+      links: {
+        email: "test@example.com",
+        github: "https://github.com",
+        linkedin: "https://linkedin.com",
+      },
+      title: "About Me",
+      type: "about",
+    },
+    {
+      details: ["Worked on various projects"],
+      frameworks: ["Next.js"],
+      organization: "Tech Company",
+      period: "Jan 2020 - Present",
+      programmingLanguages: ["JavaScript"],
+      skills: ["React", "TypeScript"],
+      title: "Software Engineer",
+      type: "work",
+    },
+    {
+      details: ["Graduated with honors"],
+      organization: "University of Example",
+      period: "2015 - 2019",
+      title: "Bachelor of Science in Computer Science",
+      type: "education",
+    },
+  ],
+  formatDuration: (duration: number) => `${duration} months`,
+  getTopAISkillsLastFiveYears: () => [{ duration: 10, name: "AI-Agent Orchestration" }],
+  getTopFrameworksLastFiveYears: () => [{ duration: 60, name: "Next.js" }],
+  getTopLanguagesLastFiveYears: () => [{ duration: 60, name: "JavaScript" }],
+  getTopSkillsLastFiveYears: () => [{ duration: 60, name: "React" }],
+  parseDate: vi.fn((dateStr: string) => new Date(dateStr)),
 }));
 
 describe("CV component", () => {
@@ -153,7 +154,7 @@ describe("CV component", () => {
 
   it("updates search term when typing in the search component", () => {
     render(<CvContent />);
-    const searchInput = screen.getByTestId("search-component") as HTMLInputElement;
+    const searchInput = screen.getByTestId<HTMLInputElement>("search-component");
     fireEvent.change(searchInput, { target: { value: "React" } });
     expect(searchInput.value).toBe("React");
   });
@@ -211,7 +212,7 @@ describe("CV page metadata", () => {
     }
     const head: unknown = await Reflect.apply(headFn, undefined, [{}]);
     expect(head).toEqual({
-      meta: [{ title: routeMetadata["/cv"].title }, { name: "description", content: routeMetadata["/cv"].description }],
+      meta: [{ title: routeMetadata["/cv"].title }, { content: routeMetadata["/cv"].description, name: "description" }],
     });
   });
 });

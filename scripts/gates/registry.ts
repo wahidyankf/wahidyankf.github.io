@@ -53,7 +53,7 @@ const entry = (
   surfaces: readonly Surface[],
   argv: readonly string[],
   scope: EntryScope,
-): GateEntry => ({ id, kind, surfaces, argv, scope });
+): GateEntry => ({ argv, id, kind, scope, surfaces });
 
 const COMMITLINT = ["pnpm", "exec", "commitlint"];
 const LEAK_SCAN = ["scripts/public-safety/check.sh"];
@@ -61,12 +61,11 @@ const pnpm = (script: string): string[] => ["pnpm", "run", script];
 const bash = (script: string): string[] => ["bash", `scripts/${script}`];
 
 export const registry: Registry = {
-  surfaces: SURFACES,
   allowedKinds: {
+    "commit-msg": ["message-lint"],
     // The guard is the one check allowed beside formatting, which runs first: only the index can refuse a force-added
     // secret or machine-local file before it enters history.
     "pre-commit": ["staged-format", "staged-guard"],
-    "commit-msg": ["message-lint"],
     "pre-push": ["leak-scan"],
   },
   entries: [
@@ -128,4 +127,5 @@ export const registry: Registry = {
     entry("js-typecheck", "check", ["pull-request"], pnpm("js-typecheck"), "project"),
     entry("js-audit", "check", ["pull-request"], pnpm("js-audit"), "global"),
   ],
+  surfaces: SURFACES,
 };

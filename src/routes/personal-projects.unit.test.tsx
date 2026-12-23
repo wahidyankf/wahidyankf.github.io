@@ -18,6 +18,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
+  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
   SearchComponent: ({
     searchTerm,
     setSearchTerm,
@@ -39,19 +40,18 @@ vi.mock("@/features/ui/shell", () => ({
       placeholder={placeholder}
     />
   ),
-  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
 }));
 
 // Define a type for the project items
 interface ProjectItem {
-  title: string;
-  description: string;
-  details: string[];
-  links: Record<string, string>;
+  readonly title: string;
+  readonly description: string;
+  readonly details: readonly string[];
+  readonly links: Readonly<Record<string, string>>;
 }
 
 vi.mock("@/features/search/core/search", () => ({
-  filterItems: vi.fn((items: ProjectItem[], searchTerm: string) =>
+  filterItems: vi.fn((items: readonly ProjectItem[], searchTerm: string) =>
     items.filter((item) => item.title.toLowerCase().includes(searchTerm.toLowerCase())),
   ),
 }));
@@ -147,7 +147,7 @@ describe("Independent Projects page metadata", () => {
     expect(head).toEqual({
       meta: [
         { title: routeMetadata["/personal-projects"].title },
-        { name: "description", content: routeMetadata["/personal-projects"].description },
+        { content: routeMetadata["/personal-projects"].description, name: "description" },
       ],
     });
   });

@@ -1,6 +1,5 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { ReactNode } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { HomeContent } from "./home-content";
 
@@ -15,13 +14,13 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
-    useLocation: () => ({ pathname: "/" }),
     Link: ({ to, children, className }: Readonly<{ to: string; children: string; className?: string }>) => (
       <a href={to} className={className}>
         {children}
       </a>
     ),
+    useLocation: () => ({ pathname: "/" }),
+    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
   };
 });
 

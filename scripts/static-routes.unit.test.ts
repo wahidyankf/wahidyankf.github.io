@@ -41,7 +41,7 @@ describe("publicRoutes", () => {
 
 describe("validateStaticRoutes", () => {
   it("passes when every route exists and carries its marker", () => {
-    expect(validateStaticRoutes(buildOutput(complete()))).toEqual({ ok: true, missing: [], withoutContent: [] });
+    expect(validateStaticRoutes(buildOutput(complete()))).toEqual({ missing: [], ok: true, withoutContent: [] });
   });
 
   it("reports a missing route without reading it", () => {
@@ -49,7 +49,7 @@ describe("validateStaticRoutes", () => {
     delete files["robots.txt"];
     const output = buildOutput(files);
     const report = validateStaticRoutes(output);
-    expect(report).toEqual({ ok: false, missing: ["robots.txt"], withoutContent: [] });
+    expect(report).toEqual({ missing: ["robots.txt"], ok: false, withoutContent: [] });
     expect(output.read).not.toHaveBeenCalledWith("robots.txt");
   });
 
@@ -57,8 +57,8 @@ describe("validateStaticRoutes", () => {
     const files = complete();
     files["sitemap.xml"] = "<urlset />";
     expect(validateStaticRoutes(buildOutput(files))).toEqual({
-      ok: false,
       missing: [],
+      ok: false,
       withoutContent: ["sitemap.xml"],
     });
   });
@@ -74,18 +74,18 @@ describe("validateStaticRoutes", () => {
   });
 
   it("checks a caller's own route table when one is given", () => {
-    const routes = [{ path: "only.html", marker: "only" }];
+    const routes = [{ marker: "only", path: "only.html" }];
     expect(validateStaticRoutes(buildOutput({ "only.html": "only" }), routes).ok).toBe(true);
   });
 });
 
 describe("describeStaticRouteFailure", () => {
   it("names nothing for a passing report", () => {
-    expect(describeStaticRouteFailure({ ok: true, missing: [], withoutContent: [] })).toBe("");
+    expect(describeStaticRouteFailure({ missing: [], ok: true, withoutContent: [] })).toBe("");
   });
 
   it("names the missing routes and the routes without content on their own lines", () => {
-    expect(describeStaticRouteFailure({ ok: false, missing: ["a.html"], withoutContent: ["b.html"] })).toBe(
+    expect(describeStaticRouteFailure({ missing: ["a.html"], ok: false, withoutContent: ["b.html"] })).toBe(
       "static build output is missing static route(s): a.html\nstatic route(s) rendered without their expected content: b.html",
     );
   });

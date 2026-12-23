@@ -51,7 +51,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
       // @scenario specs/behaviours/scroll-to-top.feature: The scroll-to-top button appears after scrolling down and returns the visitor to the top
       Then("the page scrolls back to the top", () => {
-        expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+        expect(window.scrollTo).toHaveBeenCalledWith({ behavior: "smooth", top: 0 });
       });
     },
   );

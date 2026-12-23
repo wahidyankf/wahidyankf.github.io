@@ -9,9 +9,11 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 /** The part of a started child process this command reads and signals. */
 export interface SpawnedProcess {
-  kill(signal: NodeJS.Signals): unknown;
-  on(event: "error", listener: (error: Readonly<Error>) => void): unknown;
-  on(event: "exit", listener: (code: number | null, signal: NodeJS.Signals | null) => void): unknown;
+  readonly kill: (signal: NodeJS.Signals) => unknown;
+  readonly on: {
+    (event: "error", listener: (error: Readonly<Error>) => void): unknown;
+    (event: "exit", listener: (code: number | null, signal: NodeJS.Signals | null) => void): unknown;
+  };
 }
 
 /** The host primitives the command needs. The shell passes the real ones; tests pass fakes. */
@@ -53,7 +55,7 @@ export async function runOnPort(args: readonly string[], system: Readonly<RunOnP
 
   const port = resolvePort(system.env, fallback);
   return new Promise<number>((resolve) => {
-    const child = system.spawn(command, [...rest, String(port)], { stdio: "inherit", env: system.env });
+    const child = system.spawn(command, [...rest, String(port)], { env: system.env, stdio: "inherit" });
     for (const signal of ["SIGINT", "SIGTERM"] as const) {
       system.signals.on(signal, () => {
         child.kill(signal);
@@ -73,8 +75,8 @@ export async function runOnPort(args: readonly string[], system: Readonly<RunOnP
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   process.exitCode = await runOnPort(process.argv.slice(ARGV_START), {
     env: process.env,
-    spawn,
     signals: process,
+    spawn,
     stderr: console.error,
   });
 }

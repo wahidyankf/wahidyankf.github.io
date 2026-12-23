@@ -87,14 +87,14 @@ describe("registry", () => {
 
   it("runs each agent-surface check on the pull request only", () => {
     const argv: Record<string, readonly string[]> = {
-      "repo-config": ["./rhino", "repo-config", "validate"],
-      "word-budget": ["./rhino", "governance", "word-budget", "validate"],
       "harness-adapters": ["./rhino", "harness", "adapters", "validate"],
-      "tracked-paths-tests": ["bash", "scripts/check-tracked-paths.test.sh"],
       "local-adapters-tests": ["bash", "scripts/generate-local-adapters.test.sh"],
       "pi-agent-policy-tests": ["bash", "scripts/pi-agent-policy.test.sh"],
       "remote-dispatch-refusal": ["bash", "scripts/check-remote-dispatch-refusal.sh"],
       "remote-dispatch-tests": ["bash", "scripts/check-remote-dispatch-refusal.test.sh"],
+      "repo-config": ["./rhino", "repo-config", "validate"],
+      "tracked-paths-tests": ["bash", "scripts/check-tracked-paths.test.sh"],
+      "word-budget": ["./rhino", "governance", "word-budget", "validate"],
     };
     for (const [id, command] of Object.entries(argv)) {
       const found = registry.entries.find((entry) => entry.id === id);

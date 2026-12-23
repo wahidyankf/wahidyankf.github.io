@@ -16,16 +16,15 @@ const SHA_B = "b".repeat(SHA_LENGTH);
 const ZERO = "0".repeat(SHA_LENGTH);
 
 const entry = (id: string, kind: EntryKind, surfaces: readonly Surface[], argv: readonly string[]): GateEntry => ({
+  argv,
   id,
   kind,
-  surfaces,
-  argv,
   scope: "project",
+  surfaces,
 });
 
 const registry: Registry = {
-  surfaces: SURFACES,
-  allowedKinds: { "pre-commit": ["staged-format"], "commit-msg": ["message-lint"], "pre-push": ["leak-scan"] },
+  allowedKinds: { "commit-msg": ["message-lint"], "pre-commit": ["staged-format"], "pre-push": ["leak-scan"] },
   entries: [
     entry("format-staged", "staged-format", ["pre-commit"], ["lint-staged"]),
     entry("commit-message", "message-lint", ["commit-msg"], ["commitlint", "--edit", `\${MESSAGE_FILE}`]),
@@ -38,6 +37,7 @@ const registry: Registry = {
     ),
     entry("typecheck", "check", ["pull-request"], ["npm", "run", "typecheck"]),
   ],
+  surfaces: SURFACES,
 };
 
 const dispatch = (surface: string): string =>
@@ -54,14 +54,14 @@ const workflow = (jobs: Readonly<Record<string, readonly string[]>>): string => 
   return `${["jobs:", ...steps].join("\n")}\n`;
 };
 const cleanFiles = {
-  ".husky/pre-commit": dispatch("pre-commit"),
-  ".husky/commit-msg": dispatch("commit-msg"),
-  ".husky/pre-push": dispatch("pre-push"),
   ".github/workflows/pr-quality-gate.yml": workflow({
+    leak: [runCall("leak-scan-range")],
     range: [runCall("commit-range-lint")],
     types: [runCall("typecheck")],
-    leak: [runCall("leak-scan-range")],
   }),
+  ".husky/commit-msg": dispatch("commit-msg"),
+  ".husky/pre-commit": dispatch("pre-commit"),
+  ".husky/pre-push": dispatch("pre-push"),
 };
 
 interface Spawned {
@@ -93,10 +93,22 @@ function harness(options: Readonly<Options> = {}): Harness {
   const files = options.files ?? {};
   const ports: Ports = {
     env: options.env ?? {},
+    err: (line) => {
+      err.push(line);
+    },
+    listFiles: async (dir) =>
+      Object.keys(files)
+        .filter((path) => path.startsWith(`${dir}/`))
+        .map((path) => path.slice(dir.length + 1))
+        .filter((name) => !name.includes("/")),
     loadRegistry: async (file) => {
       registryFiles.push(file);
       return registry;
     },
+    out: (line) => {
+      out.push(line);
+    },
+    readStdin: async () => options.stdin ?? "",
     readText: async (path) => {
       const text = new Map(Object.entries(files)).get(path);
       if (text === undefined) {
@@ -104,39 +116,27 @@ function harness(options: Readonly<Options> = {}): Harness {
       }
       return text;
     },
-    listFiles: async (dir) =>
-      Object.keys(files)
-        .filter((path) => path.startsWith(`${dir}/`))
-        .map((path) => path.slice(dir.length + 1))
-        .filter((name) => !name.includes("/")),
-    readStdin: async () => options.stdin ?? "",
     resolveCommit: async () => options.fallback,
     spawn: async (argv, env) => {
       spawned.push({ argv, env });
       return options.exitCode ?? 0;
     },
-    out: (line) => {
-      out.push(line);
-    },
-    err: (line) => {
-      err.push(line);
-    },
   };
-  return { ports, out, err, spawned, registryFiles };
+  return { err, out, ports, registryFiles, spawned };
 }
 
 describe("parseCommand", () => {
   it("reads a run with its surface, entry, and message file", () => {
     expect(parseCommand(["run", "--surface", "pre-push", "--entry", "leak-scan-range"])).toEqual({
       ok: true,
-      value: { kind: "run", surface: "pre-push", entry: "leak-scan-range", messageFile: undefined },
+      value: { entry: "leak-scan-range", kind: "run", messageFile: undefined, surface: "pre-push" },
     });
   });
 
   it("reads a wiring check with the default directories", () => {
     expect(parseCommand(["wiring"])).toEqual({
       ok: true,
-      value: { kind: "wiring", registryFile: undefined, hooksDir: ".husky", workflowsDir: ".github/workflows" },
+      value: { hooksDir: ".husky", kind: "wiring", registryFile: undefined, workflowsDir: ".github/workflows" },
     });
   });
 
@@ -144,7 +144,7 @@ describe("parseCommand", () => {
     const args = ["wiring", "--registry-file", "r.ts", "--hooks-dir", "h", "--workflows-dir", "w"];
     expect(parseCommand(args)).toEqual({
       ok: true,
-      value: { kind: "wiring", registryFile: "r.ts", hooksDir: "h", workflowsDir: "w" },
+      value: { hooksDir: "h", kind: "wiring", registryFile: "r.ts", workflowsDir: "w" },
     });
   });
 
@@ -153,20 +153,20 @@ describe("parseCommand", () => {
   });
 
   it("refuses a missing or unknown command with the usage", () => {
-    expect(parseCommand([])).toEqual({ ok: false, error: containing("usage") });
-    expect(parseCommand(["deploy"])).toEqual({ ok: false, error: containing("usage") });
+    expect(parseCommand([])).toEqual({ error: containing("usage"), ok: false });
+    expect(parseCommand(["deploy"])).toEqual({ error: containing("usage"), ok: false });
   });
 
   it("refuses an option the command does not take", () => {
-    expect(parseCommand(["list", "--entry", "x"])).toEqual({ ok: false, error: "unknown option --entry" });
+    expect(parseCommand(["list", "--entry", "x"])).toEqual({ error: "unknown option --entry", ok: false });
   });
 
   it("refuses an option with no value", () => {
-    expect(parseCommand(["run", "--surface"])).toEqual({ ok: false, error: "--surface needs a value" });
+    expect(parseCommand(["run", "--surface"])).toEqual({ error: "--surface needs a value", ok: false });
   });
 
   it("refuses run without a surface", () => {
-    expect(parseCommand(["run", "--entry", "x"])).toEqual({ ok: false, error: "run needs --surface" });
+    expect(parseCommand(["run", "--entry", "x"])).toEqual({ error: "run needs --surface", ok: false });
   });
 });
 
@@ -175,7 +175,7 @@ describe("main run", () => {
     const h = harness({ env: { PATH: "/usr/bin" } });
     expect(await main(["run", "--surface", "pre-commit"], h.ports)).toBe(0);
     expect(h.spawned).toEqual([
-      { argv: ["lint-staged"], env: matching({ RHINO_GATE_SURFACE: "pre-commit", PATH: "/usr/bin" }) },
+      { argv: ["lint-staged"], env: matching({ PATH: "/usr/bin", RHINO_GATE_SURFACE: "pre-commit" }) },
     ]);
   });
 
@@ -247,16 +247,16 @@ describe("main run on pre-push", () => {
       {
         argv: ["check.sh"],
         env: matching({
-          RHINO_GATE_SURFACE: "pre-push",
           PUBLIC_SAFETY_BASE: SHA_A,
           PUBLIC_SAFETY_HEAD: SHA_B,
+          RHINO_GATE_SURFACE: "pre-push",
         }),
       },
     ]);
   });
 
   it("uses the fallback base for a new ref", async () => {
-    const h = harness({ stdin: `refs/heads/new ${SHA_B} refs/heads/new ${ZERO}\n`, fallback: SHA_A });
+    const h = harness({ fallback: SHA_A, stdin: `refs/heads/new ${SHA_B} refs/heads/new ${ZERO}\n` });
     expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(0);
     expect(h.spawned.at(0)?.env.PUBLIC_SAFETY_BASE).toBe(SHA_A);
   });

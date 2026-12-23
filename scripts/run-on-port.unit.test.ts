@@ -51,13 +51,13 @@ function signalSource(): {
 } {
   const listeners = new Map<string, (() => void)[]>();
   return {
-    on: (signal, listener) => {
-      listeners.set(signal, [...(listeners.get(signal) ?? []), listener]);
-    },
     fire: (signal) => {
       for (const listener of listeners.get(signal) ?? []) {
         listener();
       }
+    },
+    on: (signal, listener) => {
+      listeners.set(signal, [...(listeners.get(signal) ?? []), listener]);
     },
   };
 }
@@ -72,11 +72,11 @@ function fakeSystem(env: Readonly<Record<string, string | undefined>> = {}): {
   const signals = signalSource();
   const system: RunOnPortSystem = {
     env,
-    spawn: vi.fn(() => child),
     signals,
+    spawn: vi.fn(() => child),
     stderr: sink(),
   };
-  return { system, child, signals };
+  return { child, signals, system };
 }
 
 describe("runOnPort", () => {
@@ -97,8 +97,8 @@ describe("runOnPort", () => {
     const { system, child } = fakeSystem({ WAHIDYANKF_WWW_PORT: "4010" });
     const pending = runOnPort(["3000", "serve", ".output/public", "--listen"], system);
     expect(system.spawn).toHaveBeenCalledWith("serve", [".output/public", "--listen", "4010"], {
-      stdio: "inherit",
       env: { WAHIDYANKF_WWW_PORT: "4010" },
+      stdio: "inherit",
     });
     child.fireExit(0, null);
     await expect(pending).resolves.toBe(0);

@@ -12,13 +12,13 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
-    useLocation: () => ({ pathname: "/" }),
     Link: ({ to, children, className }: Readonly<{ to: string; children: string; className?: string }>) => (
       <a href={to} className={className}>
         {children}
       </a>
     ),
+    useLocation: () => ({ pathname: "/" }),
+    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
   };
 });
 
@@ -28,6 +28,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
+  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
   SearchComponent: ({
     searchTerm,
     setSearchTerm,
@@ -49,42 +50,42 @@ vi.mock("@/features/ui/shell", () => ({
       placeholder={placeholder}
     />
   ),
-  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
 }));
 
 // Mock the filterItems function
 vi.mock("@/features/search/core/search", () => ({
-  filterItems: vi.fn((items) => items),
+  filterItems: vi.fn((items: readonly unknown[]) => items),
 }));
 
 // Mock the data and utility functions
 vi.mock("@/features/cv/core/data", () => ({
+  contactLinkEntries: (links: Readonly<Record<string, string>>): [string, string][] => Object.entries(links),
   cvData: [
     {
-      type: "about",
       details: ["Test about me"],
       links: {
+        email: "test@example.com",
         github: "https://github.com",
         linkedin: "https://linkedin.com",
-        email: "test@example.com",
       },
+      type: "about",
     },
   ],
-  getTopSkillsLastFiveYears: () => [
-    { name: "Software Engineering", duration: 60 },
-    { name: "Web Development", duration: 55 },
-    { name: "React", duration: 50 },
+  formatDuration: (duration: number) => `${duration} months`,
+  getTopAISkillsLastFiveYears: () => [{ duration: 10, name: "AI-Agent Orchestration" }],
+  getTopFrameworksLastFiveYears: () => [
+    { duration: 60, name: "React" },
+    { duration: 45, name: "Next.js" },
   ],
   getTopLanguagesLastFiveYears: () => [
-    { name: "JavaScript", duration: 60 },
-    { name: "TypeScript", duration: 50 },
+    { duration: 60, name: "JavaScript" },
+    { duration: 50, name: "TypeScript" },
   ],
-  getTopFrameworksLastFiveYears: () => [
-    { name: "React", duration: 60 },
-    { name: "Next.js", duration: 45 },
+  getTopSkillsLastFiveYears: () => [
+    { duration: 60, name: "Software Engineering" },
+    { duration: 55, name: "Web Development" },
+    { duration: 50, name: "React" },
   ],
-  getTopAISkillsLastFiveYears: () => [{ name: "AI-Agent Orchestration", duration: 10 }],
-  formatDuration: (duration: number) => `${duration} months`,
 }));
 
 describe("Home component", () => {

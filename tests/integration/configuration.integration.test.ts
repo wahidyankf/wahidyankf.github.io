@@ -82,13 +82,13 @@ function makeSiteDirectory(): string {
 function startStaticServer(cwd: string, env: Readonly<NodeJS.ProcessEnv>): void {
   const server: ChildProcess = spawn(tsx, [runOnPort, "3000", "serve", ".output/public", "--listen"], {
     cwd,
+    detached: true,
     env: {
       ...env,
       PATH: localBinaries + path.delimiter + (env.PATH ?? ""),
       TSX_TSCONFIG_PATH: path.join(workspaceRoot, "tsconfig.json"),
     },
     stdio: "ignore",
-    detached: true,
   });
   const exited = new Promise<void>((resolve) => {
     server.once("exit", () => {
@@ -110,7 +110,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
   AfterEachScenario(async () => {
     await Promise.all(servers.splice(0).map(async (server) => server.stop()));
     for (const dir of tmpDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { force: true, recursive: true });
     }
   });
 
@@ -126,7 +126,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     });
 
     When("the static server starts", async () => {
-      startStaticServer(siteDir, { ...process.env, WAHIDYANKF_WWW_PORT: String(webPort), PORT: String(otherPort) });
+      startStaticServer(siteDir, { ...process.env, PORT: String(otherPort), WAHIDYANKF_WWW_PORT: String(webPort) });
       expect(await waitUntilAnswers(webPort, Date.now() + START_DEADLINE_MS)).toBe(true);
     });
 

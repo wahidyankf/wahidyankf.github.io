@@ -10,12 +10,12 @@ export interface PublicRoute {
 }
 
 export const publicRoutes: readonly PublicRoute[] = [
-  { path: "index.html", marker: "Welcome to My Portfolio" },
-  { path: "cv/index.html", marker: "Curriculum Vitae" },
-  { path: "personal-projects/index.html", marker: "Independent Projects" },
-  { path: "404.html", marker: "404: This page could not be found." },
-  { path: "robots.txt", marker: "Sitemap: https://wahidyankf.com/sitemap.xml" },
-  { path: "sitemap.xml", marker: "https://wahidyankf.com/cv" },
+  { marker: "Welcome to My Portfolio", path: "index.html" },
+  { marker: "Curriculum Vitae", path: "cv/index.html" },
+  { marker: "Independent Projects", path: "personal-projects/index.html" },
+  { marker: "404: This page could not be found.", path: "404.html" },
+  { marker: "Sitemap: https://wahidyankf.com/sitemap.xml", path: "robots.txt" },
+  { marker: "https://wahidyankf.com/cv", path: "sitemap.xml" },
 ];
 
 /** What the validator reads from a build output. The CLI backs it with the filesystem; tests back it with fakes. */
@@ -48,7 +48,7 @@ export function validateStaticRoutes(
   const withoutContent = routes
     .filter((route) => !missing.includes(route.path) && !output.read(route.path).includes(route.marker))
     .map((route) => route.path);
-  return { ok: missing.length === 0 && withoutContent.length === 0, missing, withoutContent };
+  return { missing, ok: missing.length === 0 && withoutContent.length === 0, withoutContent };
 }
 
 /**

@@ -6,8 +6,8 @@ import { ChevronUp } from "lucide-react";
 
 const scrollToTop = (): void => {
   window.scrollTo({
-    top: 0,
     behavior: "smooth",
+    top: 0,
   });
 };
 

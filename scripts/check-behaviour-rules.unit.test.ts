@@ -37,9 +37,9 @@ function fakeFs(files: Readonly<Record<string, string>>): CorpusFileSystem {
         throw new Error(`ENOENT: ${dir}`);
       }
       return [...children].map(([name, directory]) => ({
-        name,
         isDirectory: () => directory,
         isFile: () => !directory,
+        name,
       }));
     }),
   };
@@ -59,7 +59,7 @@ describe("corpusIoOver", () => {
 
 describe("runCheckBehaviourRules", () => {
   it("checks the current directory when no root is named, and exits 0 on a clean corpus", async () => {
-    const fileSystem = fakeFs({ "package.json": "{}", [PATH]: CLEAN });
+    const fileSystem = fakeFs({ [PATH]: CLEAN, "package.json": "{}" });
     const out = sink();
     const err = sink();
     expect(await runCheckBehaviourRules([], fileSystem, out, err)).toBe(0);
@@ -77,7 +77,7 @@ describe("runCheckBehaviourRules", () => {
   it("writes one finding per line to stderr and exits 1", async () => {
     const out = sink();
     const err = sink();
-    expect(await runCheckBehaviourRules([], fakeFs({ "package.json": "{}", [PATH]: BROKEN }), out, err)).toBe(1);
+    expect(await runCheckBehaviourRules([], fakeFs({ [PATH]: BROKEN, "package.json": "{}" }), out, err)).toBe(1);
     expect(err).toHaveBeenCalledTimes(1);
     expect(err).toHaveBeenCalledWith(`${PATH}: Scenario: Shows the page requires a Then step.`);
     expect(out).not.toHaveBeenCalled();

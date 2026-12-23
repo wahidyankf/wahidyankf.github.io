@@ -1,7 +1,12 @@
 // The classification of protected paths that the Pi extension beside this folder applies. It lives outside
 // .pi/extensions/, so Pi does not load it as an extension of its own.
 import { existsSync, realpathSync } from "node:fs";
-import { resolve, relative, dirname, basename } from "node:path";
+import nodePath from "node:path";
+
+// The glob forms that the pattern compiler rewrites.
+const DIRECTORY_SUFFIX = "/**";
+const DOUBLE_STAR_SLASH = "**/";
+const DOUBLE_STAR = "**";
 
 /**
  * Tells whether a value is a plain object: not null, not an array, and not a primitive.
@@ -25,9 +30,9 @@ const isString = (value) => typeof value === "string";
  */
 const stringList = (value) => {
   if (!Array.isArray(value)) {
-    return undefined;
+    return;
   }
-  const strings = value.filter(isString);
+  const strings = value.filter((item) => isString(item));
   return strings.length === value.length ? strings : undefined;
 };
 
@@ -65,17 +70,17 @@ function deny(reason) {
  * @returns {RegExp} The expression that matches the paths the glob names.
  */
 function pattern(glob) {
-  const directory = glob.endsWith("/**");
+  const directory = glob.endsWith(DIRECTORY_SUFFIX);
   let body = glob;
   if (directory) {
-    body = glob.slice(0, -3);
+    body = glob.slice(0, -DIRECTORY_SUFFIX.length);
   }
   let result = "^";
   for (let i = 0; i < body.length; i++) {
-    if (body.slice(i, i + 3) === "**/") {
+    if (body.slice(i, i + DOUBLE_STAR_SLASH.length) === DOUBLE_STAR_SLASH) {
       result += "(?:.*/)?";
-      i += 2;
-    } else if (body.slice(i, i + 2) === "**") {
+      i += DOUBLE_STAR_SLASH.length - 1;
+    } else if (body.slice(i, i + DOUBLE_STAR.length) === DOUBLE_STAR) {
       result += ".*";
       i++;
     } else if (body.charAt(i) === "*") {
@@ -83,10 +88,10 @@ function pattern(glob) {
     } else if (body.charAt(i) === "?") {
       result += "[^/]";
     } else {
-      result += body.charAt(i).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+      result += body.charAt(i).replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
     }
   }
-  return new RegExp(`${result}${directory ? "(?:/.*)?" : ""}$`, "i");
+  return new RegExp(`${result}${directory ? "(?:/.*)?" : ""}$`, "iu");
 }
 
 /**
@@ -98,13 +103,13 @@ function pattern(glob) {
 function physical(path) {
   let parent = path;
   while (!existsSync(parent)) {
-    const next = dirname(parent);
+    const next = nodePath.dirname(parent);
     if (next === parent) {
       return path;
     }
     parent = next;
   }
-  return resolve(realpathSync(parent), relative(parent, path));
+  return nodePath.resolve(realpathSync(parent), nodePath.relative(parent, path));
 }
 
 /**
@@ -138,11 +143,13 @@ export function decide(payload, policy, root, effectKind = "dereference") {
    * @returns {boolean} Whether the path is protected.
    */
   const blocked = (path) => {
-    const absolute = resolve(requireString(input.workdir ?? root), path);
+    const absolute = nodePath.resolve(requireString(input.workdir ?? root), path);
     // Only the endpoint may supply validated internal namespace effects. Raw native/CLI calls dereference.
     const effect =
-      effectKind === "namespace" ? resolve(physical(dirname(absolute)), basename(absolute)) : physical(absolute);
-    const candidates = [path, relative(root, absolute), relative(root, effect)];
+      effectKind === "namespace"
+        ? nodePath.resolve(physical(nodePath.dirname(absolute)), nodePath.basename(absolute))
+        : physical(absolute);
+    const candidates = [path, nodePath.relative(root, absolute), nodePath.relative(root, effect)];
     return candidates.some(
       (candidate) =>
         subtreePatterns.some((glob) => glob.test(candidate)) ||
@@ -165,7 +172,7 @@ export function decide(payload, policy, root, effectKind = "dereference") {
     if (
       /^\s*(?:rtk\s+)?(?:\/[-\w/.]+\/)?git\s+(?:check-ignore|ls-files|status)\b[^\n;&|<>`$()]*$/u.test(input.command)
     ) {
-      return undefined;
+      return;
     }
     // Bounded literal reference guard, including quoted snippets and assignments. It is not a shell AST.
     const text = input.command.replaceAll(/["']/gu, "");
@@ -174,5 +181,4 @@ export function decide(payload, policy, root, effectKind = "dereference") {
       return deny("Repository secret policy refuses shell references to protected paths.");
     }
   }
-  return undefined;
 }

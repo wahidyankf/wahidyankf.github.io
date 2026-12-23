@@ -38,25 +38,6 @@ interface Step extends Caller {
 const finding = (rule: WiringRule, fields: Omit<Finding, "rule">): Finding => ({ rule, ...fields });
 const basename = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
 
-export function checkWiring(input: WiringInput): Finding[] {
-  const { registry, hooks, workflows } = input;
-  const hookCallers: Caller[] = Object.entries(hooks).map(([path, text]) => ({ path, calls: runnerCalls(text) }));
-  const steps: Step[] = Object.entries(workflows).flatMap(([path, text]) =>
-    workflowSteps(text).map((step) => ({ path, job: step.job, text: step.text, calls: runnerCalls(step.text) })),
-  );
-  const callers: Caller[] = [...hookCallers, ...steps];
-  return [
-    ...undeclaredSurfaces(registry, callers),
-    ...uncalledSurfaces(registry, callers),
-    ...missingHookFiles(registry, hooks),
-    ...unsafeSteps(steps),
-    ...rawHookLines(hooks),
-    ...entriesOutsideAllowedList(registry),
-    ...pullRequestSelection(registry, steps, workflows),
-    ...aggregateNeeds(workflows),
-  ];
-}
-
 function undeclaredSurfaces(registry: Registry, callers: readonly Caller[]): Finding[] {
   const declared: readonly string[] = registry.surfaces;
   return callers.flatMap((caller) =>
@@ -65,9 +46,9 @@ function undeclaredSurfaces(registry: Registry, callers: readonly Caller[]): Fin
       .map((call) =>
         finding("W02", {
           id: call.entry ?? "",
-          surface: call.surface,
-          path: caller.path,
           message: `${caller.path} calls the runner for surface "${call.surface}", which the registry does not declare`,
+          path: caller.path,
+          surface: call.surface,
         }),
       ),
   );
@@ -81,9 +62,9 @@ function uncalledSurfaces(registry: Registry, callers: readonly Caller[]): Findi
     .map((surface) =>
       finding("W01", {
         id: "",
-        surface,
-        path: "",
         message: `surface "${surface}" has entries and no hook or workflow step calls it through the runner`,
+        path: "",
+        surface,
       }),
     );
 }
@@ -94,9 +75,9 @@ function missingHookFiles(registry: Registry, hooks: Readonly<Record<string, str
     (surface) =>
       finding("W04", {
         id: "",
-        surface,
-        path: "",
         message: `local surface "${surface}" has entries and no hook file named "${surface}"`,
+        path: "",
+        surface,
       }),
   );
 }
@@ -107,11 +88,11 @@ function unsafeSteps(steps: readonly Step[]): Finding[] {
     .map((step) =>
       finding("W05", {
         id: "",
-        surface: step.calls[0]?.surface ?? "",
-        path: step.path,
         message: `step in job "${
           step.job
         }" calls the runner but cannot fail (continue-on-error, "|| true", "|| :", or "set +e")`,
+        path: step.path,
+        surface: step.calls[0]?.surface ?? "",
       }),
     );
 }
@@ -125,9 +106,9 @@ function rawHookLines(hooks: Readonly<Record<string, string>>): Finding[] {
       return rawHookCommands(text).map((line) =>
         finding("W07", {
           id: line,
-          surface,
-          path,
           message: `"${line}" is outside the allowed list of ${surface}; a hook only dispatches the runner`,
+          path,
+          surface,
         }),
       );
     });
@@ -140,12 +121,20 @@ function entriesOutsideAllowedList(registry: Registry): Finding[] {
       .map((entry) =>
         finding("W07", {
           id: entry.id,
-          surface,
-          path: "registry",
           message: `entry "${entry.id}" (${entry.kind}) is outside the allowed list of ${surface}`,
+          path: "registry",
+          surface,
         }),
       ),
   );
+}
+
+function notRun(entry: GateEntry, workflows: Readonly<Record<string, string>>): string {
+  const raw = Object.keys(workflows).find((path) => (workflows[path] ?? "").includes(entry.argv.join(" ")));
+  if (raw === undefined) {
+    return `pull-request entry "${entry.id}" is not run by any workflow job through the runner's --entry selector`;
+  }
+  return `pull-request entry "${entry.id}" runs as a raw command in ${raw}, not through the runner's --entry selector`;
 }
 
 function pullRequestSelection(
@@ -168,7 +157,7 @@ function pullRequestSelection(
         : `pull-request entry "${entry.id}" is run by ${
             jobs.size
           } workflow jobs through --entry; exactly one is required`;
-    return [finding("W08", { id: entry.id, surface: "pull-request", path: "", message })];
+    return [finding("W08", { id: entry.id, message, path: "", surface: "pull-request" })];
   });
 }
 
@@ -185,18 +174,29 @@ function aggregateNeeds(workflows: Readonly<Record<string, string>>): Finding[] 
       .map((job) =>
         finding("W09", {
           id: job.name,
-          surface: "pull-request",
-          path,
           message: `job "${job.name}" in ${path} is not in the needs list of the aggregate job "${AGGREGATE_JOB}"`,
+          path,
+          surface: "pull-request",
         }),
       );
   });
 }
 
-function notRun(entry: GateEntry, workflows: Readonly<Record<string, string>>): string {
-  const raw = Object.keys(workflows).find((path) => (workflows[path] ?? "").includes(entry.argv.join(" ")));
-  if (raw === undefined) {
-    return `pull-request entry "${entry.id}" is not run by any workflow job through the runner's --entry selector`;
-  }
-  return `pull-request entry "${entry.id}" runs as a raw command in ${raw}, not through the runner's --entry selector`;
+export function checkWiring(input: WiringInput): Finding[] {
+  const { registry, hooks, workflows } = input;
+  const hookCallers: Caller[] = Object.entries(hooks).map(([path, text]) => ({ calls: runnerCalls(text), path }));
+  const steps: Step[] = Object.entries(workflows).flatMap(([path, text]) =>
+    workflowSteps(text).map((step) => ({ calls: runnerCalls(step.text), job: step.job, path, text: step.text })),
+  );
+  const callers: Caller[] = [...hookCallers, ...steps];
+  return [
+    ...undeclaredSurfaces(registry, callers),
+    ...uncalledSurfaces(registry, callers),
+    ...missingHookFiles(registry, hooks),
+    ...unsafeSteps(steps),
+    ...rawHookLines(hooks),
+    ...entriesOutsideAllowedList(registry),
+    ...pullRequestSelection(registry, steps, workflows),
+    ...aggregateNeeds(workflows),
+  ];
 }

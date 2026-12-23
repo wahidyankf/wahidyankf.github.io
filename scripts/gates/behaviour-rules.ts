@@ -24,8 +24,8 @@ const PROOF = /^(?<target>[a-z0-9-]+(?::[a-z0-9-]+)*)\s+\/\s+(?<scenario>\S.*)$/
 
 export interface DirEntry {
   readonly name: string;
-  isDirectory(): boolean;
-  isFile(): boolean;
+  readonly isDirectory: () => boolean;
+  readonly isFile: () => boolean;
 }
 
 // The reads the rules make, relative to the root the caller chose.
@@ -101,7 +101,7 @@ function validateFeatureShape(path: string, source: string): string[] {
         findings.push(...missingStepFindings(path, current));
       }
       scenarios += 1;
-      current = { declaration: trimmed, hasWhen: false, hasThen: false };
+      current = { declaration: trimmed, hasThen: false, hasWhen: false };
     } else if (current !== undefined && /^when /iu.test(trimmed)) {
       current.hasWhen = true;
     } else if (current !== undefined && /^then /iu.test(trimmed)) {
@@ -160,13 +160,13 @@ function inspectReferences(path: string, source: string): References {
       continue;
     }
     proofs.push({
-      path,
       line: index + 1,
-      target: proof.groups?.target ?? "",
+      path,
       scenario: proof.groups?.scenario ?? "",
+      target: proof.groups?.target ?? "",
     });
   }
-  return { scenarios, proofs, findings };
+  return { findings, proofs, scenarios };
 }
 
 // The reference rule: each proof names a pnpm script in package.json and a scenario some feature file declares.
@@ -198,10 +198,10 @@ export function checkBehaviourRules(corpus: Corpus): Report {
     ...proofFindings(proofs, corpus.scripts, [...scenarioNames]),
   ];
   return {
-    findings,
     features: corpus.features.length,
-    scenarios: references.reduce((total, reference) => total + reference.scenarios.length, 0),
+    findings,
     proofs: proofs.length,
+    scenarios: references.reduce((total, reference) => total + reference.scenarios.length, 0),
   };
 }
 
@@ -234,5 +234,5 @@ export async function loadCorpus(io: CorpusIO): Promise<Corpus> {
   const scripts = scriptNames(await io.readText("package.json"));
   const paths = await listFeatures(io, FEATURE_DIR);
   const features = await Promise.all(paths.map(async (path) => ({ path, source: await io.readText(path) })));
-  return { scripts, features };
+  return { features, scripts };
 }
