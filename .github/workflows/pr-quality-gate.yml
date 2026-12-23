@@ -25,6 +25,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry typecheck
 
@@ -41,6 +43,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry lint
 
@@ -57,6 +61,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry verify-clean
 
@@ -73,6 +79,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry test-unit
 
@@ -89,6 +97,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry test-bdd-unit
 
@@ -105,6 +115,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry coverage-unit
 
@@ -121,6 +133,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry test-behaviour-coverage
 
@@ -137,6 +151,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry behaviour-rules
 
@@ -153,6 +169,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry md-mermaid
 
@@ -169,6 +187,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Install Chromium for the browser integration run
         run: pnpm exec playwright install --with-deps chromium
       - name: Run the pull-request gate
@@ -187,6 +207,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry build
 
@@ -203,6 +225,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Prerender the site (the route check reads its output)
         run: pnpm run build
       - name: Run the pull-request gate
@@ -221,6 +245,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry wiring
 
@@ -237,6 +263,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry staged-environment
 
@@ -253,6 +281,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry repo-config
 
@@ -269,6 +299,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry word-budget
 
@@ -285,6 +317,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry harness-adapters
 
@@ -301,6 +335,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry tracked-paths-tests
 
@@ -317,6 +353,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry local-adapters-tests
 
@@ -333,6 +371,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry pi-agent-policy-tests
 
@@ -349,6 +389,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry ci-node-npm-retirement-tests
 
@@ -365,6 +407,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-refusal
 
@@ -381,6 +425,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-tests
 
@@ -399,6 +445,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         env:
           PUBLIC_SAFETY_BASE: ${{ github.event.pull_request.base.sha }}
@@ -420,6 +468,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         env:
           PUBLIC_SAFETY_BASE: ${{ github.event.pull_request.base.sha }}
@@ -439,6 +489,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry leak-scan-tree
 
@@ -455,6 +507,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         env:
           PUBLIC_SAFETY_MESSAGE: |
@@ -518,6 +572,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry js-toolchain
 
@@ -534,6 +590,8 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry js-typecheck
 
@@ -550,5 +608,7 @@ jobs:
         run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate the route tree
+        run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry js-audit

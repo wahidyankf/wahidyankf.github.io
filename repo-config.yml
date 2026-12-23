@@ -635,6 +635,23 @@ environment:
     allowed:
       - .serena/project.yml
 
+# The gate declaration the js-toolchain checker and the drift test read. scripts/gates/registry.ts holds the same command.
+gates:
+  composition:
+    pull-request:
+      relation: at-least
+  entries:
+    - id: js-typecheck
+      type: check
+      run-on:
+        pull-request:
+          reason: "No local surface runs the TypeScript type check, so the pull request is its first gate."
+      command:
+        executable: pnpm
+        args:
+          - literal: run
+          - literal: js-typecheck
+
 policies:
   governance:
     # One class of governed document, one ceiling. Owner:
