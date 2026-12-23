@@ -34,13 +34,13 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   Background(({ Given }) => {
     Given("the app is running", () => {
       mockPush.mockClear();
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
   });
 
   Scenario("Typing a term updates the URL query string", ({ When, And, Then }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
 
     And('the visitor types "TypeScript" in the search input', () => {
@@ -57,20 +57,20 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Matching content is highlighted with a yellow mark", ({ When, Then }) => {
     When('a visitor opens the home page with search term "TypeScript"', () => {
-      window.history.replaceState({}, "", "/?search=TypeScript");
+      globalThis.history.replaceState({}, "", "/?search=TypeScript");
       render(React.createElement(HomeContent));
     });
 
     // @scenario specs/behaviours/search.feature: Matching content is highlighted with a yellow mark
     Then('the matching pill wraps "TypeScript" in a mark element', () => {
       const marks = [...document.querySelectorAll("mark")];
-      expect(marks.some((mark) => /TypeScript/i.test(mark.textContent ?? ""))).toBe(true);
+      expect(marks.some((mark) => /TypeScript/iu.test(mark.textContent ?? ""))).toBe(true);
     });
   });
 
   Scenario("Non-matching About Me shows a placeholder", ({ When, Then }) => {
     When('a visitor opens the home page with search term "NoSuchTerm"', () => {
-      window.history.replaceState({}, "", "/?search=NoSuchTerm");
+      globalThis.history.replaceState({}, "", "/?search=NoSuchTerm");
       render(React.createElement(HomeContent));
     });
 
@@ -82,7 +82,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Clicking a skill pill navigates to the CV with scrollTop", ({ When, And, Then }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
 
     And('the visitor clicks the "TypeScript" skill pill', () => {
@@ -97,7 +97,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   });
   Scenario("Clearing the search box empties the term and removes it from the URL", ({ When, And, Then }) => {
     When('a visitor opens the home page with search term "TypeScript"', () => {
-      window.history.replaceState({}, "", "/?search=TypeScript");
+      globalThis.history.replaceState({}, "", "/?search=TypeScript");
       render(React.createElement(HomeContent));
     });
 
@@ -117,7 +117,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Search ignores letter case on the personal projects page and the CV", ({ When, Then }) => {
     When('a visitor opens the personal projects page with search term "typescript"', () => {
-      window.history.replaceState({}, "", "/personal-projects?search=typescript");
+      globalThis.history.replaceState({}, "", "/personal-projects?search=typescript");
       render(React.createElement(PersonalProjectsContent));
     });
 
@@ -131,7 +131,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     When('a visitor opens the CV page with search term "typescript"', () => {
       cleanup();
-      window.history.replaceState({}, "", "/cv?search=typescript");
+      globalThis.history.replaceState({}, "", "/cv?search=typescript");
       render(React.createElement(CvContent));
     });
 

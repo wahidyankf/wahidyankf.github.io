@@ -116,13 +116,13 @@ describe("createPorts", () => {
   it("loads the default registry that sits beside this module", async () => {
     const system = fakeSystem();
     await expect(createPorts(system).loadRegistry(undefined)).resolves.toBe(realRegistry);
-    expect(system.importModule).toHaveBeenCalledWith(expect.stringMatching(/\/gates\/registry\.ts$/));
+    expect(system.importModule).toHaveBeenCalledWith(expect.stringMatching(/\/gates\/registry\.ts$/u));
   });
 
   it("loads a named registry through its file URL", async () => {
     const system = fakeSystem();
     await createPorts(system).loadRegistry("fixtures/gates.ts");
-    expect(system.importModule).toHaveBeenCalledWith(expect.stringMatching(/^file:\/\/.*\/fixtures\/gates\.ts$/));
+    expect(system.importModule).toHaveBeenCalledWith(expect.stringMatching(/^file:\/\/.*\/fixtures\/gates\.ts$/u));
   });
 
   it("writes output and error lines to the injected writers", () => {

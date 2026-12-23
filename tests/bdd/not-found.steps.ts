@@ -12,13 +12,13 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Background(({ Given }) => {
     Given("the app is running", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
   });
 
   Scenario("An unknown address shows the page-not-found message", ({ When, Then, And }) => {
     When("a visitor opens an address the site does not have", () => {
-      window.history.replaceState({}, "", "/no-such-page");
+      globalThis.history.replaceState({}, "", "/no-such-page");
       render(React.createElement(NotFound));
     });
 

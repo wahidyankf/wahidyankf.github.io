@@ -28,7 +28,7 @@ Then("each of those pages has exactly one H1 element", async ({ page }) => {
 
 Then("the theme toggle button exposes an aria-label", async ({ page }) => {
   const toggle = page.getByRole("button", {
-    name: /Switch to (light|dark) theme/,
+    name: /Switch to (light|dark) theme/u,
   });
   await expect(toggle).toBeVisible();
 });
@@ -54,5 +54,5 @@ When("a visitor opens an address the site does not have", async ({ page }) => {
 
 // @scenario specs/behaviours/accessibility.feature: An unknown page says in its title that it was not found
 Then("the page title says the page was not found", async ({ page }) => {
-  await expect(page).toHaveTitle(/^Page not found \| /);
+  await expect(page).toHaveTitle(/^Page not found \| /u);
 });

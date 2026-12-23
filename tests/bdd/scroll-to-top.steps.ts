@@ -17,7 +17,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Background(({ Given }) => {
     Given("the app is running", () => {
-      vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+      vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {});
     });
   });
 
@@ -33,8 +33,8 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       });
 
       When("the visitor scrolls down the page", () => {
-        vi.spyOn(window, "pageYOffset", "get").mockReturnValue(400);
-        fireEvent.scroll(window);
+        vi.spyOn(globalThis, "pageYOffset", "get").mockReturnValue(400);
+        fireEvent.scroll(globalThis.window);
       });
 
       Then("a scroll-to-top button is shown", () => {

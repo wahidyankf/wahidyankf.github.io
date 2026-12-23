@@ -34,7 +34,7 @@ function metaValue(entries: HeadEntry[], key: string): unknown {
 describeFeature(feature, ({ Scenario, Background }) => {
   Background(({ Given }) => {
     Given("the app is running", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
   });
 

@@ -5,7 +5,7 @@
  */
 export function resolvePort(env: Readonly<Record<string, string | undefined>>, fallback: number): number {
   const raw = env.WAHIDYANKF_WWW_PORT;
-  if (raw === undefined || !/^\d+$/.test(raw)) {
+  if (raw === undefined || !/^\d+$/u.test(raw)) {
     return fallback;
   }
   const port = Number(raw);

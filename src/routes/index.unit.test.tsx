@@ -87,7 +87,7 @@ vi.mock("@/features/cv/core/data", () => ({
 describe("Home component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState({}, "", "/");
+    globalThis.history.replaceState({}, "", "/");
   });
 
   it("renders the main sections", () => {
@@ -110,7 +110,7 @@ describe("Home component", () => {
   });
 
   it("initializes search from the URL", () => {
-    window.history.replaceState({}, "", "/?search=React");
+    globalThis.history.replaceState({}, "", "/?search=React");
     render(<HomeContent />);
     expect(screen.getByTestId("search-component")).toHaveValue("React");
   });

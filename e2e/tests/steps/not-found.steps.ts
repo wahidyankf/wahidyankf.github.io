@@ -9,5 +9,5 @@ Then('the page shows "404: This page could not be found."', async ({ page }) => 
 });
 
 Then("the browser tab is titled as a page that was not found", async ({ page }) => {
-  await expect(page).toHaveTitle(/^Page not found \| /);
+  await expect(page).toHaveTitle(/^Page not found \| /u);
 });

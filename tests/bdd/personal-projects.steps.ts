@@ -32,13 +32,13 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   Background(({ Given }) => {
     Given("the app is running", () => {
       mockPush.mockClear();
-      window.history.replaceState({}, "", "/personal-projects");
+      globalThis.history.replaceState({}, "", "/personal-projects");
     });
   });
 
   Scenario("Personal projects page renders the heading", ({ When, Then }) => {
     When("a visitor opens the personal projects page", () => {
-      window.history.replaceState({}, "", "/personal-projects");
+      globalThis.history.replaceState({}, "", "/personal-projects");
       render(React.createElement(PersonalProjectsContent));
     });
 
@@ -50,7 +50,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Personal projects page renders a search input", ({ When, Then }) => {
     When("a visitor opens the personal projects page", () => {
-      window.history.replaceState({}, "", "/personal-projects");
+      globalThis.history.replaceState({}, "", "/personal-projects");
       render(React.createElement(PersonalProjectsContent));
     });
 
@@ -62,7 +62,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Personal projects page lists at least one project card", ({ When, Then }) => {
     When("a visitor opens the personal projects page", () => {
-      window.history.replaceState({}, "", "/personal-projects");
+      globalThis.history.replaceState({}, "", "/personal-projects");
       render(React.createElement(PersonalProjectsContent));
     });
 
@@ -75,7 +75,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Each project card exposes external links where applicable", ({ When, Then }) => {
     When("a visitor opens the personal projects page", () => {
-      window.history.replaceState({}, "", "/personal-projects");
+      globalThis.history.replaceState({}, "", "/personal-projects");
       render(React.createElement(PersonalProjectsContent));
     });
 
@@ -102,7 +102,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Each project card shows how long the project has been running", ({ When, Then }) => {
     When("a visitor opens the personal projects page", () => {
-      window.history.replaceState({}, "", "/personal-projects");
+      globalThis.history.replaceState({}, "", "/personal-projects");
       render(React.createElement(PersonalProjectsContent));
     });
 
@@ -113,7 +113,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
         expect(card).not.toBeNull();
         const cardScope = within(card as HTMLElement);
         const durationMatches = cardScope.getAllByText((_content, element) =>
-          /\(\d+\s+(year|month)/i.test(element?.textContent ?? ""),
+          /\(\d+\s+(year|month)/iu.test(element?.textContent ?? ""),
         );
         expect(durationMatches.length).toBeGreaterThan(0);
       });
@@ -122,7 +122,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Each project card exposes clickable skill tags", ({ When, Then }) => {
     When("a visitor opens the personal projects page", () => {
-      window.history.replaceState({}, "", "/personal-projects");
+      globalThis.history.replaceState({}, "", "/personal-projects");
       render(React.createElement(PersonalProjectsContent));
     });
 

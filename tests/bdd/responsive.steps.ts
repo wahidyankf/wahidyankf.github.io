@@ -28,7 +28,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
   Background(({ Given }) => {
     Given("the app is running", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
   });
 
@@ -41,12 +41,12 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
     // i.e. "lg") viewport requires: the sidebar becomes visible and the tab
     // bar becomes hidden.
     When("a visitor opens the home page at 1440 by 900 viewport", () => {
-      window.history.replaceState({}, "", "/");
-      Object.defineProperty(window, "innerWidth", {
+      globalThis.history.replaceState({}, "", "/");
+      Object.defineProperty(globalThis, "innerWidth", {
         configurable: true,
         value: 1440,
       });
-      Object.defineProperty(window, "innerHeight", {
+      Object.defineProperty(globalThis, "innerHeight", {
         configurable: true,
         value: 900,
       });
@@ -70,12 +70,12 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Tablet viewport hides the sidebar and renders a bottom tab bar", ({ When, Then, And }) => {
     When("a visitor opens the home page at 768 by 1024 viewport", () => {
-      window.history.replaceState({}, "", "/");
-      Object.defineProperty(window, "innerWidth", {
+      globalThis.history.replaceState({}, "", "/");
+      Object.defineProperty(globalThis, "innerWidth", {
         configurable: true,
         value: 768,
       });
-      Object.defineProperty(window, "innerHeight", {
+      Object.defineProperty(globalThis, "innerHeight", {
         configurable: true,
         value: 1024,
       });
@@ -101,12 +101,12 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Mobile viewport hides the sidebar and renders a bottom tab bar", ({ When, Then, And }) => {
     When("a visitor opens the home page at 375 by 812 viewport", () => {
-      window.history.replaceState({}, "", "/");
-      Object.defineProperty(window, "innerWidth", {
+      globalThis.history.replaceState({}, "", "/");
+      Object.defineProperty(globalThis, "innerWidth", {
         configurable: true,
         value: 375,
       });
-      Object.defineProperty(window, "innerHeight", {
+      Object.defineProperty(globalThis, "innerHeight", {
         configurable: true,
         value: 812,
       });
@@ -132,14 +132,14 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("The theme toggle is always reachable", ({ When, Then }) => {
     When("a visitor opens the home page at any viewport", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(React.createElement(ThemeToggle));
     });
 
     // @scenario specs/behaviours/responsive.feature: The theme toggle is always reachable
     Then("the theme toggle button is present in the DOM and clickable", () => {
       const toggle = screen.getByRole("button", {
-        name: /Switch to (light|dark) theme/,
+        name: /Switch to (light|dark) theme/u,
       });
       expect(toggle).toBeInTheDocument();
       expect(toggle).not.toBeDisabled();
@@ -148,8 +148,8 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("The CV page reflows without horizontal scrolling on a mobile viewport", ({ When, Then }) => {
     When("a visitor opens the CV page at 375 by 812 viewport", () => {
-      window.history.replaceState({}, "", "/cv");
-      Object.defineProperty(window, "innerWidth", {
+      globalThis.history.replaceState({}, "", "/cv");
+      Object.defineProperty(globalThis, "innerWidth", {
         configurable: true,
         value: 375,
       });

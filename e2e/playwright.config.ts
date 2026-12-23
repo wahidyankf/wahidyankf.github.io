@@ -31,7 +31,7 @@ async function allocateRunPort(): Promise<number> {
 
 const inheritedRunPort = process.env.WAHIDYANKF_WWW_E2E_RUN_PORT;
 const isPlaywrightWorker = process.env.TEST_WORKER_INDEX !== undefined;
-if (isPlaywrightWorker && (inheritedRunPort === undefined || !/^\d+$/.test(inheritedRunPort))) {
+if (isPlaywrightWorker && (inheritedRunPort === undefined || !/^\d+$/u.test(inheritedRunPort))) {
   throw new Error("Playwright worker did not inherit its controller run port");
 }
 const e2ePort = isPlaywrightWorker ? Number(inheritedRunPort) : await allocateRunPort();

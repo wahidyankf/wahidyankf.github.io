@@ -87,7 +87,7 @@ describe("CV component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(window.scrollTo).mockReset();
-    window.history.replaceState({}, "", "/cv");
+    globalThis.history.replaceState({}, "", "/cv");
   });
 
   it("renders the main sections", () => {
@@ -109,14 +109,14 @@ describe("CV component", () => {
   it("renders a Download CV (PDF) link pointing at the generated PDF", () => {
     render(<CvContent />);
     const downloadLink = screen.getByRole("link", {
-      name: /Download CV \(PDF\)/,
+      name: /Download CV \(PDF\)/u,
     });
     expect(downloadLink).toHaveAttribute("href", "/wahidyankf-kresna-fridayoka-cv.pdf");
     expect(downloadLink).toHaveAttribute("download");
   });
 
   it("prefills and filters from a shared search URL", () => {
-    window.history.replaceState({}, "", "/cv?search=Software");
+    globalThis.history.replaceState({}, "", "/cv?search=Software");
     render(<CvContent />);
 
     expect(screen.getByTestId("search-component")).toHaveValue("Software");
@@ -127,24 +127,24 @@ describe("CV component", () => {
   it("renders the about section", () => {
     render(<CvContent />);
     expect(screen.getByText("About Me")).toBeInTheDocument();
-    expect(screen.getByText(/Test about me/)).toBeInTheDocument();
+    expect(screen.getByText(/Test about me/u)).toBeInTheDocument();
   });
 
   it("renders work experience", () => {
     render(<CvContent />);
     expect(screen.getByText("Work Experience")).toBeInTheDocument();
-    const softwareElements = screen.getAllByText(/Software/);
+    const softwareElements = screen.getAllByText(/Software/u);
     expect(softwareElements.length).toBeGreaterThan(0);
 
     const workExperienceSection = screen.getByText("Work Experience").closest("div");
     expect(workExperienceSection).toBeInTheDocument();
-    expect(workExperienceSection?.textContent).toMatch(/\w+/);
+    expect(workExperienceSection?.textContent).toMatch(/\w+/u);
   });
 
   it("renders skills, languages, and frameworks", () => {
     render(<CvContent />);
     expect(screen.getByText("Top Skills Used in The Last 5 Years")).toBeInTheDocument();
-    const reactElements = screen.getAllByText(/React/);
+    const reactElements = screen.getAllByText(/React/u);
     expect(reactElements.length).toBeGreaterThan(0);
   });
 
@@ -160,7 +160,7 @@ describe("CV component", () => {
     const searchInput = screen.getByTestId("search-component");
     fireEvent.change(searchInput, { target: { value: "Software" } });
     await waitFor(() => {
-      expect(screen.getAllByText(/Software/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/Software/u).length).toBeGreaterThan(0);
     });
   });
 
@@ -169,7 +169,7 @@ describe("CV component", () => {
     const skillButtons = screen.getAllByText("React");
     fireEvent.click(skillButtons[0]);
     expect(mockPush).toHaveBeenCalled();
-    expect(mockPush.mock.calls[0][0]).toMatch(/^\/cv\?search=React/);
+    expect(mockPush.mock.calls[0][0]).toMatch(/^\/cv\?search=React/u);
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
@@ -184,13 +184,13 @@ describe("CV component", () => {
   });
 
   it("scrolls to top when scrollTop prop is true", () => {
-    window.history.replaceState({}, "", "/cv?scrollTop=true");
+    globalThis.history.replaceState({}, "", "/cv?scrollTop=true");
     render(<CvContent />);
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   it("cleans the scrollTop query with a relative history target", () => {
-    window.history.replaceState({}, "", "/cv?search=TypeScript&scrollTop=true");
+    globalThis.history.replaceState({}, "", "/cv?search=TypeScript&scrollTop=true");
     render(<CvContent />);
     // An absolute URL here would navigate the router away from the page
     // instead of replacing the query on it.

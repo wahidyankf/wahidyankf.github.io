@@ -2,7 +2,7 @@ import type React from "react";
 import { HighlightText } from "@/features/ui/shell";
 
 export const parseMarkdownLinks = (text: string, searchTerm: string): React.ReactNode => {
-  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/gu;
   const parts = text.split(linkRegex);
   // A key is each part's offset in the split output, not its array index. Every link has non-empty text and URL, so
   // no two plain-text parts, and no two link texts, start at the same offset.

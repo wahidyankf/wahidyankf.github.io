@@ -14,7 +14,7 @@ const COMMITTED_PDF = fileURLToPath(new URL("../../public/wahidyankf-kresna-frid
 function extractPdfText(pdf: Buffer): string {
   const source = pdf.toString("latin1");
   let text = "";
-  for (const match of source.matchAll(/stream\r?\n/g)) {
+  for (const match of source.matchAll(/stream\r?\n/gu)) {
     const start = (match.index ?? 0) + match[0].length;
     const end = source.indexOf("endstream", start);
     let content: string;
@@ -23,8 +23,8 @@ function extractPdfText(pdf: Buffer): string {
     } catch {
       continue;
     }
-    for (const array of content.matchAll(/\[([^\]]*)\]\s*TJ/g)) {
-      for (const run of array[1].matchAll(/<([0-9a-fA-F]*)>/g)) {
+    for (const array of content.matchAll(/\[([^\]]*)\]\s*TJ/gu)) {
+      for (const run of array[1].matchAll(/<([0-9a-fA-F]*)>/gu)) {
         text += Buffer.from(run[1], "hex").toString("latin1");
       }
       text += "\n";

@@ -11,8 +11,8 @@ const routes = [
   { pathname: "/personal-projects", source: "personal-projects.tsx" },
 ] as const;
 
-const declaresSearchParams = /function\s+\w+\s*\(\s*{\s*searchParams\b/;
-const awaitsSearchParams = /\bawait\s+searchParams\b/;
+const declaresSearchParams = /function\s+\w+\s*\(\s*\{\s*searchParams\b/u;
+const awaitsSearchParams = /\bawait\s+searchParams\b/u;
 
 describe("static portfolio routes", () => {
   for (const route of routes) {

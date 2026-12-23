@@ -13,7 +13,7 @@ const spaces = /[\u{A0}\u{2000}-\u{200A}\u{202F}\u{205F}\u{3000}]/gu;
 
 // Opened rewrites a path as Pi's tools do before they open it, so the classification judges the same file.
 function opened(path) {
-  const plain = path.replaceAll(spaces, " ").replace(/^@/, "");
+  const plain = path.replaceAll(spaces, " ").replace(/^@/u, "");
   if (plain === "~" || plain.startsWith("~/")) {
     return join(homedir(), plain.slice(2));
   }

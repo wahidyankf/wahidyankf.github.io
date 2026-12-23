@@ -29,13 +29,13 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
   Background(({ Given }) => {
     Given("the app is running", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
   });
 
   Scenario("Home renders the welcome heading", ({ When, Then }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(React.createElement(HomeContent));
     });
 
@@ -52,7 +52,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Home renders the About Me card", ({ When, Then }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(React.createElement(HomeContent));
     });
 
@@ -64,7 +64,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Home renders the Skills & Expertise card with three subsections", ({ When, Then, And }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(React.createElement(HomeContent));
     });
 
@@ -88,7 +88,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Home renders the Quick Links card with two internal links", ({ When, Then, And }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(React.createElement(HomeContent));
     });
 
@@ -112,7 +112,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Home renders the Connect With Me card with five external links", ({ When, Then, And }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(React.createElement(HomeContent));
     });
 

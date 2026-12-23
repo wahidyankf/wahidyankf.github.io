@@ -544,20 +544,20 @@ export function CvContent() {
 
   useEffect(() => {
     const syncSearchTerm = () => {
-      setSearchTerm(new URLSearchParams(window.location.search).get("search") ?? "");
+      setSearchTerm(new URLSearchParams(globalThis.location.search).get("search") ?? "");
     };
 
     syncSearchTerm();
-    window.addEventListener("popstate", syncSearchTerm);
+    globalThis.addEventListener("popstate", syncSearchTerm);
     return () => {
-      window.removeEventListener("popstate", syncSearchTerm);
+      globalThis.removeEventListener("popstate", syncSearchTerm);
     };
   }, []);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("scrollTop") === "true") {
+    if (new URLSearchParams(globalThis.location.search).get("scrollTop") === "true") {
       window.scrollTo(0, 0);
-      const newURL = new URL(window.location.href);
+      const newURL = new URL(globalThis.location.href);
       newURL.searchParams.delete("scrollTop");
       // The history API takes a relative target: handing it the absolute URL
       // above would navigate away from the page instead of cleaning the query.

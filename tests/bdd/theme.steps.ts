@@ -15,14 +15,14 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
     Given("the app is running", () => {
       // Every scenario starts from a clean slate: no persisted theme choice
       // and no "light-theme" class on the document root.
-      window.localStorage.clear();
+      globalThis.localStorage.clear();
       document.documentElement.classList.remove("light-theme");
     });
   });
 
   Scenario("Default theme is dark", ({ When, Then, And }) => {
     When("a visitor opens the home page for the first time", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(React.createElement(ThemeToggle));
     });
 
@@ -38,7 +38,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Clicking the toggle switches to light theme", ({ When, And, Then }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
 
     And("the visitor clicks the theme toggle", () => {
@@ -58,7 +58,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Theme persists across navigation", ({ When, And, Then }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
 
     And("the visitor clicks the theme toggle", () => {
@@ -68,7 +68,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     And("the visitor navigates to the CV page", () => {
       cleanup();
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(ThemeToggle));
     });
 
@@ -80,7 +80,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Theme choice persists across reloads", ({ When, And, Then }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
 
     And("the visitor clicks the theme toggle", () => {

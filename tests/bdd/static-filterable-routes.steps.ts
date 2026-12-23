@@ -96,19 +96,19 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   Background(({ Given }) => {
     Given("the app is running", () => {
       renderedCv = undefined;
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
     });
   });
 
   Scenario("Search-filtered portfolio routes are static yet still filterable", ({ When, Then, And }) => {
     When('a visitor opens the shared CV search URL for "TypeScript"', () => {
-      window.history.replaceState({}, "", "/cv?search=TypeScript");
+      globalThis.history.replaceState({}, "", "/cv?search=TypeScript");
       const { container } = render(React.createElement(CvContent));
       renderedCv = container;
     });
 
     Then('the CV search input is prefilled with "TypeScript"', () => {
-      expect(new URLSearchParams(window.location.search).get("search")).toBe("TypeScript");
+      expect(new URLSearchParams(globalThis.location.search).get("search")).toBe("TypeScript");
       expect(within(getRenderedCv()).getByPlaceholderText("Search CV entries...")).toHaveValue("TypeScript");
     });
 

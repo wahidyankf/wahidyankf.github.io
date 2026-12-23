@@ -4,7 +4,7 @@ import ScrollToTop from "./scroll-to-top";
 
 describe("ScrollToTop", () => {
   beforeEach(() => {
-    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -19,8 +19,8 @@ describe("ScrollToTop", () => {
   it("renders button when page is scrolled down", () => {
     const { queryByRole } = render(<ScrollToTop />);
 
-    vi.spyOn(window, "pageYOffset", "get").mockReturnValue(400);
-    fireEvent.scroll(window);
+    vi.spyOn(globalThis, "pageYOffset", "get").mockReturnValue(400);
+    fireEvent.scroll(globalThis.window);
 
     expect(queryByRole("button")).not.toBeNull();
   });
@@ -28,8 +28,8 @@ describe("ScrollToTop", () => {
   it("scrolls to top when button is clicked", () => {
     const { getByRole } = render(<ScrollToTop />);
 
-    vi.spyOn(window, "pageYOffset", "get").mockReturnValue(400);
-    fireEvent.scroll(window);
+    vi.spyOn(globalThis, "pageYOffset", "get").mockReturnValue(400);
+    fireEvent.scroll(globalThis.window);
 
     const button = getByRole("button");
     fireEvent.click(button);
@@ -43,8 +43,8 @@ describe("ScrollToTop", () => {
   it("has correct accessibility attributes", () => {
     const { getByRole } = render(<ScrollToTop />);
 
-    vi.spyOn(window, "pageYOffset", "get").mockReturnValue(400);
-    fireEvent.scroll(window);
+    vi.spyOn(globalThis, "pageYOffset", "get").mockReturnValue(400);
+    fireEvent.scroll(globalThis.window);
 
     const button = getByRole("button");
     expect(button.getAttribute("aria-label")).toBe("Scroll to top");
@@ -53,13 +53,13 @@ describe("ScrollToTop", () => {
   it("respects custom threshold prop", () => {
     const { queryByRole } = render(<ScrollToTop threshold={500} />);
 
-    vi.spyOn(window, "pageYOffset", "get").mockReturnValue(400);
-    fireEvent.scroll(window);
+    vi.spyOn(globalThis, "pageYOffset", "get").mockReturnValue(400);
+    fireEvent.scroll(globalThis.window);
 
     expect(queryByRole("button")).toBeNull();
 
-    vi.spyOn(window, "pageYOffset", "get").mockReturnValue(600);
-    fireEvent.scroll(window);
+    vi.spyOn(globalThis, "pageYOffset", "get").mockReturnValue(600);
+    fireEvent.scroll(globalThis.window);
 
     expect(queryByRole("button")).not.toBeNull();
   });
@@ -67,8 +67,8 @@ describe("ScrollToTop", () => {
   it("applies custom buttonClassName when provided", () => {
     const { getByRole } = render(<ScrollToTop buttonClassName="custom-btn" />);
 
-    vi.spyOn(window, "pageYOffset", "get").mockReturnValue(400);
-    fireEvent.scroll(window);
+    vi.spyOn(globalThis, "pageYOffset", "get").mockReturnValue(400);
+    fireEvent.scroll(globalThis.window);
 
     const button = getByRole("button");
     expect([...button.classList]).toContain("custom-btn");

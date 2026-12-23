@@ -16,18 +16,18 @@ export interface WorkflowJob {
   readonly needs: readonly string[];
 }
 
-const LINE_BREAK = /\r?\n/;
-const RUNNER = /\bgate\.ts\s+run\b(.*)$/;
-const SURFACE = /--surface\s+(\S+)/;
-const ENTRY = /--entry\s+(\S+)/;
-const JOB = /^ {2}([A-Za-z0-9_-]+):\s*$/;
-const ITEM = /^( *)- /;
-const NEEDS = /^ {4}needs:(.*)$/;
-const NEEDS_ITEM = /^ {6}- (.+)$/;
-const JOB_KEY = /^ {4}\S/;
+const LINE_BREAK = /\r?\n/u;
+const RUNNER = /\bgate\.ts\s+run\b(.*)$/u;
+const SURFACE = /--surface\s+(\S+)/u;
+const ENTRY = /--entry\s+(\S+)/u;
+const JOB = /^ {2}([A-Za-z0-9_-]+):\s*$/u;
+const ITEM = /^( *)- /u;
+const NEEDS = /^ {4}needs:(.*)$/u;
+const NEEDS_ITEM = /^ {6}- (.+)$/u;
+const JOB_KEY = /^ {4}\S/u;
 // Shell lines that configure a hook without running a command.
-const PLUMBING = /^(set\s|PATH=|export\s+PATH(=|$))/;
-const UNSAFE_STEP = [/continue-on-error:\s*true/, /\|\|\s*true\b/, /\|\|\s*:(?=\s|$)/, /\bset\s+\+e\b/];
+const PLUMBING = /^(set\s|PATH=|export\s+PATH(=|$))/u;
+const UNSAFE_STEP = [/continue-on-error:\s*true/u, /\|\|\s*true\b/u, /\|\|\s*:(?=\s|$)/u, /\bset\s+\+e\b/u];
 
 export function runnerCalls(text: string): RunnerCall[] {
   return text.split(LINE_BREAK).flatMap((line) => {
@@ -55,7 +55,7 @@ export function workflowSteps(text: string): WorkflowStep[] {
     if (line.startsWith("#")) {
       continue;
     }
-    if (/^\S/.test(line)) {
+    if (/^\S/u.test(line)) {
       inJobs = line.startsWith("jobs:");
       step = undefined;
       continue;
@@ -94,7 +94,7 @@ export function workflowJobs(text: string): WorkflowJob[] {
     if (line.startsWith("#")) {
       continue;
     }
-    if (/^\S/.test(line)) {
+    if (/^\S/u.test(line)) {
       inJobs = line.startsWith("jobs:");
       job = undefined;
       continue;
@@ -129,14 +129,14 @@ export function workflowJobs(text: string): WorkflowJob[] {
 
 // The names in one needs value: "[a, b]", "a", or the item text of a block list.
 function needsValue(value: string): string[] {
-  const inline = /^\s*\[(.*)\]\s*$/.exec(value);
+  const inline = /^\s*\[(.*)\]\s*$/u.exec(value);
   return (inline ? inline[1] : value)
     .split(",")
     .map((name) =>
       name
-        .replace(/\s+#.*$/, "")
+        .replace(/\s+#.*$/u, "")
         .trim()
-        .replaceAll(/^["']|["']$/g, ""),
+        .replaceAll(/^["']|["']$/gu, ""),
     )
     .filter((name) => name !== "");
 }

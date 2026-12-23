@@ -94,7 +94,7 @@ describe("Root route document", () => {
     await waitFor(() => {
       expect(screen.getByText("Welcome to My Portfolio")).toBeInTheDocument();
     });
-    expect(screen.getByRole("button", { name: /theme/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /theme/iu })).toBeInTheDocument();
   });
 });
 

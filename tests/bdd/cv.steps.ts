@@ -34,13 +34,13 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   Background(({ Given }) => {
     Given("the app is running", () => {
       vi.mocked(window.scrollTo).mockClear();
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
     });
   });
 
   Scenario("CV renders the Curriculum Vitae heading", ({ When, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
@@ -52,7 +52,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("CV renders a search input", ({ When, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
@@ -64,7 +64,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("CV renders the Highlights section header", ({ When, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
@@ -76,7 +76,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("CV cross-linked via scrollTop query scrolls into the entries", ({ When, Then }) => {
     When('a visitor opens the CV page with search term "TypeScript" and scrollTop true', () => {
-      window.history.replaceState({}, "", "/cv?search=TypeScript&scrollTop=true");
+      globalThis.history.replaceState({}, "", "/cv?search=TypeScript&scrollTop=true");
       render(React.createElement(CvContent));
     });
 
@@ -90,14 +90,14 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("CV offers a downloadable PDF", ({ When, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
     // @scenario specs/behaviours/cv.feature: CV offers a downloadable PDF
     Then('a "Download CV (PDF)" link pointing at the generated PDF is visible', () => {
       const downloadLink = screen.getByRole("link", {
-        name: /Download CV \(PDF\)/,
+        name: /Download CV \(PDF\)/u,
       });
       expect(downloadLink).toHaveAttribute("href", "/wahidyankf-kresna-fridayoka-cv.pdf");
       expect(downloadLink).toHaveAttribute("download");
@@ -105,7 +105,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   });
   Scenario("Typing in the CV search box shows the matching entries and hides the rest", ({ When, And, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
@@ -119,7 +119,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     // @scenario specs/behaviours/cv.feature: Typing in the CV search box shows the matching entries and hides the rest
     And('the CV entries for "Hijra" are hidden', () => {
-      expect(screen.queryAllByText(/Hijra/)).toHaveLength(0);
+      expect(screen.queryAllByText(/Hijra/u)).toHaveLength(0);
     });
   });
 });

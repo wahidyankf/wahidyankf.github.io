@@ -22,7 +22,7 @@ When("a visitor opens the home page at 375 by 812 viewport", async ({ page }) =>
 });
 
 Then("a left sidebar is visible with Home, CV, and Independent Projects links", async ({ page }) => {
-  for (const name of [/^Home$/, /^CV$/, /^Independent Projects$/]) {
+  for (const name of [/^Home$/u, /^CV$/u, /^Independent Projects$/u]) {
     await expect(page.getByRole("link", { name }).first()).toBeVisible();
   }
 });
@@ -39,7 +39,7 @@ Then("no left sidebar is visible", async ({ page }) => {
 // @scenario specs/behaviours/responsive.feature: Tablet viewport hides the sidebar and renders a bottom tab bar
 // @scenario specs/behaviours/responsive.feature: Mobile viewport hides the sidebar and renders a bottom tab bar
 Then("a bottom tab bar is visible with Home, CV, and Independent Projects items", async ({ page }) => {
-  for (const name of [/^Home$/, /^CV$/, /^Independent Projects$/]) {
+  for (const name of [/^Home$/u, /^CV$/u, /^Independent Projects$/u]) {
     await expect(page.getByRole("link", { name }).first()).toBeVisible();
   }
 });
@@ -52,7 +52,7 @@ When("a visitor opens the home page at any viewport", async ({ page }) => {
 // @scenario specs/behaviours/responsive.feature: The theme toggle is always reachable
 Then("the theme toggle button is present in the DOM and clickable", async ({ page }) => {
   const toggle = page.getByRole("button", {
-    name: /Switch to (light|dark) theme/,
+    name: /Switch to (light|dark) theme/u,
   });
   await expect(toggle).toBeVisible();
   await expect(toggle).toBeEnabled();

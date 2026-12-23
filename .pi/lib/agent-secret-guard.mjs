@@ -30,7 +30,7 @@ function pattern(glob) {
     } else if (glob[i] === "?") {
       result += "[^/]";
     } else {
-      result += glob[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      result += glob[i].replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
     }
   }
   return new RegExp(`${result}${directory ? "(?:/.*)?" : ""}$`, "i");
@@ -100,13 +100,13 @@ export function decide(payload, policy, root, effectKind = "dereference") {
     }
     // Metadata reveals filenames only. Chaining, redirection or substitution ends this carve-out.
     if (
-      /^\s*(?:rtk\s+)?(?:\/[-\w/.]+\/)?git\s+(?:check-ignore|ls-files|status)\b[^\n;&|<>`$()]*$/.test(input.command)
+      /^\s*(?:rtk\s+)?(?:\/[-\w/.]+\/)?git\s+(?:check-ignore|ls-files|status)\b[^\n;&|<>`$()]*$/u.test(input.command)
     ) {
       return undefined;
     }
     // Bounded literal reference guard, including quoted snippets and assignments. It is not a shell AST.
-    const text = input.command.replaceAll(/["']/g, "");
-    const tokens = text.split(/[\s;|&()=<>`,]+/).filter(Boolean);
+    const text = input.command.replaceAll(/["']/gu, "");
+    const tokens = text.split(/[\s;|&()=<>`,]+/u).filter(Boolean);
     if (tokens.some(blocked)) {
       return deny("Repository secret policy refuses shell references to protected paths.");
     }

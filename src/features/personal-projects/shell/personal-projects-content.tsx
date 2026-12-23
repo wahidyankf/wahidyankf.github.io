@@ -33,13 +33,13 @@ function ProjectsContent() {
 
   useEffect(() => {
     const syncSearchTerm = () => {
-      setSearchTerm(new URLSearchParams(window.location.search).get("search") ?? "");
+      setSearchTerm(new URLSearchParams(globalThis.location.search).get("search") ?? "");
     };
 
     syncSearchTerm();
-    window.addEventListener("popstate", syncSearchTerm);
+    globalThis.addEventListener("popstate", syncSearchTerm);
     return () => {
-      window.removeEventListener("popstate", syncSearchTerm);
+      globalThis.removeEventListener("popstate", syncSearchTerm);
     };
   }, []);
 

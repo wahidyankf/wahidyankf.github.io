@@ -59,7 +59,7 @@ vi.mock("@/features/search/core/search", () => ({
 describe("Personal Projects component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState({}, "", "/personal-projects");
+    globalThis.history.replaceState({}, "", "/personal-projects");
   });
 
   it("renders the main sections", () => {
@@ -78,7 +78,7 @@ describe("Personal Projects component", () => {
   });
 
   it("initializes search from the URL", () => {
-    window.history.replaceState({}, "", "/personal-projects?search=AyoKoding");
+    globalThis.history.replaceState({}, "", "/personal-projects?search=AyoKoding");
     render(<PersonalProjectsContent />);
     expect(screen.getByTestId("search-component")).toHaveValue("AyoKoding");
     expect(screen.getByText("AyoKoding")).toBeInTheDocument();
@@ -120,17 +120,17 @@ describe("Personal Projects component", () => {
     render(<PersonalProjectsContent />);
 
     const repositoryLinks = screen.getAllByRole("link", {
-      name: /Repository/i,
+      name: /Repository/iu,
     });
     expect(repositoryLinks[0]).toHaveAttribute("href", "https://github.com/wahidyankf/ose-public");
     expect(repositoryLinks[1]).toHaveAttribute("href", "https://github.com/wahidyankf/beaver-nest");
     expect(repositoryLinks[2]).toHaveAttribute("href", "https://github.com/organiclever/ayokoding");
 
-    const websiteLinks = screen.getAllByRole("link", { name: /Website/i });
+    const websiteLinks = screen.getAllByRole("link", { name: /Website/iu });
     expect(websiteLinks[0]).toHaveAttribute("href", "https://oseplatform.com/");
     expect(websiteLinks[1]).toHaveAttribute("href", "https://ayokoding.com/");
 
-    const youtubeLink = screen.getByRole("link", { name: /YouTube/i });
+    const youtubeLink = screen.getByRole("link", { name: /YouTube/iu });
     expect(youtubeLink).toHaveAttribute("href", "https://www.youtube.com/@AyoKoding");
   });
 });

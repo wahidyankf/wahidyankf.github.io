@@ -14,16 +14,16 @@ export interface Range {
   readonly head: string;
 }
 
-const ZERO_ID = /^0+$/;
+const ZERO_ID = /^0+$/u;
 
 // Reads Git's pre-push standard input: one "<local ref> <local sha> <remote ref> <remote sha>" line per ref.
 export function parsePushUpdates(text: string): Result<PushUpdate[]> {
   const updates: PushUpdate[] = [];
-  for (const line of text.split(/\r?\n/)) {
+  for (const line of text.split(/\r?\n/u)) {
     if (line.trim() === "") {
       continue;
     }
-    const fields = line.trim().split(/\s+/);
+    const fields = line.trim().split(/\s+/u);
     if (fields.length !== 4) {
       return { ok: false, error: `malformed ref-update line: ${line}` };
     }
@@ -57,7 +57,7 @@ export function expandArgv(
 ): Result<string[]> {
   const missing: string[] = [];
   const value = argv.map((arg) =>
-    arg.replaceAll(/\$\{(\w+)\}/g, (_token: string, name: string) => {
+    arg.replaceAll(/\$\{(\w+)\}/gu, (_token: string, name: string) => {
       const found = vars[name];
       if (found) {
         return found;
