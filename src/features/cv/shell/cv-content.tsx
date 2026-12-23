@@ -340,14 +340,17 @@ const CVEntryComponent = ({
         )}
       </p>
     )}
-    {entry.type === "work" && entry.employmentType !== "" && entry.location !== "" && entry.locationType !== "" && (
-      <p className="mb-2 text-green-200">
-        <HighlightText
-          text={`${entry.employmentType} | ${entry.location} | ${entry.locationType}`}
-          searchTerm={searchTerm}
-        />
-      </p>
-    )}
+    {entry.type === "work" &&
+      (entry.employmentType ?? "") !== "" &&
+      (entry.location ?? "") !== "" &&
+      (entry.locationType ?? "") !== "" && (
+        <p className="mb-2 text-green-200">
+          <HighlightText
+            text={`${entry.employmentType} | ${entry.location} | ${entry.locationType}`}
+            searchTerm={searchTerm}
+          />
+        </p>
+      )}
     {entry.type === "work" ? (
       <ul className="mb-2 list-inside list-disc text-green-200">
         {entry.details.map((detail) => (

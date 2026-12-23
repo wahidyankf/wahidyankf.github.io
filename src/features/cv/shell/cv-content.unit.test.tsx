@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { CvContent } from "./cv-content";
+import type { CVEntry } from "@/features/cv/core/data";
 
 // The CV scenarios under tests/bdd/ cover what the page renders. What they do
 // not reach is the recent-only filter: no scenario clicks it, so both the
@@ -22,6 +23,20 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.stubGlobal("scrollTo", vi.fn());
+
+// A work entry that omits its location must not print the word undefined on the page.
+// A copy of a work entry that omits its location, as a data change could leave it.
+function withoutLocation(entry: CVEntry): CVEntry {
+  return { ...entry, location: undefined };
+}
+
+vi.mock("@/features/cv/core/data", async (importOriginal) => {
+  const actual = await importOriginal<{ readonly cvData: readonly CVEntry[] }>();
+  return {
+    ...actual,
+    cvData: actual.cvData.map((entry) => (entry.type === "work" ? withoutLocation(entry) : entry)),
+  };
+});
 
 const recentOnlyToggle = (): HTMLElement => screen.getByRole("button", { name: "Show recent work experience only" });
 
@@ -54,5 +69,12 @@ describe("CvContent recent-only filter", () => {
     fireEvent.click(recentOnlyToggle());
     const after = container.querySelectorAll("h3").length;
     expect(after).toBeLessThanOrEqual(before);
+  });
+});
+
+describe("CvContent with an incomplete work entry", () => {
+  it("omits the employment line rather than printing undefined", () => {
+    render(<CvContent />);
+    expect(document.body.textContent).not.toContain("undefined");
   });
 });
