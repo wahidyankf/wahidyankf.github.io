@@ -20,8 +20,8 @@ export const publicRoutes: readonly PublicRoute[] = [
 
 /** What the validator reads from a build output. The CLI backs it with the filesystem; tests back it with fakes. */
 export interface BuildOutput {
-  exists(path: string): boolean;
-  read(path: string): string;
+  readonly exists: (path: string) => boolean;
+  readonly read: (path: string) => string;
 }
 
 export interface StaticRouteReport {
@@ -35,6 +35,10 @@ export interface StaticRouteReport {
 /**
  * Checks every route against the build output and reports every problem in one pass, so a single run names each
  * missing file and each file rendered without its content. A missing file is reported as missing only.
+ *
+ * @param {BuildOutput} output - The build output to check.
+ * @param {readonly PublicRoute[]} [routes] - The routes to check; the public routes by default.
+ * @returns {StaticRouteReport} The problems that the check found.
  */
 export function validateStaticRoutes(
   output: BuildOutput,
@@ -47,7 +51,12 @@ export function validateStaticRoutes(
   return { ok: missing.length === 0 && withoutContent.length === 0, missing, withoutContent };
 }
 
-/** Names every problem in a failing report. A passing report has nothing to name and yields an empty string. */
+/**
+ * Names every problem in a failing report. A passing report has nothing to name and yields an empty string.
+ *
+ * @param {StaticRouteReport} report - The report to describe.
+ * @returns {string} One line per kind of problem, or an empty string for a passing report.
+ */
 export function describeStaticRouteFailure(report: StaticRouteReport): string {
   const lines: string[] = [];
   if (report.missing.length > 0) {

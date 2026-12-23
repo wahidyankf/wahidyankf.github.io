@@ -2,28 +2,46 @@
 // rules in scripts/gates/behaviour-rules.ts, and prints the result. Usage: tsx scripts/check-behaviour-rules.ts
 // [--root <dir>]
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkBehaviourRules, loadCorpus } from "./gates/behaviour-rules.ts";
 import type { Corpus, CorpusIO, DirEntry } from "./gates/behaviour-rules.ts";
 
 const USAGE = "usage: check-behaviour-rules.ts [--root <dir>]";
+const USAGE_EXIT = 2;
+const ARGV_START = 2;
+// The arguments that --root takes: the flag and its directory.
+const ROOT_ARGS = 2;
 
 /** The two reads the corpus makes. The entry point passes node:fs; tests pass fakes. */
 export interface CorpusFileSystem {
   readonly readFile: (path: string, encoding: "utf8") => Promise<string>;
-  readonly readdir: (path: string, options: { withFileTypes: true }) => Promise<readonly DirEntry[]>;
+  readonly readdir: (path: string, options: Readonly<{ withFileTypes: true }>) => Promise<readonly DirEntry[]>;
 }
 
-/** Reads the corpus below a root, resolving every relative path against it. */
+/**
+ * Reads the corpus below a root, resolving every relative path against it.
+ *
+ * @param {string} root - The directory that the corpus paths are relative to.
+ * @param {CorpusFileSystem} fileSystem - The reads that back the corpus.
+ * @returns {CorpusIO} The corpus reads, rooted at the directory.
+ */
 export function corpusIoOver(root: string, fileSystem: CorpusFileSystem): CorpusIO {
   return {
-    readText: async (path) => fileSystem.readFile(join(root, path), "utf8"),
-    readdir: async (dir) => fileSystem.readdir(join(root, dir), { withFileTypes: true }),
+    readText: async (file) => fileSystem.readFile(path.join(root, file), "utf8"),
+    readdir: async (dir) => fileSystem.readdir(path.join(root, dir), { withFileTypes: true }),
   };
 }
 
-/** Checks the root named after --root, or the current directory, and returns the exit code. */
+/**
+ * Checks the root named after --root, or the current directory, and returns the exit code.
+ *
+ * @param {readonly string[]} args - The command-line arguments after the script name.
+ * @param {CorpusFileSystem} fileSystem - The reads that back the corpus.
+ * @param {(line: string) => void} out - Receives the success line.
+ * @param {(line: string) => void} err - Receives each finding, and each usage or read error.
+ * @returns {Promise<number>} The exit code: 0 when the rules hold, otherwise 1 or 2.
+ */
 export async function runCheckBehaviourRules(
   args: readonly string[],
   fileSystem: CorpusFileSystem,
@@ -33,7 +51,7 @@ export async function runCheckBehaviourRules(
   const root = rootArgument(args);
   if (root === undefined) {
     err(USAGE);
-    return 2;
+    return USAGE_EXIT;
   }
   let corpus: Corpus;
   try {
@@ -59,13 +77,13 @@ function rootArgument(args: readonly string[]): string | undefined {
   if (args.length === 0) {
     return ".";
   }
-  return args.length === 2 && args[0] === "--root" && args[1] !== "" ? args[1] : undefined;
+  return args.length === ROOT_ARGS && args[0] === "--root" && args[1] !== "" ? args[1] : undefined;
 }
 
 // The rules run only when this file is the entry point, so a test can import it without reading a corpus.
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   process.exitCode = await runCheckBehaviourRules(
-    process.argv.slice(2),
+    process.argv.slice(ARGV_START),
     { readFile, readdir },
     console.log,
     console.error,

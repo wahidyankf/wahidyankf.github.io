@@ -5,7 +5,7 @@
 import { expandArgv, parsePushUpdates, pushRanges } from "./dispatch.ts";
 import type { Result } from "./dispatch.ts";
 import { entriesOn } from "./registry.ts";
-import type { Registry } from "./registry.ts";
+import type { GateEntry, Registry } from "./registry.ts";
 import { checkWiring } from "./wiring.ts";
 import type { Finding } from "./wiring.ts";
 
@@ -21,6 +21,12 @@ export interface Ports {
   readonly spawn: (argv: readonly string[], env: Env) => Promise<number>;
   readonly out: (line: string) => void;
   readonly err: (line: string) => void;
+}
+
+// One command to start: the environment it runs in and the entry it runs.
+interface Step {
+  readonly env: Env;
+  readonly entry: GateEntry;
 }
 
 interface RunCommand {
@@ -92,8 +98,8 @@ export function parseCommand(args: readonly string[]): Result<Command> {
 function parseFlags(args: readonly string[], allowed: readonly string[]): Result<Partial<Record<string, string>>> {
   const values: Record<string, string> = {};
   for (let i = 0; i < args.length; i += FLAG_STRIDE) {
-    const flag = args[i];
-    const value = args[i + 1];
+    const flag = args.at(i);
+    const value = args.at(i + 1);
     if (flag === undefined || !allowed.includes(flag)) {
       return { ok: false, error: `unknown option ${flag ?? ""}` };
     }
@@ -186,20 +192,23 @@ async function run(command: RunCommand, ports: Ports): Promise<number> {
     ports.out("gate: no commits to scan");
     return 0;
   }
-  for (const env of environments.value) {
-    for (const entry of selected) {
-      const argv = expandArgv(entry.argv, env);
-      if (!argv.ok) {
-        ports.err(`gate: ${entry.id}: ${argv.error}`);
-        return ERROR_EXIT;
-      }
-      const code = await ports.spawn(argv.value, env);
-      if (code !== 0) {
-        return code;
-      }
-    }
+  const steps = environments.value.flatMap((env) => selected.map((entry): Step => ({ env, entry })));
+  return runInOrder(steps, ports);
+}
+
+// Runs each step after the one before it, and stops at the first step that fails or cannot expand its arguments.
+async function runInOrder(steps: readonly Step[], ports: Ports): Promise<number> {
+  const step = steps.at(0);
+  if (step === undefined) {
+    return 0;
   }
-  return 0;
+  const argv = expandArgv(step.entry.argv, step.env);
+  if (!argv.ok) {
+    ports.err(`gate: ${step.entry.id}: ${argv.error}`);
+    return ERROR_EXIT;
+  }
+  const code = await ports.spawn(argv.value, step.env);
+  return code === 0 ? runInOrder(steps.slice(1), ports) : code;
 }
 
 // One environment per run. A pre-push runs once per pushed range, each with its declared range in the environment.

@@ -25,7 +25,11 @@ describe("gate runner shell", () => {
 
   it("passes copies of the arguments to the synchronous reader", () => {
     const run = vi.fn(
-      (_file: string, _args: string[], _options: { encoding: "utf8"; stdio: ("ignore" | "pipe")[] }) => "out",
+      (
+        _file: string,
+        _args: readonly string[],
+        _options: Readonly<{ encoding: "utf8"; stdio: readonly ("ignore" | "pipe")[] }>,
+      ) => "out",
     );
     const readText = adaptExecFileSync(run);
     expect(readText("git", ["rev-parse"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })).toBe("out");
@@ -35,8 +39,11 @@ describe("gate runner shell", () => {
   it("starts a child with copies of the arguments and the environment", () => {
     const child = { on: vi.fn() };
     const start = vi.fn(
-      (_command: string, _args: string[], _options: { stdio: ("ignore" | "inherit")[]; env: Record<string, string> }) =>
-        child,
+      (
+        _command: string,
+        _args: readonly string[],
+        _options: Readonly<{ stdio: readonly ("ignore" | "inherit")[]; env: Readonly<Record<string, string>> }>,
+      ) => child,
     );
     const launch = adaptSpawn(start);
     expect(launch("node", ["x"], { stdio: ["ignore", "inherit", "inherit"], env: { A: "1" } })).toBe(child);

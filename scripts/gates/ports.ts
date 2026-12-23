@@ -20,7 +20,7 @@ export interface DirectoryEntry {
 
 /** The part of a started child process the runner reads: its start failure and its exit code. */
 export interface SpawnedChild {
-  on(event: "error", listener: (error: Error) => void): unknown;
+  on(event: "error", listener: (error: Readonly<Error>) => void): unknown;
   on(event: "close", listener: (code: number | null) => void): unknown;
 }
 
@@ -77,8 +77,9 @@ export function createPorts(system: GateSystem): Ports {
     },
     readStdin: async () => system.readFileSync(0, "utf8"),
     resolveCommit: async (ref) => {
+      let commit: string | undefined;
       try {
-        return system
+        commit = system
           .execFileSync("git", ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], {
             encoding: "utf8",
             stdio: ["ignore", "pipe", "ignore"],
@@ -86,8 +87,8 @@ export function createPorts(system: GateSystem): Ports {
           .trim();
       } catch {
         // Git rejects a ref it does not know; the caller decides what an unknown ref means.
-        return;
       }
+      return commit;
     },
     spawn: async (argv, env) => {
       const [program = "", ...args] = argv;

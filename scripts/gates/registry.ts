@@ -36,11 +36,15 @@ export interface Registry {
 }
 
 export function entriesOn(registry: Registry, surface: string): GateEntry[] {
-  return registry.entries.filter((entry) => (entry.surfaces as readonly string[]).includes(surface));
+  return registry.entries.filter((entry) => {
+    const surfaces: readonly string[] = entry.surfaces;
+    return surfaces.includes(surface);
+  });
 }
 
 export function isLocalSurface(surface: string): surface is LocalSurface {
-  return (LOCAL_SURFACES as readonly string[]).includes(surface);
+  const names: readonly string[] = LOCAL_SURFACES;
+  return names.includes(surface);
 }
 
 const entry = (
