@@ -13,7 +13,7 @@ export type Env = Readonly<Record<string, string | undefined>>;
 
 export interface Ports {
   readonly env: Env;
-  readonly loadRegistry: (file: string | undefined) => Promise<Registry>;
+  readonly loadRegistry: (file?: string) => Promise<Registry>;
   readonly readText: (path: string) => Promise<string>;
   readonly listFiles: (dir: string) => Promise<string[]>;
   readonly readStdin: () => Promise<string>;
@@ -37,6 +37,10 @@ interface WiringCommand {
 }
 export type Command = RunCommand | WiringCommand | { readonly kind: "list" };
 
+// The exit status of a usage or configuration error. A flag list takes a name and a value per flag.
+const ERROR_EXIT = 2;
+const FLAG_STRIDE = 2;
+
 const USAGE =
   "usage: gate.ts run --surface <surface> [--entry <id>] [--message-file <path>] | wiring [--registry-file <file>] [--hooks-dir <dir>] [--workflows-dir <dir>] | list";
 
@@ -51,7 +55,7 @@ export function parseCommand(args: readonly string[]): Result<Command> {
   if (!Object.hasOwn(OPTIONS, name)) {
     return { ok: false, error: USAGE };
   }
-  const flags = parseFlags(rest, OPTIONS[name]);
+  const flags = parseFlags(rest, OPTIONS[name] ?? []);
   if (!flags.ok) {
     return flags;
   }
@@ -87,11 +91,11 @@ export function parseCommand(args: readonly string[]): Result<Command> {
 
 function parseFlags(args: readonly string[], allowed: readonly string[]): Result<Partial<Record<string, string>>> {
   const values: Record<string, string> = {};
-  for (let i = 0; i < args.length; i += 2) {
+  for (let i = 0; i < args.length; i += FLAG_STRIDE) {
     const flag = args[i];
     const value = args[i + 1];
-    if (!allowed.includes(flag)) {
-      return { ok: false, error: `unknown option ${flag}` };
+    if (flag === undefined || !allowed.includes(flag)) {
+      return { ok: false, error: `unknown option ${flag ?? ""}` };
     }
     if (value === undefined) {
       return { ok: false, error: `${flag} needs a value` };
@@ -105,11 +109,11 @@ export async function main(args: readonly string[], ports: Ports): Promise<numbe
   const parsed = parseCommand(args);
   if (!parsed.ok) {
     ports.err(`gate: ${parsed.error}`);
-    return 2;
+    return ERROR_EXIT;
   }
   const command = parsed.value;
   if (command.kind === "list") {
-    return list(await ports.loadRegistry(undefined), ports);
+    return list(await ports.loadRegistry(), ports);
   }
   if (command.kind === "wiring") {
     return wiring(command, ports);
@@ -142,10 +146,11 @@ async function wiring(command: WiringCommand, ports: Ports): Promise<number> {
 }
 
 async function readTree(ports: Ports, dir: string): Promise<Record<string, string>> {
+  const names = await ports.listFiles(dir);
   const files = await Promise.all(
-    (await ports.listFiles(dir)).map(async (name) => {
-      const path = `${dir}/${name}`;
-      return [path, await ports.readText(path)] as const;
+    names.map(async (name) => {
+      const filePath = `${dir}/${name}`;
+      return [filePath, await ports.readText(filePath)] as const;
     }),
   );
   return Object.fromEntries(files);
@@ -156,17 +161,17 @@ function formatFinding(found: Finding): string {
 }
 
 async function run(command: RunCommand, ports: Ports): Promise<number> {
-  const registry = await ports.loadRegistry(undefined);
+  const registry = await ports.loadRegistry();
   const declared: readonly string[] = registry.surfaces;
   if (!declared.includes(command.surface)) {
     ports.err(`gate: "${command.surface}" is not a declared surface`);
-    return 2;
+    return ERROR_EXIT;
   }
   const onSurface = entriesOn(registry, command.surface);
   const selected = command.entry === undefined ? onSurface : onSurface.filter((entry) => entry.id === command.entry);
   if (selected.length === 0 && command.entry !== undefined) {
     ports.err(`gate: entry "${command.entry}" is not declared on ${command.surface}`);
-    return 2;
+    return ERROR_EXIT;
   }
   if (selected.length === 0) {
     ports.out(`gate: no entries on ${command.surface}`);
@@ -175,7 +180,7 @@ async function run(command: RunCommand, ports: Ports): Promise<number> {
   const environments = await surfaceEnvironments(command, ports);
   if (!environments.ok) {
     ports.err(`gate: ${environments.error}`);
-    return 2;
+    return ERROR_EXIT;
   }
   if (environments.value.length === 0) {
     ports.out("gate: no commits to scan");
@@ -186,7 +191,7 @@ async function run(command: RunCommand, ports: Ports): Promise<number> {
       const argv = expandArgv(entry.argv, env);
       if (!argv.ok) {
         ports.err(`gate: ${entry.id}: ${argv.error}`);
-        return 2;
+        return ERROR_EXIT;
       }
       const code = await ports.spawn(argv.value, env);
       if (code !== 0) {
@@ -212,8 +217,9 @@ async function surfaceEnvironments(command: RunCommand, ports: Ports): Promise<R
   if (!ranges.ok) {
     return { ok: false, error: ranges.error };
   }
-  return {
-    ok: true,
-    value: ranges.value.map((range) => ({ ...base, PUBLIC_SAFETY_BASE: range.base, PUBLIC_SAFETY_HEAD: range.head })),
-  };
+  const environments: Env[] = [];
+  for (const range of ranges.value) {
+    environments.push({ ...base, PUBLIC_SAFETY_BASE: range.base, PUBLIC_SAFETY_HEAD: range.head });
+  }
+  return { ok: true, value: environments };
 }

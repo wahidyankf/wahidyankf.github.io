@@ -97,7 +97,7 @@ function validateFeatureShape(path: string, source: string): string[] {
     if (trimmed.startsWith('"""') || trimmed.startsWith("```")) {
       insideDocString = !insideDocString;
     } else if (insideDocString || trimmed.startsWith("#")) {
-      continue;
+      // A doc string body or a comment line carries no step.
     } else if (/^feature:/iu.test(trimmed)) {
       hasFeature = true;
     } else if (SCENARIO_LINE.test(trimmed)) {

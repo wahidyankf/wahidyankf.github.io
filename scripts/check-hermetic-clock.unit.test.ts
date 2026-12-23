@@ -1,6 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { check, clockReads, globToRegExp, isUnitLevel, MESSAGE } from "./check-hermetic-clock.ts";
+import {
+  check,
+  clockReads,
+  globToRegExp,
+  isUnitLevel,
+  listTrackedFiles,
+  main,
+  MESSAGE,
+} from "./check-hermetic-clock.ts";
 
 // The fixture spells the call in pieces, so this test file is clean under the check it tests.
 const CLOCK_CALL = ["new", "Date()"].join(" ");
@@ -33,5 +41,26 @@ describe("hermetic clock check", () => {
   it("checks only unit-level paths", () => {
     const read = (): string => `const t = ${CLOCK_CALL};`;
     expect(check(["src/a.unit.test.ts", "src/a.ts"], read)).toEqual([`src/a.unit.test.ts:1: ${MESSAGE}`]);
+  });
+
+  it("exits 1 with each finding when a unit-level file reads the clock", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const read = (): string => `const t = ${CLOCK_CALL};`;
+    expect(main(() => ["src/a.unit.test.ts"], read)).toBe(1);
+    expect(error).toHaveBeenCalledWith(`src/a.unit.test.ts:1: ${MESSAGE}`);
+    error.mockRestore();
+  });
+
+  it("splits the NUL-separated Git listing into paths", () => {
+    expect(listTrackedFiles(() => "src/a.ts\x00\x00src/b.ts\x00")).toEqual(["src/a.ts", "src/b.ts"]);
+  });
+
+  it("exits 0 when no unit-level file reads the clock", () => {
+    expect(
+      main(
+        () => ["src/a.ts"],
+        () => `const t = ${CLOCK_CALL};`,
+      ),
+    ).toBe(0);
   });
 });

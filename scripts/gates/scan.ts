@@ -17,23 +17,23 @@ export interface WorkflowJob {
 }
 
 const LINE_BREAK = /\r?\n/u;
-const RUNNER = /\bgate\.ts\s+run\b(.*)$/u;
-const SURFACE = /--surface\s+(\S+)/u;
-const ENTRY = /--entry\s+(\S+)/u;
-const JOB = /^ {2}([A-Za-z0-9_-]+):\s*$/u;
-const ITEM = /^( *)- /u;
-const NEEDS = /^ {4}needs:(.*)$/u;
-const NEEDS_ITEM = /^ {6}- (.+)$/u;
+const RUNNER = /\bgate\.ts\s+run\b(?<tail>.*)$/u;
+const SURFACE = /--surface\s+(?<surface>\S+)/u;
+const ENTRY = /--entry\s+(?<entry>\S+)/u;
+const JOB = /^ {2}(?<job>[A-Za-z0-9_-]+):\s*$/u;
+const ITEM = /^(?<indent> *)- /u;
+const NEEDS = /^ {4}needs:(?<value>.*)$/u;
+const NEEDS_ITEM = /^ {6}- (?<item>.+)$/u;
 const JOB_KEY = /^ {4}\S/u;
 // Shell lines that configure a hook without running a command.
-const PLUMBING = /^(set\s|PATH=|export\s+PATH(=|$))/u;
+const PLUMBING = /^(?:set\s|PATH=|export\s+PATH(?:=|$))/u;
 const UNSAFE_STEP = [/continue-on-error:\s*true/u, /\|\|\s*true\b/u, /\|\|\s*:(?=\s|$)/u, /\bset\s+\+e\b/u];
 
 export function runnerCalls(text: string): RunnerCall[] {
   return text.split(LINE_BREAK).flatMap((line) => {
-    const tail = RUNNER.exec(line)?.[1] ?? "";
-    const surface = SURFACE.exec(tail)?.[1];
-    return surface === undefined ? [] : [{ surface, entry: ENTRY.exec(tail)?.[1] }];
+    const tail = RUNNER.exec(line)?.groups?.tail ?? "";
+    const surface = SURFACE.exec(tail)?.groups?.surface;
+    return surface === undefined ? [] : [{ surface, entry: ENTRY.exec(tail)?.groups?.entry }];
   });
 }
 
@@ -65,13 +65,13 @@ export function workflowSteps(text: string): WorkflowStep[] {
     }
     const jobKey = JOB.exec(line);
     if (jobKey) {
-      job = jobKey[1];
+      job = jobKey.groups?.job ?? "";
       step = undefined;
       continue;
     }
     const item = ITEM.exec(line);
     if (item) {
-      step = { indent: item[1].length, lines: [line] };
+      step = { indent: (item.groups?.indent ?? "").length, lines: [line] };
       steps.push({ job, lines: step.lines });
       continue;
     }
@@ -104,7 +104,7 @@ export function workflowJobs(text: string): WorkflowJob[] {
     }
     const jobKey = JOB.exec(line);
     if (jobKey) {
-      job = { name: jobKey[1], needs: [] };
+      job = { name: jobKey.groups?.job ?? "", needs: [] };
       jobs.push(job);
       continue;
     }
@@ -113,13 +113,14 @@ export function workflowJobs(text: string): WorkflowJob[] {
     }
     const needs = NEEDS.exec(line);
     if (needs) {
-      job.needs.push(...needsValue(needs[1]));
-      inNeedsList = needs[1].trim() === "";
+      const value = needs.groups?.value ?? "";
+      job.needs.push(...needsValue(value));
+      inNeedsList = value.trim() === "";
       continue;
     }
     const item = NEEDS_ITEM.exec(line);
     if (inNeedsList && item) {
-      job.needs.push(...needsValue(item[1]));
+      job.needs.push(...needsValue(item.groups?.item ?? ""));
     } else if (JOB_KEY.test(line)) {
       inNeedsList = false;
     }
@@ -129,8 +130,8 @@ export function workflowJobs(text: string): WorkflowJob[] {
 
 // The names in one needs value: "[a, b]", "a", or the item text of a block list.
 function needsValue(value: string): string[] {
-  const inline = /^\s*\[(.*)\]\s*$/u.exec(value);
-  return (inline ? inline[1] : value)
+  const inline = /^\s*\[(?<items>.*)\]\s*$/u.exec(value);
+  return (inline?.groups?.items ?? value)
     .split(",")
     .map((name) =>
       name

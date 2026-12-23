@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rawHookCommands, runnerCalls, workflowSteps } from "./scan.ts";
+import { rawHookCommands, runnerCalls, workflowJobs, workflowSteps } from "./scan.ts";
 
 describe("runnerCalls", () => {
   it("reads the surface and the entry of a runner call", () => {
@@ -86,6 +86,16 @@ describe("workflowSteps", () => {
     expect(workflowSteps("# just a comment\non: push\n")).toEqual([]);
     expect(workflowSteps("jobs:\n# comment at column zero\n  a:\n    steps:\n      - run: x\n")).toEqual([
       { job: "a", text: "      - run: x" },
+    ]);
+  });
+});
+
+describe("workflowJobs", () => {
+  it("skips comments, lines outside the jobs section, and lines before the first job", () => {
+    const text = "name: ci\n  ignored: x\njobs:\n    stray: y\n# note\n  a:\n    needs: b\n  c:\n";
+    expect(workflowJobs(text)).toEqual([
+      { name: "a", needs: ["b"] },
+      { name: "c", needs: [] },
     ]);
   });
 });

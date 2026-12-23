@@ -15,6 +15,7 @@ export interface Range {
 }
 
 const ZERO_ID = /^0+$/u;
+const REF_UPDATE_FIELDS = 4;
 
 // Reads Git's pre-push standard input: one "<local ref> <local sha> <remote ref> <remote sha>" line per ref.
 export function parsePushUpdates(text: string): Result<PushUpdate[]> {
@@ -24,10 +25,11 @@ export function parsePushUpdates(text: string): Result<PushUpdate[]> {
       continue;
     }
     const fields = line.trim().split(/\s+/u);
-    if (fields.length !== 4) {
+    if (fields.length !== REF_UPDATE_FIELDS) {
       return { ok: false, error: `malformed ref-update line: ${line}` };
     }
-    updates.push({ localRef: fields[0], localSha: fields[1], remoteRef: fields[2], remoteSha: fields[3] });
+    const [localRef = "", localSha = "", remoteRef = "", remoteSha = ""] = fields;
+    updates.push({ localRef, localSha, remoteRef, remoteSha });
   }
   return { ok: true, value: updates };
 }
@@ -57,9 +59,9 @@ export function expandArgv(
 ): Result<string[]> {
   const missing: string[] = [];
   const value = argv.map((arg) =>
-    arg.replaceAll(/\$\{(\w+)\}/gu, (_token: string, name: string) => {
+    arg.replaceAll(/\$\{(?<name>\w+)\}/gu, (_token: string, name: string) => {
       const found = vars[name];
-      if (found) {
+      if (found !== undefined && found !== "") {
         return found;
       }
       missing.push(name);

@@ -89,7 +89,7 @@ function uncalledSurfaces(registry: Registry, callers: readonly Caller[]): Findi
 }
 
 function missingHookFiles(registry: Registry, hooks: Readonly<Record<string, string>>): Finding[] {
-  const names = new Set(Object.keys(hooks).map(basename));
+  const names = new Set(Object.keys(hooks).map((hookPath) => basename(hookPath)));
   return LOCAL_SURFACES.filter((surface) => entriesOn(registry, surface).length > 0 && !names.has(surface)).map(
     (surface) =>
       finding("W04", {
@@ -107,7 +107,7 @@ function unsafeSteps(steps: readonly Step[]): Finding[] {
     .map((step) =>
       finding("W05", {
         id: "",
-        surface: step.calls[0].surface,
+        surface: step.calls[0]?.surface ?? "",
         path: step.path,
         message: `step in job "${
           step.job
@@ -194,7 +194,7 @@ function aggregateNeeds(workflows: Readonly<Record<string, string>>): Finding[] 
 }
 
 function notRun(entry: GateEntry, workflows: Readonly<Record<string, string>>): string {
-  const raw = Object.keys(workflows).find((path) => workflows[path].includes(entry.argv.join(" ")));
+  const raw = Object.keys(workflows).find((path) => (workflows[path] ?? "").includes(entry.argv.join(" ")));
   if (raw === undefined) {
     return `pull-request entry "${entry.id}" is not run by any workflow job through the runner's --entry selector`;
   }

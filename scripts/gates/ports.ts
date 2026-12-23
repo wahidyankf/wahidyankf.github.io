@@ -3,11 +3,14 @@
 // tests and against the real process, filesystem, and Git only through scripts/gate.ts.
 
 import { pathToFileURL } from "node:url";
-import { resolve } from "node:path";
+import path from "node:path";
 import type { Ports } from "./cli.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 type Registry = Awaited<ReturnType<Ports["loadRegistry"]>>;
+
+// The exit status of a command the runner could not start, and of a child that ended without a code.
+const SPAWN_FAILURE_EXIT = 2;
 
 /** One directory entry, as the runner reads it. */
 export interface DirectoryEntry {
@@ -26,17 +29,20 @@ export interface GateSystem {
   readonly env: Env;
   readonly importModule: (url: string) => Promise<{ readonly registry: Registry }>;
   readonly readFile: (path: string, encoding: "utf8") => Promise<string>;
-  readonly readdir: (path: string, options: { withFileTypes: true }) => Promise<DirectoryEntry[]>;
+  readonly readdir: (path: string, options: { readonly withFileTypes: true }) => Promise<DirectoryEntry[]>;
   readonly readFileSync: (fd: number, encoding: "utf8") => string;
   readonly execFileSync: (
     file: string,
-    args: string[],
-    options: { encoding: "utf8"; stdio: ["ignore", "pipe", "ignore"] },
+    args: readonly string[],
+    options: { readonly encoding: "utf8"; readonly stdio: readonly ["ignore", "pipe", "ignore"] },
   ) => string;
   readonly spawn: (
     command: string,
-    args: string[],
-    options: { stdio: ["ignore", "inherit", "inherit"]; env: Record<string, string> },
+    args: readonly string[],
+    options: {
+      readonly stdio: readonly ["ignore", "inherit", "inherit"];
+      readonly env: Readonly<Record<string, string>>;
+    },
   ) => SpawnedChild;
   readonly stdout: (line: string) => void;
   readonly stderr: (line: string) => void;
@@ -52,17 +58,18 @@ export function createPorts(system: GateSystem): Ports {
   return {
     env: system.env,
     loadRegistry: async (file) => {
-      const url = file === undefined ? defaultRegistry : pathToFileURL(resolve(file)).href;
-      return (await system.importModule(url)).registry;
+      const url = file === undefined ? defaultRegistry : pathToFileURL(path.resolve(file)).href;
+      const loaded = await system.importModule(url);
+      return loaded.registry;
     },
-    readText: async (path) => system.readFile(path, "utf8"),
+    readText: async (filePath) => system.readFile(filePath, "utf8"),
     listFiles: async (dir) => {
       try {
         const entries = await system.readdir(dir, { withFileTypes: true });
         return entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
       } catch (error) {
         // A directory the gate names but the checkout lacks lists as empty; any other failure is the caller's to see.
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        if (typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT") {
           return [];
         }
         throw error;
@@ -79,23 +86,25 @@ export function createPorts(system: GateSystem): Ports {
           .trim();
       } catch {
         // Git rejects a ref it does not know; the caller decides what an unknown ref means.
-        return undefined;
+        return;
       }
     },
-    spawn: async (argv, env) =>
-      new Promise<number>((done) => {
-        const child = system.spawn(argv[0], argv.slice(1), {
+    spawn: async (argv, env) => {
+      const [program = "", ...args] = argv;
+      return new Promise<number>((resolve) => {
+        const child = system.spawn(program, args, {
           stdio: ["ignore", "inherit", "inherit"],
           env: definedOnly(env),
         });
         child.on("error", (error) => {
-          system.stderr(`gate: cannot start ${argv[0]}: ${error.message}`);
-          done(2);
+          system.stderr(`gate: cannot start ${program}: ${error.message}`);
+          resolve(SPAWN_FAILURE_EXIT);
         });
         child.on("close", (code) => {
-          done(code ?? 2);
+          resolve(code ?? SPAWN_FAILURE_EXIT);
         });
-      }),
+      });
+    },
     out: system.stdout,
     err: system.stderr,
   };
