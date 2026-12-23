@@ -3,11 +3,11 @@ import { render, fireEvent, screen } from "@testing-library/react";
 import { SearchComponent } from "./search-component";
 
 describe("SearchComponent", () => {
-  const mockSetSearchTerm = vi.fn();
-  const mockUpdateURL = vi.fn();
+  const mockSetSearchTerm = vi.fn<(term: string) => void>();
+  const mockUpdateURL = vi.fn<(term: string) => void>();
   const placeholder = "Search...";
 
-  const renderComponent = (searchTerm = "") =>
+  const renderComponent = (searchTerm = ""): ReturnType<typeof render> =>
     render(
       <SearchComponent
         searchTerm={searchTerm}
@@ -64,7 +64,9 @@ describe("SearchComponent", () => {
         className="custom-container"
       />,
     );
-    const firstChild = container.firstChild as HTMLElement;
-    expect([...firstChild.classList]).toContain("custom-container");
+    if (!(container.firstChild instanceof HTMLElement)) {
+      throw new TypeError("the search component renders no container element");
+    }
+    expect([...container.firstChild.classList]).toContain("custom-container");
   });
 });

@@ -3,10 +3,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { PersonalProjectsContent } from "@/features/personal-projects/shell/personal-projects-content";
 
 // Mock declarations
-const mockPush = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
@@ -23,12 +23,12 @@ vi.mock("@/features/ui/shell", () => ({
     setSearchTerm,
     updateURL,
     placeholder,
-  }: {
+  }: Readonly<{
     searchTerm: string;
     setSearchTerm: (term: string) => void;
     updateURL: (term: string) => void;
     placeholder: string;
-  }) => (
+  }>) => (
     <input
       data-testid="search-component"
       value={searchTerm}
@@ -39,7 +39,7 @@ vi.mock("@/features/ui/shell", () => ({
       placeholder={placeholder}
     />
   ),
-  HighlightText: ({ text }: { text: string }) => <span>{text}</span>,
+  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
 }));
 
 // Define a type for the project items
@@ -139,10 +139,16 @@ describe("Independent Projects page metadata", () => {
   it("titles the tab and describes the page for search results", async () => {
     const { Route } = await import("./personal-projects");
     const { routeMetadata } = await import("@/features/seo/core/seo");
-    const head = await Route.options.head?.({} as never);
-    expect(head?.meta).toEqual([
-      { title: routeMetadata["/personal-projects"].title },
-      { name: "description", content: routeMetadata["/personal-projects"].description },
-    ]);
+    const { head: headFn } = Route.options;
+    if (headFn === undefined) {
+      throw new Error("the projects route declares no head");
+    }
+    const head: unknown = await Reflect.apply(headFn, undefined, [{}]);
+    expect(head).toEqual({
+      meta: [
+        { title: routeMetadata["/personal-projects"].title },
+        { name: "description", content: routeMetadata["/personal-projects"].description },
+      ],
+    });
   });
 });

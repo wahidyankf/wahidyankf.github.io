@@ -7,14 +7,14 @@ import { filterItems } from "@/features/search/core/search";
 const NUMBER_2 = 2;
 
 // Mock the router module. The real `Link` needs a router context.
-const mockPush = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
     useLocation: () => ({ pathname: "/" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
+    Link: ({ to, children, className }: Readonly<{ to: string; children: string; className?: string }>) => (
       <a href={to} className={className}>
         {children}
       </a>
@@ -33,12 +33,12 @@ vi.mock("@/features/ui/shell", () => ({
     setSearchTerm,
     updateURL,
     placeholder,
-  }: {
+  }: Readonly<{
     searchTerm: string;
     setSearchTerm: (term: string) => void;
     updateURL: (term: string) => void;
     placeholder: string;
-  }) => (
+  }>) => (
     <input
       data-testid="search-component"
       value={searchTerm}
@@ -49,7 +49,7 @@ vi.mock("@/features/ui/shell", () => ({
       placeholder={placeholder}
     />
   ),
-  HighlightText: ({ text }: { text: string }) => <span>{text}</span>,
+  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
 }));
 
 // Mock the filterItems function
@@ -145,9 +145,9 @@ describe("Home component", () => {
 
   it("updates search term when typing in the search component", () => {
     render(<HomeContent />);
-    const searchInput = screen.getByTestId("search-component") as HTMLInputElement;
+    const searchInput = screen.getByTestId("search-component");
     fireEvent.change(searchInput, { target: { value: "React" } });
-    expect(searchInput.value).toBe("React");
+    expect(searchInput).toHaveValue("React");
   });
 
   it("filters content based on search term", () => {
@@ -181,7 +181,7 @@ describe("Home component", () => {
 
   it("updates URL when typing in search", () => {
     render(<HomeContent />);
-    const searchInput = screen.getByTestId("search-component") as HTMLInputElement;
+    const searchInput = screen.getByTestId("search-component");
     fireEvent.change(searchInput, { target: { value: "TypeScript" } });
     expect(mockPush).toHaveBeenCalledWith("/?search=TypeScript");
   });

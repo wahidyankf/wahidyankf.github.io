@@ -1,5 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { ReactNode } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { HomeContent } from "./home-content";
 
@@ -8,15 +9,15 @@ import { HomeContent } from "./home-content";
 // reaches is the AI-related skills list, which is a fourth subsection rendered
 // only when the CV record supplies AI skills — so its pills, and the navigation
 // they perform, were the module's one uncovered line.
-const mockPush = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
     useLocation: () => ({ pathname: "/" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
+    Link: ({ to, children, className }: Readonly<{ to: string; children: string; className?: string }>) => (
       <a href={to} className={className}>
         {children}
       </a>
@@ -48,10 +49,13 @@ describe("HomeContent AI-related skills", () => {
     // specific skill, which would tie it to today's CV record.
     const pill = heading.nextElementSibling?.querySelector("button");
     expect(pill).not.toBeNull();
-    fireEvent.click(pill as HTMLButtonElement);
+    if (!(pill instanceof HTMLButtonElement)) {
+      throw new TypeError("the AI skill pill is not a button");
+    }
+    fireEvent.click(pill);
 
     expect(mockPush).toHaveBeenCalledTimes(1);
-    const target = mockPush.mock.calls[0][0] as string;
+    const target = String(mockPush.mock.calls[0]?.[0]);
     expect(target.startsWith("/cv?search=")).toBe(true);
     expect(target.endsWith("&scrollTop=true")).toBe(true);
     expect(container).toBeDefined();
@@ -60,16 +64,19 @@ describe("HomeContent AI-related skills", () => {
   it("percent-encodes a skill name into the CV search query", () => {
     render(<HomeContent />);
     const heading = screen.getByText(aiSkillsHeading);
-    const pill = heading.nextElementSibling?.querySelector("button") as HTMLButtonElement;
-    const label = pill.textContent ?? "";
+    const pill = heading.nextElementSibling?.querySelector("button");
+    if (!(pill instanceof HTMLButtonElement)) {
+      throw new TypeError("the AI skill pill is not a button");
+    }
+    const label = pill.textContent;
     fireEvent.click(pill);
 
-    const target = mockPush.mock.calls[0][0] as string;
+    const target = String(mockPush.mock.calls[0]?.[0]);
     const search = new URL(target, "https://example.test").searchParams.get("search");
     // Round-tripping through URL is what proves the encoding: a skill whose
     // name contains a space or an ampersand would otherwise produce a query
     // string that parses into something else.
     expect(search).not.toBeNull();
-    expect(label.includes(search as string)).toBe(true);
+    expect(label.includes(String(search))).toBe(true);
   });
 });

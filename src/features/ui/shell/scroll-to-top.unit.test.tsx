@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import ScrollToTop from "./scroll-to-top";
+import { ScrollToTop } from "./scroll-to-top";
 
 // Named values that the checks below compare against.
 const NUMBER_400 = 400;
@@ -8,7 +8,9 @@ const NUMBER_600 = 600;
 
 describe("ScrollToTop", () => {
   beforeEach(() => {
-    vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {});
+    vi.spyOn(globalThis, "scrollTo").mockImplementation((): void => {
+      // The page does not scroll in the test environment, so the mocked scroll has nothing to do.
+    });
   });
 
   afterEach(() => {

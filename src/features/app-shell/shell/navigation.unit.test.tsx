@@ -9,11 +9,11 @@ let mockPathname = "/";
 // and only swaps the two context-bound pieces: the pathname source and the
 // link itself, rendered as a plain anchor with the same destination.
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useLocation: () => ({ pathname: mockPathname }),
-    Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (
+    Link: ({ to, children, ...rest }: Readonly<{ to: string; children: string }>) => (
       <a href={to} {...rest}>
         {children}
       </a>

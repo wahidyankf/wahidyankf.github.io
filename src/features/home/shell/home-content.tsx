@@ -11,6 +11,7 @@ import {
 import { projects } from "@/features/personal-projects/core/projects";
 import { Navigation } from "@/features/app-shell/shell/navigation";
 import { useState, useEffect } from "react";
+import type { ReactElement } from "react";
 import { filterItems } from "@/features/search/core/search";
 import { SearchComponent, HighlightText } from "@/features/ui/shell";
 // Imported from the module rather than the `@/features/ui/shell` barrel: that
@@ -36,8 +37,10 @@ export interface FeaturedSkill {
  * frameworks of the last five years. Work entries and personal projects are
  * both fed into that reduction, so a skill used only on a side project still
  * reaches this page.
+ *
+ * @returns {ReactElement} The landing page.
  */
-export function HomeContent() {
+export function HomeContent(): ReactElement {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -50,20 +53,20 @@ export function HomeContent() {
 
   const filteredAISkills = filterItems(
     topAISkills.map((item) => ({
-      ...item,
+      name: item.name,
       duration: item.duration.toString(),
     })),
     searchTerm,
     ["name"],
   );
   const filteredSkills = filterItems(
-    topSkills.map((item) => ({ ...item, duration: item.duration.toString() })),
+    topSkills.map((item) => ({ name: item.name, duration: item.duration.toString() })),
     searchTerm,
     ["name"],
   );
   const filteredLanguages = filterItems(
     topLanguages.map((item) => ({
-      ...item,
+      name: item.name,
       duration: item.duration.toString(),
     })),
     searchTerm,
@@ -71,7 +74,7 @@ export function HomeContent() {
   );
   const filteredFrameworks = filterItems(
     topFrameworks.map((item) => ({
-      ...item,
+      name: item.name,
       duration: item.duration.toString(),
     })),
     searchTerm,
@@ -79,7 +82,7 @@ export function HomeContent() {
   );
 
   useEffect(() => {
-    const syncSearchTerm = () => {
+    const syncSearchTerm = (): void => {
       setSearchTerm(new URLSearchParams(globalThis.location.search).get("search") ?? "");
     };
 
@@ -90,7 +93,7 @@ export function HomeContent() {
     };
   }, []);
 
-  const updateURL = (term: string) => {
+  const updateURL = (term: string): void => {
     const newURL = term ? `/?search=${encodeURIComponent(term)}` : "/";
     router.history.push(newURL);
   };
@@ -99,11 +102,11 @@ export function HomeContent() {
     ? {
         ...aboutMe,
         details:
-          filterItems([{ details: aboutMe.details.join("\n") }], searchTerm, ["details"])[0]?.details.split("\n") || [],
+          filterItems([{ details: aboutMe.details.join("\n") }], searchTerm, ["details"])[0]?.details.split("\n") ?? [],
       }
     : null;
 
-  const handleItemClick = (item: string) => {
+  const handleItemClick = (item: string): void => {
     router.history.push(`/cv?search=${encodeURIComponent(item)}&scrollTop=true`);
   };
 
@@ -125,7 +128,7 @@ export function HomeContent() {
         {/* About Me section */}
         <section className="mb-8 border border-green-400 p-4">
           <h2 className="mb-4 text-xl text-yellow-400 sm:text-2xl md:text-3xl">About Me</h2>
-          {filteredAboutMe && filteredAboutMe.details.length > 0 ? (
+          {filteredAboutMe !== null && filteredAboutMe.details.length > 0 ? (
             filteredAboutMe.details.map((detail: string) => (
               <p key={detail} className="mb-4 text-green-300">
                 {parseMarkdownLinks(detail, searchTerm)}
@@ -266,7 +269,7 @@ export function HomeContent() {
         <section className="mb-8 border border-green-400 p-4">
           <h2 className="mb-4 text-xl text-yellow-400 sm:text-2xl md:text-3xl">Connect With Me</h2>
           <div className="flex flex-wrap gap-4">
-            {aboutMe?.links &&
+            {aboutMe?.links !== undefined &&
               Object.entries(aboutMe.links).map(([key, value]) => (
                 <a
                   key={key}

@@ -1,4 +1,3 @@
-import React from "react";
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { HighlightText, highlightText } from "./highlight-text";
@@ -46,6 +45,11 @@ describe("HighlightText", () => {
     );
     expect([...highlightedText.classList]).toContain("custom-class");
   });
+
+  it("treats a search term with regular-expression characters as plain text", () => {
+    const { container } = render(<HighlightText text="cost (in USD)" searchTerm="(in" />);
+    expect(container.querySelector("mark")?.textContent).toBe("(in");
+  });
 });
 
 describe("highlightText", () => {
@@ -54,33 +58,14 @@ describe("highlightText", () => {
     expect(result).toBe("Hello, world!");
   });
 
-  it("returns React elements with highlighted parts", () => {
-    const result = highlightText("Hello, world!", "world");
-
-    expect(Array.isArray(result)).toBe(true);
-
-    if (Array.isArray(result)) {
-      const highlightedPart = result[1] as React.ReactElement<{
-        children: string;
-      }>;
-
-      expect(React.isValidElement(highlightedPart)).toBe(true);
-      expect(highlightedPart.type).toBe("mark");
-      expect(highlightedPart.props.children).toBe("world");
-    }
+  it("wraps the matching part in a mark element", () => {
+    const { container } = render(<>{highlightText("Hello, world!", "world")}</>);
+    expect(container.querySelector("mark")?.textContent).toBe("world");
+    expect(container.textContent).toBe("Hello, world!");
   });
 
   it("uses custom highlightClassName when provided", () => {
-    const result = highlightText("Hello, world!", "world", "custom-class");
-
-    expect(Array.isArray(result)).toBe(true);
-
-    if (Array.isArray(result)) {
-      const highlightedPart = result[1] as React.ReactElement<{
-        children: string;
-        className: string;
-      }>;
-      expect(highlightedPart.props.className).toBe("custom-class");
-    }
+    const { container } = render(<>{highlightText("Hello, world!", "world", "custom-class")}</>);
+    expect(container.querySelector("mark")?.className).toBe("custom-class");
   });
 });

@@ -1,4 +1,5 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import type { ReactElement } from "react";
 import { ScrollToTop, ThemeToggle } from "@/features/ui/shell";
 import { siteMetadata } from "@/features/seo/core/seo";
 import "../styles.css";
@@ -75,10 +76,11 @@ export const Route = createRootRoute({
  * The head scripts (the pre-paint theme script and the analytics tags) come
  * from `head()` above, which keeps them in the document head.
  *
+ * @returns {ReactElement} The document shell around the page.
  * No `title` lives here: a root title would also head the 404 page, which
  * names itself in `NotFound` below. Each page declares its own.
  */
-function RootComponent() {
+function RootComponent(): ReactElement {
   return (
     <html lang="en" className="geist-font">
       <head>
@@ -102,8 +104,10 @@ function RootComponent() {
  * Renders every address the site does not have. React hoists the `<title>`
  * below into the document head; the text in the body is the built-in page's
  * own wording.
+ *
+ * @returns {ReactElement} The not-found page.
  */
-export function NotFound() {
+export function NotFound(): ReactElement {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 p-4 text-green-400">
       <title>Page not found | Wahidyan Kresna Fridayoka</title>

@@ -6,14 +6,14 @@ import { CvContent } from "@/features/cv/shell/cv-content";
 const NUMBER_12 = 12;
 
 // Mock declarations
-const mockPush = vi.fn();
-const mockReplace = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
+const mockReplace = vi.fn<(path: string) => void>();
 
 // Add this mock for window.scrollTo
 vi.stubGlobal("scrollTo", vi.fn());
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
@@ -43,7 +43,7 @@ vi.mock("@/features/ui/shell", () => ({
       placeholder={placeholder}
     />
   ),
-  HighlightText: ({ text }: { text: string }) => <span>{text}</span>,
+  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
 }));
 
 vi.mock("@/features/cv/core/data", () => ({
@@ -172,7 +172,7 @@ describe("CV component", () => {
     const skillButtons = screen.getAllByText("React");
     fireEvent.click(skillButtons[0]);
     expect(mockPush).toHaveBeenCalled();
-    expect(mockPush.mock.calls[0][0]).toMatch(/^\/cv\?search=React/u);
+    expect(String(mockPush.mock.calls[0]?.[0])).toMatch(/^\/cv\?search=React/u);
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
@@ -205,10 +205,13 @@ describe("CV page metadata", () => {
   it("titles the tab and describes the page for search results", async () => {
     const { Route } = await import("./cv");
     const { routeMetadata } = await import("@/features/seo/core/seo");
-    const head = await Route.options.head?.({} as never);
-    expect(head?.meta).toEqual([
-      { title: routeMetadata["/cv"].title },
-      { name: "description", content: routeMetadata["/cv"].description },
-    ]);
+    const { head: headFn } = Route.options;
+    if (headFn === undefined) {
+      throw new Error("the CV route declares no head");
+    }
+    const head: unknown = await Reflect.apply(headFn, undefined, [{}]);
+    expect(head).toEqual({
+      meta: [{ title: routeMetadata["/cv"].title }, { name: "description", content: routeMetadata["/cv"].description }],
+    });
   });
 });
