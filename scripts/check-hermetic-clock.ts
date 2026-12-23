@@ -1,6 +1,6 @@
 // Hermetic unit tests (contract C21): new Date() with no arguments reads the real clock. Oxlint 1.89 has no rule for an
 // argument count, so this check carries the rule that Biome's GritQL plugin carried. It reads tracked unit-level files
-// only, and it skips whole-line comments.
+// only. It strips block comments from each line before it matches, and it skips lines that are only comment.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -17,6 +17,7 @@ export const UNIT_LEVEL_GLOBS: readonly string[] = [
 
 const CLOCK_READ = /\bnew\s+Date\s*\(\s*\)/u;
 const COMMENT_LINE = /^(?:\/\/|\/\*|\*)/u;
+const BLOCK_COMMENT = /\/\*.*?\*\//gu;
 const DOUBLE_STAR_SLASH = "\u{0}";
 const DOUBLE_STAR = "\u{1}";
 export const MESSAGE = "Hermetic unit test: new Date() with no arguments reads the real clock. Pass a fixed time.";
@@ -51,8 +52,8 @@ export function isUnitLevel(path: string): boolean {
  */
 export function clockReads(path: string, text: string): string[] {
   return text.split("\n").flatMap((line, index) => {
-    const code = line.trim();
-    if (COMMENT_LINE.test(code) || !CLOCK_READ.test(line)) {
+    const code = line.replaceAll(BLOCK_COMMENT, " ").trim();
+    if (COMMENT_LINE.test(code) || !CLOCK_READ.test(code)) {
       return [];
     }
     return [`${path}:${index + 1}: ${MESSAGE}`];

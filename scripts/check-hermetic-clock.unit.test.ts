@@ -41,6 +41,18 @@ describe("hermetic clock check", () => {
     expect(clockReads("src/a.unit.test.ts", text)).toEqual([`src/a.unit.test.ts:1: ${MESSAGE}`]);
   });
 
+  it("flags a clock read with a block comment inside its parentheses", () => {
+    const text = ["const now = new Date(", "/* no time */", ")"].join("");
+    expect(clockReads("src/a.unit.test.ts", text)).toEqual([`src/a.unit.test.ts:1: ${MESSAGE}`]);
+  });
+  it("flags a clock read that follows a leading block comment", () => {
+    const text = ["/* read */ const now = ", CLOCK_CALL, ";"].join("");
+    expect(clockReads("src/a.unit.test.ts", text)).toEqual([`src/a.unit.test.ts:1: ${MESSAGE}`]);
+  });
+  it("skips a line that is only a block comment", () => {
+    const text = ["/* ", CLOCK_CALL, " */"].join("");
+    expect(clockReads("src/a.unit.test.ts", text)).toEqual([]);
+  });
   it("checks only unit-level paths", () => {
     expect(check(["src/a.unit.test.ts", "src/a.ts"], clockReader)).toEqual([`src/a.unit.test.ts:1: ${MESSAGE}`]);
   });
