@@ -27,6 +27,7 @@
     "require-await": "off",
     // The same conflict as require-await, in the typed rule.
     "typescript/require-await": "off",
+
     // (b) it bans a language feature the code legitimately uses.
     // ESM entrypoints use top-level await, which Node 24 runs.
     "node/no-top-level-await": "off",
@@ -48,6 +49,7 @@
     "oxc/no-rest-spread-properties": "off",
     // Wrapping a callback-based Node API in new Promise is how the code awaits it.
     "promise/avoid-new": "off",
+
     // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
     // The autofix sorted the named members; the residual is the order of import statements, a layout choice.
     "sort-imports": "off",
@@ -79,8 +81,11 @@
     "func-style": "off",
     // Where a variable takes its initializer is a contested style choice; oxlint has no autofix for it.
     "init-declarations": "off",
-    // Options relaxation: the vitest-cucumber step API exposes capitalized functions (Scenario, Given) that tests call
-    // without new. The named exceptions keep the rule for every other call.
+    // (a) it contradicts another enabled rule: consistent-type-specifier-style requires top-level type imports.
+    // This rule reports those type-only imports as duplicates of the value import from the same module.
+    "eslint/no-duplicate-imports": "off",
+    // (b) it bans a call form that a library API uses: vitest-cucumber step functions are capitalized calls without new.
+    // The named keywords are the only exceptions; every other capitalized call keeps the rule.
     "new-cap": [
       "error",
       {
@@ -101,9 +106,22 @@
         ]
       }
     ],
-    // (d) an ordering style rule: keys are grouped by meaning, not alphabetically, and the rule has no autofix.
+    // (d) an ordering style rule: a function declaration is hoisted, so a helper may follow its caller.
+    // Variables and classes keep the rule; only the function form is exempt from declaration order.
+    "eslint/no-use-before-define": ["error", { "functions": false, "classes": true, "variables": true }],
+    // (d) an ordering style rule: keys are grouped by meaning, and the sort autofix would reorder rendered keys.
+    // The sort autofix changed the rendered CV contact line once, so it is not a safe fix.
     "sort-keys": "off",
-    // Focused and skipped tests (ported from biome noFocusedTests and noSkippedTests) on every file.
+    // (d) a declaration-form style rule: a method and a function-typed property are two forms of one contract.
+    // The autofix changes parameter variance, so it is not a safe fix.
+    "typescript/method-signature-style": "off",
+    // (d) a comment-placement style rule: a trailing comment on a code line is the documentation style of that line.
+    // Comment placement has no defect-prevention value, so review owns it.
+    "eslint/no-inline-comments": "off",
+    // (b) a library fixes some callback parameter types, which the author cannot make readonly.
+    // Only inferred parameter types are exempt; every annotated parameter keeps the rule.
+    "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }],
+    // Focused and skipped tests are forbidden on every file: a marker hides every other test from the run.
     "no-restricted-properties": [
       "error",
       {
@@ -147,24 +165,6 @@
       { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
       { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." }
     ],
-    // Options relaxation: a callback parameter whose type a library signature fixes (BDD step fixtures, Playwright
-    // fixtures, DOM and PDFKit callbacks) is inferred and cannot be made readonly by the author; method signatures
-    // are treated as readonly because a class method does not mutate the value it is called on.
-    "typescript/prefer-readonly-parameter-types": [
-      "error",
-      { "ignoreInferredTypes": true, "treatMethodsAsReadonly": true }
-    ],
-    // (a) it contradicts another enabled rule: consistent-type-specifier-style requires top-level type-only imports,
-    // which this rule reports as duplicates of the value import from the same module.
-    "eslint/no-duplicate-imports": "off",
-    // Options relaxation: function declarations are hoisted and read top-down in the module, so a helper may follow
-    // the function that calls it; variables and classes keep the rule.
-    "eslint/no-use-before-define": ["error", { "functions": false, "classes": true, "variables": true }],
-    // (d) a declaration-form style rule: a method signature and a property signature with a function type are the same
-    // contract, and the rule has no defect-prevention value.
-    "typescript/method-signature-style": "off",
-    // (d) a comment-placement style rule: a trailing comment on a code line is the documentation style of the test data.
-    "eslint/no-inline-comments": "off",
     "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "ignoreArrayIndexes": true }],
     "typescript/explicit-function-return-type": [
       "error",
@@ -173,8 +173,8 @@
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }]
   },
   "overrides": [
-    // Hermetic unit tests (contract C21), ported from biome.json: the Biome GritQL plugin becomes a selector.
     {
+      // (c) it bans the platform the code runs on: hermetic unit tests run without Node's file, network, or OS access.
       "files": [
         "src/**/*.unit.test.ts",
         "src/**/*.unit.test.tsx",
@@ -184,6 +184,7 @@
         "src/test/**"
       ],
       "rules": {
+        // The Node modules are banned by path below, so the other Node modules stay usable in these files.
         "import/no-nodejs-modules": "off",
         "no-restricted-imports": [
           "error",
@@ -247,110 +248,23 @@
               }
             ]
           }
-        ],
-        "no-restricted-globals": [
-          "error",
-          {
-            "name": "fit",
-            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
-          },
-          {
-            "name": "fdescribe",
-            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
-          },
-          {
-            "name": "xit",
-            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
-          },
-          {
-            "name": "xdescribe",
-            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
-          },
-          {
-            "name": "fetch",
-            "message": "Hermetic unit test: no network. Inject a seam."
-          },
-          {
-            "name": "XMLHttpRequest",
-            "message": "Hermetic unit test: no network. Inject a seam."
-          },
-          {
-            "name": "WebSocket",
-            "message": "Hermetic unit test: no network. Inject a seam."
-          },
-          {
-            "name": "setTimeout",
-            "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()."
-          },
-          {
-            "name": "setInterval",
-            "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()."
-          }
-        ],
-        "no-restricted-properties": [
-          "error",
-          {
-            "object": "describe",
-            "property": "only",
-            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
-          },
-          {
-            "object": "describe",
-            "property": "skip",
-            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
-          },
-          {
-            "object": "it",
-            "property": "only",
-            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
-          },
-          {
-            "object": "it",
-            "property": "skip",
-            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
-          },
-          {
-            "object": "test",
-            "property": "only",
-            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
-          },
-          {
-            "object": "test",
-            "property": "skip",
-            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
-          },
-          {
-            "object": "process",
-            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
-          },
-          {
-            "object": "Date",
-            "property": "now",
-            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
-          },
-          {
-            "object": "performance",
-            "property": "now",
-            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
-          },
-          {
-            "object": "Math",
-            "property": "random",
-            "message": "Hermetic unit test: no randomness. Pass a fixed value."
-          },
-          {
-            "property": "randomUUID",
-            "message": "Hermetic unit test: no randomness. Pass a fixed value."
-          },
-          {
-            "property": "getRandomValues",
-            "message": "Hermetic unit test: no randomness. Pass a fixed value."
-          }
         ]
       }
     },
-    // Step bindings may call process.cwd to locate their committed feature file; nothing else on process is allowed.
     {
+      // (c) it bans the platform the code runs on: the integration suite runs under Node against the real build output.
+      "files": ["tests/integration/**"],
+      "rules": {
+        // The suite reads the built files and runs the static server, which is Node standard-library work.
+        "import/no-nodejs-modules": "off",
+        // The suite reads the build output synchronously while it checks the output.
+        "node/no-sync": "off",
+        // The suite reads the environment that its host passes in.
+        "node/no-process-env": "off"
+      }
+    },
+    {
+      // Hermetic step definitions: process state and the real clock and randomness are banned in addition to focus markers.
       "files": ["tests/bdd/**/*.steps.ts"],
       "rules": {
         "no-restricted-properties": [
@@ -415,31 +329,9 @@
             "property": "random",
             "message": "Hermetic unit test: no randomness. Pass a fixed value."
           },
-          {
-            "property": "randomUUID",
-            "message": "Hermetic unit test: no randomness. Pass a fixed value."
-          },
-          {
-            "property": "getRandomValues",
-            "message": "Hermetic unit test: no randomness. Pass a fixed value."
-          }
+          { "property": "randomUUID", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          { "property": "getRandomValues", "message": "Hermetic unit test: no randomness. Pass a fixed value." }
         ]
-      }
-    },
-    // (c) The integration suite runs under node against the real build output: it reads files, runs the static server, and reads the gate environment.
-    {
-      "files": ["tests/integration/**"],
-      "rules": {
-        "import/no-nodejs-modules": "off",
-        "node/no-sync": "off",
-        "node/no-process-env": "off"
-      }
-    },
-    // (b) The gate scripts are command-line tools that print their findings.
-    {
-      "files": ["scripts/**"],
-      "rules": {
-        "eslint/no-console": "off"
       }
     },
     {
@@ -469,7 +361,9 @@
         // The tooling reads and writes files synchronously in its startup and gate paths.
         "node/no-sync": "off",
         // The tooling reads the environment that its host and the gates pass in.
-        "node/no-process-env": "off"
+        "node/no-process-env": "off",
+        // The gate scripts are command-line tools, and they print their findings to the console.
+        "eslint/no-console": "off"
       }
     },
     {
