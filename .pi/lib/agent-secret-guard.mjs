@@ -14,7 +14,9 @@ function deny(reason) {
 }
 function pattern(glob) {
   const directory = glob.endsWith("/**");
-  if (directory) glob = glob.slice(0, -3);
+  if (directory) {
+    glob = glob.slice(0, -3);
+  }
   let result = "^";
   for (let i = 0; i < glob.length; i++) {
     if (glob.slice(i, i + 3) === "**/") {
@@ -23,9 +25,13 @@ function pattern(glob) {
     } else if (glob.slice(i, i + 2) === "**") {
       result += ".*";
       i++;
-    } else if (glob[i] === "*") result += "[^/]*";
-    else if (glob[i] === "?") result += "[^/]";
-    else result += glob[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    } else if (glob[i] === "*") {
+      result += "[^/]*";
+    } else if (glob[i] === "?") {
+      result += "[^/]";
+    } else {
+      result += glob[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
   }
   return new RegExp(`${result}${directory ? "(?:/.*)?" : ""}$`, "i");
 }
@@ -33,13 +39,17 @@ function physical(path) {
   let parent = path;
   while (!existsSync(parent)) {
     const next = dirname(parent);
-    if (next === parent) return path;
+    if (next === parent) {
+      return path;
+    }
     parent = next;
   }
   return resolve(realpathSync(parent), relative(parent, path));
 }
 export function decide(payload, policy, root, effectKind = "dereference") {
-  if (!["namespace", "dereference"].includes(effectKind)) return deny("Invalid repository effect kind; tool refused.");
+  if (!["namespace", "dereference"].includes(effectKind)) {
+    return deny("Invalid repository effect kind; tool refused.");
+  }
   if (
     !payload ||
     typeof payload !== "object" ||
@@ -48,8 +58,9 @@ export function decide(payload, policy, root, effectKind = "dereference") {
     typeof payload.tool_input !== "object" ||
     Array.isArray(payload.tool_input) ||
     typeof payload.tool_name !== "string"
-  )
+  ) {
     return deny("Invalid repository policy invocation; tool refused.");
+  }
   if (
     !policy ||
     !["protected_paths", "allowed_paths"].every(
@@ -75,21 +86,30 @@ export function decide(payload, policy, root, effectKind = "dereference") {
         (filePatterns.some((glob) => glob.test(candidate)) && !allowedPatterns.some((glob) => glob.test(candidate))),
     );
   };
-  if (input.include_ignored_files === true && protectedPatterns.length) {
+  if (input.include_ignored_files === true && protectedPatterns.length > 0) {
     return deny("Repository secret policy refuses searches that include ignored files.");
   }
   for (const path of [payload.requested_path, payload.target_path, input.file_path, input.path, input.relative_path]) {
-    if (typeof path === "string" && blocked(path)) return deny("Repository secret policy refuses this protected path.");
+    if (typeof path === "string" && blocked(path)) {
+      return deny("Repository secret policy refuses this protected path.");
+    }
   }
   if (payload.tool_name === "Bash") {
-    if (typeof input.command !== "string") return deny("Invalid shell invocation; tool refused.");
+    if (typeof input.command !== "string") {
+      return deny("Invalid shell invocation; tool refused.");
+    }
     // Metadata reveals filenames only. Chaining, redirection or substitution ends this carve-out.
-    if (/^\s*(?:rtk\s+)?(?:\/[-\w/.]+\/)?git\s+(?:check-ignore|ls-files|status)\b[^\n;&|<>`$()]*$/.test(input.command))
+    if (
+      /^\s*(?:rtk\s+)?(?:\/[-\w/.]+\/)?git\s+(?:check-ignore|ls-files|status)\b[^\n;&|<>`$()]*$/.test(input.command)
+    ) {
       return undefined;
+    }
     // Bounded literal reference guard, including quoted snippets and assignments. It is not a shell AST.
-    const text = input.command.replace(/["']/g, "");
+    const text = input.command.replaceAll(/["']/g, "");
     const tokens = text.split(/[\s;|&()=<>`,]+/).filter(Boolean);
-    if (tokens.some(blocked)) return deny("Repository secret policy refuses shell references to protected paths.");
+    if (tokens.some(blocked)) {
+      return deny("Repository secret policy refuses shell references to protected paths.");
+    }
   }
   return undefined;
 }

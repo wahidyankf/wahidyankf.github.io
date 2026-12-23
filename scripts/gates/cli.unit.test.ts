@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { main, parseCommand, type Ports } from "./cli.ts";
-import { type EntryKind, type GateEntry, type Registry, SURFACES, type Surface } from "./registry.ts";
+import { main, parseCommand } from "./cli.ts";
+import type { Ports } from "./cli.ts";
+import { SURFACES } from "./registry.ts";
+import type { EntryKind, GateEntry, Registry, Surface } from "./registry.ts";
 
 const SHA_A = "a".repeat(40);
 const SHA_B = "b".repeat(40);
@@ -88,7 +90,9 @@ function harness(options: Options = {}): Harness {
       return registry;
     },
     readText: async (path) => {
-      if (!(path in files)) throw new Error(`no such file ${path}`);
+      if (!(path in files)) {
+        throw new Error(`no such file ${path}`);
+      }
       return files[path];
     },
     listFiles: async (dir) =>

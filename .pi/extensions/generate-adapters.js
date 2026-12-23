@@ -8,8 +8,10 @@ const script = fileURLToPath(new URL("../../scripts/generate-local-adapters.sh",
 export default function (pi) {
   pi.on("session_start", async (_event, ctx) => {
     const warning = await new Promise((resolve) => {
-      execFile("bash", [script], { timeout: 120000 }, (_error, _out, stderr) => resolve(stderr.trim()));
+      execFile("bash", [script], { timeout: 120_000 }, (_error, _out, stderr) => resolve(stderr.trim()));
     });
-    if (warning && ctx.hasUI) ctx.ui.notify(warning, "warning");
+    if (warning && ctx.hasUI) {
+      ctx.ui.notify(warning, "warning");
+    }
   });
 }

@@ -1,5 +1,6 @@
 import { createBdd } from "playwright-bdd";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 const { When, Then } = createBdd();
 
@@ -16,7 +17,7 @@ Then("no scroll-to-top button is shown", async ({ page }) => {
 
 When("the visitor scrolls down the page", async ({ page }) => {
   await page.mouse.wheel(0, 1000);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
 });
 
 Then("a scroll-to-top button is shown", async ({ page }) => {
@@ -29,5 +30,5 @@ When("the visitor clicks the scroll-to-top button", async ({ page }) => {
 
 // @scenario specs/behaviours/scroll-to-top.feature: The scroll-to-top button appears after scrolling down and returns the visitor to the top
 Then("the page scrolls back to the top", async ({ page }) => {
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBe(0);
 });

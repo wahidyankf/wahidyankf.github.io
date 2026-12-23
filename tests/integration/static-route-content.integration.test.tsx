@@ -8,7 +8,7 @@ import { Route as IndexRoute } from "@/routes/index";
 import { Route as CvRoute } from "@/routes/cv";
 import { Route as ProjectsRoute } from "@/routes/personal-projects";
 
-const routesDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/routes");
+const routesDirectory = path.resolve(import.meta.dirname, "../../src/routes");
 
 /**
  * Every route file in this directory exports its page through `component`,

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { describeStaticRouteFailure, publicRoutes, validateStaticRoutes, type BuildOutput } from "./static-routes.ts";
+import { describeStaticRouteFailure, publicRoutes, validateStaticRoutes } from "./static-routes.ts";
+import type { BuildOutput } from "./static-routes.ts";
 
 // A build output over a map of relative paths to contents; reads of files it does not hold are recorded and fail.
 function buildOutput(files: Record<string, string>): BuildOutput & { read: ReturnType<typeof vi.fn> } {
@@ -7,7 +8,9 @@ function buildOutput(files: Record<string, string>): BuildOutput & { read: Retur
     exists: (path) => path in files,
     read: vi.fn((path: string) => {
       const text = files[path];
-      if (text === undefined) throw new Error(`read of a missing file: ${path}`);
+      if (text === undefined) {
+        throw new Error(`read of a missing file: ${path}`);
+      }
       return text;
     }),
   };

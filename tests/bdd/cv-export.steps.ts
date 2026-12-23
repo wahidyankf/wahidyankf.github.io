@@ -81,7 +81,9 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
     Then("a readable PDF file exists at the configured output path", () => {
       const written = virtualFiles.get(file);
-      if (!written) throw new Error(`No virtual output exists at '${file}'.`);
+      if (!written) {
+        throw new Error(`No virtual output exists at '${file}'.`);
+      }
       contents = written;
       expect(contents.length).toBeGreaterThan(0);
     });

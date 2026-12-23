@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type CorpusIO, checkBehaviourRules, FEATURE_DIR, loadCorpus } from "./behaviour-rules.ts";
+import { checkBehaviourRules, FEATURE_DIR, loadCorpus } from "./behaviour-rules.ts";
+import type { CorpusIO } from "./behaviour-rules.ts";
 
 const SCRIPTS = ["test:integration", "check:wiring"];
 const FILE = "specs/behaviours/sample.feature";
@@ -27,18 +28,24 @@ function fakeIo(files: Record<string, string>): CorpusIO {
   return {
     readText: async (path) => {
       const text = files[path];
-      if (text === undefined) throw new Error(`ENOENT: ${path}`);
+      if (text === undefined) {
+        throw new Error(`ENOENT: ${path}`);
+      }
       return text;
     },
     readdir: async (dir) => {
       const prefix = `${dir}/`;
       const children = new Map<string, boolean>();
       for (const path of Object.keys(files)) {
-        if (!path.startsWith(prefix)) continue;
+        if (!path.startsWith(prefix)) {
+          continue;
+        }
         const [name, ...rest] = path.slice(prefix.length).split("/");
         children.set(name, rest.length > 0);
       }
-      if (children.size === 0) throw new Error(`ENOENT: ${dir}`);
+      if (children.size === 0) {
+        throw new Error(`ENOENT: ${dir}`);
+      }
       return [...children].map(([name, directory]) => ({
         name,
         isDirectory: () => directory,

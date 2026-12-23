@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const routesDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/routes");
+const routesDirectory = path.resolve(import.meta.dirname, "../../src/routes");
 
 const routes = [
   { pathname: "/", source: "index.tsx" },

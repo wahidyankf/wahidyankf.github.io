@@ -12,36 +12,36 @@ describe("HighlightText", () => {
 
   it("highlights matching text when search term is provided", () => {
     render(<HighlightText text="Hello, world!" searchTerm="world" />);
-    const highlightedText = screen.getByText((content, element) => {
-      return element?.tagName.toLowerCase() === "mark" && content === "world";
-    });
+    const highlightedText = screen.getByText(
+      (content, element) => element?.tagName.toLowerCase() === "mark" && content === "world",
+    );
     expect(highlightedText).toBeDefined();
-    expect(Array.from(highlightedText.classList)).toContain("bg-yellow-300");
-    expect(Array.from(highlightedText.classList)).toContain("text-gray-900");
+    expect([...highlightedText.classList]).toContain("bg-yellow-300");
+    expect([...highlightedText.classList]).toContain("text-gray-900");
   });
 
   it("is case-insensitive when highlighting", () => {
     render(<HighlightText text="Hello, World!" searchTerm="world" />);
-    const highlightedText = screen.getByText((content, element) => {
-      return element?.tagName.toLowerCase() === "mark" && content === "World";
-    });
+    const highlightedText = screen.getByText(
+      (content, element) => element?.tagName.toLowerCase() === "mark" && content === "World",
+    );
     expect(highlightedText).toBeDefined();
   });
 
   it("handles multiple occurrences of search term", () => {
     render(<HighlightText text="Hello, hello, hello!" searchTerm="hello" />);
-    const highlightedTexts = screen.getAllByText((content, element) => {
-      return element?.tagName.toLowerCase() === "mark" && content.toLowerCase() === "hello";
-    });
+    const highlightedTexts = screen.getAllByText(
+      (content, element) => element?.tagName.toLowerCase() === "mark" && content.toLowerCase() === "hello",
+    );
     expect(highlightedTexts).toHaveLength(3);
   });
 
   it("accepts custom highlightClassName override", () => {
     render(<HighlightText text="Hello, world!" searchTerm="world" highlightClassName="custom-class" />);
-    const highlightedText = screen.getByText((content, element) => {
-      return element?.tagName.toLowerCase() === "mark" && content === "world";
-    });
-    expect(Array.from(highlightedText.classList)).toContain("custom-class");
+    const highlightedText = screen.getByText(
+      (content, element) => element?.tagName.toLowerCase() === "mark" && content === "world",
+    );
+    expect([...highlightedText.classList]).toContain("custom-class");
   });
 });
 

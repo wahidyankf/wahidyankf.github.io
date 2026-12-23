@@ -22,7 +22,9 @@ async function allocateRunPort(): Promise<number> {
     throw new Error("Playwright could not allocate an isolated IPv4 port");
   }
   await new Promise<void>((resolve, reject) => {
-    server.close((error) => (error ? reject(error) : resolve()));
+    server.close((error) => {
+      error ? reject(error) : resolve();
+    });
   });
   return address.port;
 }
@@ -58,9 +60,9 @@ const testDir = defineBddConfig({
 
 export default defineConfig({
   testDir,
-  timeout: 60000,
+  timeout: 60_000,
   fullyParallel: false,
-  forbidOnly: !!process.env.CI,
+  forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   reporter: process.env.CI ? [["list"], ["html"]] : "list",
@@ -85,8 +87,8 @@ export default defineConfig({
     url: e2eOrigin,
     cwd: "..",
     reuseExistingServer: false,
-    timeout: 120000,
-    gracefulShutdown: { signal: "SIGTERM", timeout: 10000 },
+    timeout: 120_000,
+    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
   },
   projects: [
     {

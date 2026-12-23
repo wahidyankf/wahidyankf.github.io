@@ -10,7 +10,8 @@
 import path from "node:path";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { describe, expect, it } from "vitest";
-import { loadTierEnv, resolveTier, type EnvRecord } from "@/features/env/core/tier-env";
+import { loadTierEnv, resolveTier } from "@/features/env/core/tier-env";
+import type { EnvRecord } from "@/features/env/core/tier-env";
 
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/tier-env-loading.feature"));
 
@@ -38,7 +39,9 @@ function loadFromMemory(appDir: string, env: EnvRecord): void {
     loadFile: (filePath, targetEnv) => {
       for (const line of (virtualFiles.get(filePath) ?? "").split("\n")) {
         const separator = line.indexOf("=");
-        if (separator < 1) continue;
+        if (separator < 1) {
+          continue;
+        }
         const key = line.slice(0, separator);
         if (targetEnv[key] === undefined) {
           targetEnv[key] = line.slice(separator + 1);

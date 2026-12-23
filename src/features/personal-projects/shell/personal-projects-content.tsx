@@ -9,12 +9,15 @@ import { GithubIcon, YoutubeIcon } from "@/features/ui/shell/brand-icons";
 
 const LinkIcon = ({ type }: { type: string }) => {
   switch (type.toLowerCase()) {
-    case "repository":
+    case "repository": {
       return <GithubIcon className="mr-1 inline-block h-4 w-4" />;
-    case "youtube":
+    }
+    case "youtube": {
       return <YoutubeIcon className="mr-1 inline-block h-4 w-4" />;
-    default:
+    }
+    default: {
       return <Globe className="mr-1 inline-block h-4 w-4" />;
+    }
   }
 };
 
@@ -35,7 +38,9 @@ function ProjectsContent() {
 
     syncSearchTerm();
     window.addEventListener("popstate", syncSearchTerm);
-    return () => window.removeEventListener("popstate", syncSearchTerm);
+    return () => {
+      window.removeEventListener("popstate", syncSearchTerm);
+    };
   }, []);
 
   const updateURL = (term: string) => {
@@ -108,7 +113,9 @@ function ProjectsContent() {
                       <button
                         type="button"
                         key={name}
-                        onClick={() => handleSkillClick(name)}
+                        onClick={() => {
+                          handleSkillClick(name);
+                        }}
                         className="group flex items-center bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
                       >
                         <Icon className="mr-2 h-4 w-4 text-yellow-400" />
@@ -125,7 +132,7 @@ function ProjectsContent() {
               {Object.entries(project.links).map(([key, value]) => (
                 <a
                   key={key}
-                  href={value as string}
+                  href={value}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mr-4 inline-flex items-center text-yellow-400 underline decoration-yellow-400 transition-all duration-200 hover:text-green-400 hover:decoration-green-400"

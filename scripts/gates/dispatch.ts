@@ -20,9 +20,13 @@ const ZERO_ID = /^0+$/;
 export function parsePushUpdates(text: string): Result<PushUpdate[]> {
   const updates: PushUpdate[] = [];
   for (const line of text.split(/\r?\n/)) {
-    if (line.trim() === "") continue;
+    if (line.trim() === "") {
+      continue;
+    }
     const fields = line.trim().split(/\s+/);
-    if (fields.length !== 4) return { ok: false, error: `malformed ref-update line: ${line}` };
+    if (fields.length !== 4) {
+      return { ok: false, error: `malformed ref-update line: ${line}` };
+    }
     updates.push({ localRef: fields[0], localSha: fields[1], remoteRef: fields[2], remoteSha: fields[3] });
   }
   return { ok: true, value: updates };
@@ -33,7 +37,9 @@ export function parsePushUpdates(text: string): Result<PushUpdate[]> {
 export function pushRanges(updates: readonly PushUpdate[], fallbackBase: string | undefined): Result<Range[]> {
   const ranges: Range[] = [];
   for (const update of updates) {
-    if (ZERO_ID.test(update.localSha)) continue;
+    if (ZERO_ID.test(update.localSha)) {
+      continue;
+    }
     const base = ZERO_ID.test(update.remoteSha) ? fallbackBase : update.remoteSha;
     if (base === undefined) {
       return { ok: false, error: `cannot resolve refs/remotes/origin/main as the base of new ref ${update.localRef}` };
@@ -51,13 +57,17 @@ export function expandArgv(
 ): Result<string[]> {
   const missing: string[] = [];
   const value = argv.map((arg) =>
-    arg.replace(/\$\{(\w+)\}/g, (_token: string, name: string) => {
+    arg.replaceAll(/\$\{(\w+)\}/g, (_token: string, name: string) => {
       const found = vars[name];
-      if (found) return found;
+      if (found) {
+        return found;
+      }
       missing.push(name);
       return "";
     }),
   );
-  if (missing.length === 0) return { ok: true, value };
+  if (missing.length === 0) {
+    return { ok: true, value };
+  }
   return { ok: false, error: `${[...new Set(missing)].join(", ")} not set` };
 }

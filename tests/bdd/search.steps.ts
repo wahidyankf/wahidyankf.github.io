@@ -63,7 +63,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     // @scenario specs/behaviours/search.feature: Matching content is highlighted with a yellow mark
     Then('the matching pill wraps "TypeScript" in a mark element', () => {
-      const marks = Array.from(document.querySelectorAll("mark"));
+      const marks = [...document.querySelectorAll("mark")];
       expect(marks.some((mark) => /TypeScript/i.test(mark.textContent ?? ""))).toBe(true);
     });
   });

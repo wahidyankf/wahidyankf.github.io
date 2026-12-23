@@ -21,12 +21,14 @@ const document: CvPdfDocumentModel = {
   languages: [{ name: "English", proficiency: "Native" }],
 };
 
-const collectPdfBuffer = (): Promise<Buffer> =>
+const collectPdfBuffer = async (): Promise<Buffer> =>
   new Promise((resolve, reject) => {
     const pdf = renderCvPdf(document);
     const chunks: Buffer[] = [];
     pdf.on("data", (chunk) => chunks.push(chunk));
-    pdf.on("end", () => resolve(Buffer.concat(chunks)));
+    pdf.on("end", () => {
+      resolve(Buffer.concat(chunks));
+    });
     pdf.on("error", reject);
   });
 

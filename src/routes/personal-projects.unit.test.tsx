@@ -43,12 +43,12 @@ vi.mock("@/features/ui/shell", () => ({
 }));
 
 // Define a type for the project items
-type ProjectItem = {
+interface ProjectItem {
   title: string;
   description: string;
   details: string[];
   links: Record<string, string>;
-};
+}
 
 vi.mock("@/features/search/core/search", () => ({
   filterItems: vi.fn((items: ProjectItem[], searchTerm: string) =>

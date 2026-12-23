@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { type CorpusFileSystem, corpusIoOver, runCheckBehaviourRules } from "./check-behaviour-rules.ts";
+import { corpusIoOver, runCheckBehaviourRules } from "./check-behaviour-rules.ts";
+import type { CorpusFileSystem } from "./check-behaviour-rules.ts";
 
 const PATH = "specs/behaviours/sample.feature";
 const USAGE = "usage: check-behaviour-rules.ts [--root <dir>]";
@@ -11,18 +12,24 @@ function fakeFs(files: Record<string, string>): CorpusFileSystem {
   return {
     readFile: vi.fn(async (path: string) => {
       const text = files[path];
-      if (text === undefined) throw new Error(`ENOENT: ${path}`);
+      if (text === undefined) {
+        throw new Error(`ENOENT: ${path}`);
+      }
       return text;
     }),
     readdir: vi.fn(async (dir: string) => {
       const prefix = `${dir}/`;
       const children = new Map<string, boolean>();
       for (const path of Object.keys(files)) {
-        if (!path.startsWith(prefix)) continue;
+        if (!path.startsWith(prefix)) {
+          continue;
+        }
         const [name, ...rest] = path.slice(prefix.length).split("/");
         children.set(name, rest.length > 0);
       }
-      if (children.size === 0) throw new Error(`ENOENT: ${dir}`);
+      if (children.size === 0) {
+        throw new Error(`ENOENT: ${dir}`);
+      }
       return [...children].map(([name, directory]) => ({
         name,
         isDirectory: () => directory,

@@ -27,7 +27,9 @@ const ScrollToTop = ({
 
     window.addEventListener("scroll", toggleVisibility);
 
-    return () => window.removeEventListener("scroll", toggleVisibility);
+    return () => {
+      window.removeEventListener("scroll", toggleVisibility);
+    };
   }, [threshold]);
 
   const scrollToTop = () => {

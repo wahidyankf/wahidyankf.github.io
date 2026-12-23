@@ -1,5 +1,6 @@
 import { createBdd } from "playwright-bdd";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 const { When, Then } = createBdd();
 
@@ -36,7 +37,7 @@ When("a link-preview crawler reads a page of the site", async ({ page }) => {
   observedHeads.set(page, heads);
 });
 
-Then("the page names https:\\/\\/wahidyankf.com as its canonical address", async ({ page }) => {
+Then(String.raw`the page names https:\/\/wahidyankf.com as its canonical address`, async ({ page }) => {
   const heads = observedHeads.get(page);
   expect(heads).toHaveLength(previewPaths.length);
   for (const head of heads ?? []) {

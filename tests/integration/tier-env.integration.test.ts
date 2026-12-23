@@ -24,11 +24,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
-import { loadTierEnv, type EnvRecord } from "@/features/env/core/tier-env";
+import { loadTierEnv } from "@/features/env/core/tier-env";
+import type { EnvRecord } from "@/features/env/core/tier-env";
 
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/tier-env-loading.feature"));
 
-const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const workspaceRoot = path.resolve(import.meta.dirname, "../..");
 const tmpDirs: string[] = [];
 
 // Integration proves the app wiring the loader sits in: a real `vite build` of a fixture whose config calls
@@ -97,7 +98,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     Given('only ".env.stag" exists in the app directory', () => {
       appDir = makeTmpAppDir();
-      writeFileSync(path.join(appDir, ".env.stag"), "SHARED_VAR=stag-value\nSTAG_ONLY_VAR=stag-only\n", "utf-8");
+      writeFileSync(path.join(appDir, ".env.stag"), "SHARED_VAR=stag-value\nSTAG_ONLY_VAR=stag-only\n", "utf8");
     });
 
     When('the loader runs with APP_ENV set to "stag"', () => {
@@ -120,7 +121,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     Given('".env.local" sets a variable to a file value', () => {
       appDir = makeTmpAppDir();
-      writeFileSync(path.join(appDir, ".env.local"), "SOME_VAR=file-value\n", "utf-8");
+      writeFileSync(path.join(appDir, ".env.local"), "SOME_VAR=file-value\n", "utf8");
     });
 
     When('the process already has that variable set at tier "local"', () => {
@@ -174,8 +175,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     Given('a stray "<file>" sits beside the tier file', () => {
       appDir = makeTmpAppDir();
-      writeFileSync(path.join(appDir, ".env.stag"), "VAR=value\n", "utf-8");
-      writeFileSync(path.join(appDir, file), "VAR=other\n", "utf-8");
+      writeFileSync(path.join(appDir, ".env.stag"), "VAR=value\n", "utf8");
+      writeFileSync(path.join(appDir, file), "VAR=other\n", "utf8");
     });
 
     When("the loader runs with APP_ENV set to a non-local tier", () => {
@@ -200,8 +201,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     Given('a stray ".env" sits beside ".env.local"', () => {
       appDir = makeTmpAppDir();
-      writeFileSync(path.join(appDir, ".env.local"), "VAR=value\n", "utf-8");
-      writeFileSync(path.join(appDir, ".env"), "VAR=other\n", "utf-8");
+      writeFileSync(path.join(appDir, ".env.local"), "VAR=value\n", "utf8");
+      writeFileSync(path.join(appDir, ".env"), "VAR=other\n", "utf8");
     });
 
     When('the loader runs with APP_ENV set to "local"', () => {

@@ -1,6 +1,6 @@
 import { filterItems } from "@/features/search/core/search";
 
-export type Project = {
+export interface Project {
   title: string;
   description: string;
   period: string;
@@ -12,7 +12,7 @@ export type Project = {
   links: {
     [key: string]: string;
   };
-};
+}
 
 export const projects: Project[] = [
   {

@@ -7,8 +7,8 @@ describe("SearchComponent", () => {
   const mockUpdateURL = vi.fn();
   const placeholder = "Search...";
 
-  const renderComponent = (searchTerm = "") => {
-    return render(
+  const renderComponent = (searchTerm = "") =>
+    render(
       <SearchComponent
         searchTerm={searchTerm}
         setSearchTerm={mockSetSearchTerm}
@@ -16,7 +16,6 @@ describe("SearchComponent", () => {
         placeholder={placeholder}
       />,
     );
-  };
 
   it("renders with correct placeholder", () => {
     renderComponent();
@@ -66,6 +65,6 @@ describe("SearchComponent", () => {
       />,
     );
     const firstChild = container.firstChild as HTMLElement;
-    expect(Array.from(firstChild.classList)).toContain("custom-container");
+    expect([...firstChild.classList]).toContain("custom-container");
   });
 });

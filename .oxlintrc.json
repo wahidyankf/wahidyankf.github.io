@@ -5,7 +5,7 @@
   // Port gap: oxlint 1.97 has no naming-convention rule for type-like names (PascalCase).
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc"],
-  "env": { "builtin": true, "node": true, "es2024": true },
+  "env": { "builtin": true, "browser": true, "node": true, "es2024": true },
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -79,6 +79,74 @@
     "func-style": "off",
     // Where a variable takes its initializer is a contested style choice; oxlint has no autofix for it.
     "init-declarations": "off",
+    // Options relaxation: the vitest-cucumber step API exposes capitalized functions (Scenario, Given) that tests call
+    // without new. The named exceptions keep the rule for every other call.
+    "new-cap": [
+      "error",
+      {
+        "newIsCap": true,
+        "capIsNew": true,
+        "capIsNewExceptions": [
+          "Scenario",
+          "AfterEachScenario",
+          "BeforeEachScenario",
+          "Background",
+          "Given",
+          "When",
+          "Then",
+          "And",
+          "But",
+          "Rule",
+          "Examples"
+        ]
+      }
+    ],
+    // (d) an ordering style rule: keys are grouped by meaning, not alphabetically, and the rule has no autofix.
+    "sort-keys": "off",
+    // Focused and skipped tests (ported from biome noFocusedTests and noSkippedTests) on every file.
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "describe",
+        "property": "only",
+        "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+      },
+      {
+        "object": "describe",
+        "property": "skip",
+        "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+      },
+      {
+        "object": "it",
+        "property": "only",
+        "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+      },
+      {
+        "object": "it",
+        "property": "skip",
+        "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+      },
+      {
+        "object": "test",
+        "property": "only",
+        "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+      },
+      {
+        "object": "test",
+        "property": "skip",
+        "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      { "name": "fit", "message": "Focused tests are forbidden: a focus marker skips every other test in the run." },
+      {
+        "name": "fdescribe",
+        "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+      },
+      { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+      { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." }
+    ],
     "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "ignoreArrayIndexes": true }],
     "typescript/explicit-function-return-type": [
       "error",
@@ -87,6 +155,275 @@
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }]
   },
   "overrides": [
+    // Hermetic unit tests (contract C21), ported from biome.json: the Biome GritQL plugin becomes a selector.
+    {
+      "files": [
+        "src/**/*.unit.test.ts",
+        "src/**/*.unit.test.tsx",
+        "scripts/**/*.unit.test.ts",
+        "tests/bdd/**/*.ts",
+        "tests/bdd/**/*.tsx",
+        "src/test/**"
+      ],
+      "rules": {
+        "import/no-nodejs-modules": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node:fs",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:fs/promises",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:child_process",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:net",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:http",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:https",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:os",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "fs",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "fs/promises",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "child_process",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "net",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "http",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "https",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "os",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fit",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "name": "fdescribe",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "name": "xit",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "name": "xdescribe",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "name": "fetch",
+            "message": "Hermetic unit test: no network. Inject a seam."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Hermetic unit test: no network. Inject a seam."
+          },
+          {
+            "name": "WebSocket",
+            "message": "Hermetic unit test: no network. Inject a seam."
+          },
+          {
+            "name": "setTimeout",
+            "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()."
+          },
+          {
+            "name": "setInterval",
+            "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "describe",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "describe",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "it",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "it",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "test",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "test",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "process",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "performance",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          },
+          {
+            "property": "randomUUID",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          },
+          {
+            "property": "getRandomValues",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          }
+        ]
+      }
+    },
+    // Step bindings may call process.cwd to locate their committed feature file; nothing else on process is allowed.
+    {
+      "files": ["tests/bdd/**/*.steps.ts"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "describe",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "describe",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "it",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "it",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "test",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "test",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "process",
+            "property": "env",
+            "message": "Hermetic unit test: no process state (env, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "argv",
+            "message": "Hermetic unit test: no process state (env, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "exit",
+            "message": "Hermetic unit test: no process state (env, argv, exit). Inject the value."
+          },
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "performance",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          },
+          {
+            "property": "randomUUID",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          },
+          {
+            "property": "getRandomValues",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          }
+        ]
+      }
+    },
+    // (c) The integration suite runs under node against the real build output: it reads files, runs the static server, and reads the gate environment.
+    {
+      "files": ["tests/integration/**"],
+      "rules": {
+        "import/no-nodejs-modules": "off",
+        "node/no-sync": "off",
+        "node/no-process-env": "off"
+      }
+    },
+    // (b) The gate scripts are command-line tools that print their findings.
+    {
+      "files": ["scripts/**"],
+      "rules": {
+        "eslint/no-console": "off"
+      }
+    },
     {
       // (e) a typed rule beyond the recommended typed set, on untyped JavaScript, where tsc checkJs owns types.
       "files": ["**/*.{js,mjs,cjs}"],
@@ -134,5 +471,18 @@
       }
     }
   ],
-  "ignorePatterns": ["node_modules/**", "worktrees/**", "local-tmp/**", "specs/fixtures/**"]
+  "ignorePatterns": [
+    "node_modules/**",
+    "worktrees/**",
+    "local-tmp/**",
+    "specs/fixtures/**",
+    ".output/**",
+    "coverage/**",
+    "dist/**",
+    "playwright-report/**",
+    "test-results/**",
+    ".features-gen/**",
+    "e2e/.features-gen/**",
+    "src/routeTree.gen.ts"
+  ]
 }

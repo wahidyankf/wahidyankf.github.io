@@ -37,11 +37,11 @@ Then("the page scrolls past Highlights into the matching entries", async ({ page
       .filter({ hasText: /^TypeScript$/ })
       .first(),
   ).toBeVisible();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 // @scenario specs/behaviours/cv.feature: CV offers a downloadable PDF
-Then('a "Download CV \\(PDF\\)" link pointing at the generated PDF is visible', async ({ page }) => {
+Then(String.raw`a "Download CV \(PDF\)" link pointing at the generated PDF is visible`, async ({ page }) => {
   const downloadLink = page.getByRole("link", {
     name: /Download CV \(PDF\)/,
   });

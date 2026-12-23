@@ -24,7 +24,7 @@ export default defineConfig({
     tanstackStart({
       // Unit tests live beside the routes they cover; the route scanner would
       // otherwise warn that they export no Route.
-      router: { routeFileIgnorePattern: "\\.unit\\.test\\." },
+      router: { routeFileIgnorePattern: String.raw`\.unit\.test\.` },
       prerender: {
         enabled: true,
         crawlLinks: true,

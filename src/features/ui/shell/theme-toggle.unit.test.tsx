@@ -47,6 +47,6 @@ describe("ThemeToggle", () => {
     const button = screen.getByRole("button", {
       name: "Switch to light theme",
     });
-    expect(Array.from(button.classList)).toContain("custom-btn-class");
+    expect([...button.classList]).toContain("custom-btn-class");
   });
 });

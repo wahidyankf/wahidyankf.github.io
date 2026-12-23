@@ -7,13 +7,13 @@ describe("sitemap.xml server route", () => {
     const handlers = Route.options.server?.handlers;
     const get = typeof handlers === "function" ? undefined : handlers?.GET;
     if (typeof get !== "function") {
-      throw new Error("Route /sitemap.xml exports no GET handler.");
+      throw new TypeError("Route /sitemap.xml exports no GET handler.");
     }
     const response = await get({
       request: new Request("https://wahidyankf.com/sitemap.xml"),
     } as never);
     if (!(response instanceof Response)) {
-      throw new Error("Route /sitemap.xml did not return a response.");
+      throw new TypeError("Route /sitemap.xml did not return a response.");
     }
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("application/xml; charset=utf-8");

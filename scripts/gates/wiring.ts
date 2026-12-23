@@ -1,8 +1,10 @@
 // The wiring rules of the test and gate contract (W01, W02, W04, W05, W07, W08, W09). Pure: the caller reads the
 // registry, the hook files, and the workflow files, and passes their text in.
 
-import { entriesOn, isLocalSurface, LOCAL_SURFACES, type GateEntry, type Registry } from "./registry.ts";
-import { rawHookCommands, runnerCalls, unsafeStep, workflowJobs, workflowSteps, type RunnerCall } from "./scan.ts";
+import { entriesOn, isLocalSurface, LOCAL_SURFACES } from "./registry.ts";
+import type { GateEntry, Registry } from "./registry.ts";
+import { rawHookCommands, runnerCalls, unsafeStep, workflowJobs, workflowSteps } from "./scan.ts";
+import type { RunnerCall } from "./scan.ts";
 
 export type WiringRule = "W01" | "W02" | "W04" | "W05" | "W07" | "W08" | "W09";
 
@@ -87,8 +89,8 @@ function uncalledSurfaces(registry: Registry, callers: readonly Caller[]): Findi
 }
 
 function missingHookFiles(registry: Registry, hooks: Readonly<Record<string, string>>): Finding[] {
-  const names = Object.keys(hooks).map(basename);
-  return LOCAL_SURFACES.filter((surface) => entriesOn(registry, surface).length > 0 && !names.includes(surface)).map(
+  const names = new Set(Object.keys(hooks).map(basename));
+  return LOCAL_SURFACES.filter((surface) => entriesOn(registry, surface).length > 0 && !names.has(surface)).map(
     (surface) =>
       finding("W04", {
         id: "",
@@ -107,10 +109,9 @@ function unsafeSteps(steps: readonly Step[]): Finding[] {
         id: "",
         surface: step.calls[0].surface,
         path: step.path,
-        message:
-          'step in job "' +
-          step.job +
-          '" calls the runner but cannot fail (continue-on-error, "|| true", "|| :", or "set +e")',
+        message: `step in job "${
+          step.job
+        }" calls the runner but cannot fail (continue-on-error, "|| true", "|| :", or "set +e")`,
       }),
     );
 }
@@ -158,15 +159,15 @@ function pullRequestSelection(
         .filter((step) => step.calls.some((call) => call.surface === "pull-request" && call.entry === entry.id))
         .map((step) => `${step.path}#${step.job}`),
     );
-    if (jobs.size === 1) return [];
+    if (jobs.size === 1) {
+      return [];
+    }
     const message =
       jobs.size === 0
         ? notRun(entry, workflows)
-        : 'pull-request entry "' +
-          entry.id +
-          '" is run by ' +
-          jobs.size +
-          " workflow jobs through --entry; exactly one is required";
+        : `pull-request entry "${entry.id}" is run by ${
+            jobs.size
+          } workflow jobs through --entry; exactly one is required`;
     return [finding("W08", { id: entry.id, surface: "pull-request", path: "", message })];
   });
 }
@@ -176,7 +177,9 @@ function aggregateNeeds(workflows: Readonly<Record<string, string>>): Finding[] 
   return Object.entries(workflows).flatMap(([path, text]) => {
     const jobs = workflowJobs(text);
     const aggregate = jobs.find((job) => job.name === AGGREGATE_JOB);
-    if (aggregate === undefined) return [];
+    if (aggregate === undefined) {
+      return [];
+    }
     return jobs
       .filter((job) => job.name !== AGGREGATE_JOB && !aggregate.needs.includes(job.name))
       .map((job) =>
@@ -195,11 +198,5 @@ function notRun(entry: GateEntry, workflows: Readonly<Record<string, string>>): 
   if (raw === undefined) {
     return `pull-request entry "${entry.id}" is not run by any workflow job through the runner's --entry selector`;
   }
-  return (
-    'pull-request entry "' +
-    entry.id +
-    '" runs as a raw command in ' +
-    raw +
-    ", not through the runner's --entry selector"
-  );
+  return `pull-request entry "${entry.id}" runs as a raw command in ${raw}, not through the runner's --entry selector`;
 }

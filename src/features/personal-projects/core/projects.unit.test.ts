@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { projects, filterProjects, type Project } from "./projects";
+import { projects, filterProjects } from "./projects";
+import type { Project } from "./projects";
 
 // `filterProjects` is a thin wrapper over the generic `filterItems`, and its
 // value is entirely in which fields it names as searchable. These tests assert

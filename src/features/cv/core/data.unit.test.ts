@@ -6,8 +6,8 @@ import {
   formatDuration,
   calculateTotalDuration,
   getTopSkillsLastFiveYears,
-  type CVEntry,
 } from "./data";
+import type { CVEntry } from "./data";
 
 // Every test runs against one fixed clock, so the "Present" end dates the module reads are deterministic.
 const FIXED_NOW = new Date(2026, 10, 28, 12);

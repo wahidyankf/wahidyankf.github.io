@@ -2,9 +2,12 @@
 // argument, so the whole dispatch is testable without a filesystem, a process, or a clock. scripts/gate.ts is the
 // only module that supplies real ports.
 
-import { expandArgv, parsePushUpdates, pushRanges, type Result } from "./dispatch.ts";
-import { entriesOn, type Registry } from "./registry.ts";
-import { checkWiring, type Finding } from "./wiring.ts";
+import { expandArgv, parsePushUpdates, pushRanges } from "./dispatch.ts";
+import type { Result } from "./dispatch.ts";
+import { entriesOn } from "./registry.ts";
+import type { Registry } from "./registry.ts";
+import { checkWiring } from "./wiring.ts";
+import type { Finding } from "./wiring.ts";
 
 export type Env = Readonly<Record<string, string | undefined>>;
 
@@ -20,18 +23,18 @@ export interface Ports {
   readonly err: (line: string) => void;
 }
 
-type RunCommand = {
+interface RunCommand {
   readonly kind: "run";
   readonly surface: string;
   readonly entry: string | undefined;
   readonly messageFile: string | undefined;
-};
-type WiringCommand = {
+}
+interface WiringCommand {
   readonly kind: "wiring";
   readonly registryFile: string | undefined;
   readonly hooksDir: string;
   readonly workflowsDir: string;
-};
+}
 export type Command = RunCommand | WiringCommand | { readonly kind: "list" };
 
 const USAGE =
@@ -45,14 +48,20 @@ const OPTIONS: Readonly<Record<string, readonly string[]>> = {
 
 export function parseCommand(args: readonly string[]): Result<Command> {
   const [name = "", ...rest] = args;
-  if (!Object.hasOwn(OPTIONS, name)) return { ok: false, error: USAGE };
+  if (!Object.hasOwn(OPTIONS, name)) {
+    return { ok: false, error: USAGE };
+  }
   const flags = parseFlags(rest, OPTIONS[name]);
-  if (!flags.ok) return flags;
+  if (!flags.ok) {
+    return flags;
+  }
   const values = flags.value;
   switch (name) {
     case "run": {
       const surface = values["--surface"];
-      if (surface === undefined) return { ok: false, error: "run needs --surface" };
+      if (surface === undefined) {
+        return { ok: false, error: "run needs --surface" };
+      }
       const command: RunCommand = {
         kind: "run",
         surface,
@@ -70,8 +79,9 @@ export function parseCommand(args: readonly string[]): Result<Command> {
       };
       return { ok: true, value: command };
     }
-    default:
+    default: {
       return { ok: true, value: { kind: "list" } };
+    }
   }
 }
 
@@ -80,8 +90,12 @@ function parseFlags(args: readonly string[], allowed: readonly string[]): Result
   for (let i = 0; i < args.length; i += 2) {
     const flag = args[i];
     const value = args[i + 1];
-    if (!allowed.includes(flag)) return { ok: false, error: `unknown option ${flag}` };
-    if (value === undefined) return { ok: false, error: `${flag} needs a value` };
+    if (!allowed.includes(flag)) {
+      return { ok: false, error: `unknown option ${flag}` };
+    }
+    if (value === undefined) {
+      return { ok: false, error: `${flag} needs a value` };
+    }
     values[flag] = value;
   }
   return { ok: true, value: values };
@@ -94,8 +108,12 @@ export async function main(args: readonly string[], ports: Ports): Promise<numbe
     return 2;
   }
   const command = parsed.value;
-  if (command.kind === "list") return list(await ports.loadRegistry(undefined), ports);
-  if (command.kind === "wiring") return wiring(command, ports);
+  if (command.kind === "list") {
+    return list(await ports.loadRegistry(undefined), ports);
+  }
+  if (command.kind === "wiring") {
+    return wiring(command, ports);
+  }
   return run(command, ports);
 }
 
@@ -117,7 +135,9 @@ async function wiring(command: WiringCommand, ports: Ports): Promise<number> {
     ports.out("wiring: clean");
     return 0;
   }
-  for (const found of findings) ports.out(formatFinding(found));
+  for (const found of findings) {
+    ports.out(formatFinding(found));
+  }
   return 1;
 }
 
@@ -169,7 +189,9 @@ async function run(command: RunCommand, ports: Ports): Promise<number> {
         return 2;
       }
       const code = await ports.spawn(argv.value, env);
-      if (code !== 0) return code;
+      if (code !== 0) {
+        return code;
+      }
     }
   }
   return 0;
@@ -178,12 +200,18 @@ async function run(command: RunCommand, ports: Ports): Promise<number> {
 // One environment per run. A pre-push runs once per pushed range, each with its declared range in the environment.
 async function surfaceEnvironments(command: RunCommand, ports: Ports): Promise<Result<Env[]>> {
   const base: Env = { ...ports.env, RHINO_GATE_SURFACE: command.surface, MESSAGE_FILE: command.messageFile };
-  if (command.surface !== "pre-push") return { ok: true, value: [base] };
+  if (command.surface !== "pre-push") {
+    return { ok: true, value: [base] };
+  }
   const updates = parsePushUpdates(await ports.readStdin());
-  if (!updates.ok) return { ok: false, error: updates.error };
+  if (!updates.ok) {
+    return { ok: false, error: updates.error };
+  }
   const fallback = await ports.resolveCommit("refs/remotes/origin/main");
   const ranges = pushRanges(updates.value, fallback);
-  if (!ranges.ok) return { ok: false, error: ranges.error };
+  if (!ranges.ok) {
+    return { ok: false, error: ranges.error };
+  }
   return {
     ok: true,
     value: ranges.value.map((range) => ({ ...base, PUBLIC_SAFETY_BASE: range.base, PUBLIC_SAFETY_HEAD: range.head })),

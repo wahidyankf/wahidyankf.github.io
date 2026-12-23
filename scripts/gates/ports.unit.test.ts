@@ -1,7 +1,8 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
 import { registry as realRegistry } from "./registry.ts";
-import { createPorts, type GateSystem } from "./ports.ts";
+import { createPorts } from "./ports.ts";
+import type { GateSystem } from "./ports.ts";
 
 // Every primitive is a fake: no test reads a file, starts a process, asks Git anything, or imports a real registry.
 function fakeSystem(overrides: Partial<GateSystem> = {}): GateSystem & { child: EventEmitter } {
@@ -43,13 +44,21 @@ describe("createPorts", () => {
 
   it("lists nothing for a directory that does not exist", async () => {
     const missing = Object.assign(new Error("no such directory"), { code: "ENOENT" });
-    const system = fakeSystem({ readdir: vi.fn(async () => Promise.reject(missing)) });
+    const system = fakeSystem({
+      readdir: vi.fn(async () => {
+        throw missing;
+      }),
+    });
     await expect(createPorts(system).listFiles("absent")).resolves.toEqual([]);
   });
 
   it("rethrows any other directory failure", async () => {
     const denied = Object.assign(new Error("permission denied"), { code: "EACCES" });
-    const system = fakeSystem({ readdir: vi.fn(async () => Promise.reject(denied)) });
+    const system = fakeSystem({
+      readdir: vi.fn(async () => {
+        throw denied;
+      }),
+    });
     await expect(createPorts(system).listFiles("locked")).rejects.toThrow("permission denied");
   });
 

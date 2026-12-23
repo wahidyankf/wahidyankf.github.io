@@ -9,12 +9,14 @@ import { fileURLToPath } from "node:url";
 
 const guard = new URL("../lib/agent-secret-guard.mjs", import.meta.url);
 // The spaces that Pi's tools read as a plain space.
-const spaces = /[\u{a0}\u{2000}-\u{200a}\u{202f}\u{205f}\u{3000}]/gu;
+const spaces = /[\u{A0}\u{2000}-\u{200A}\u{202F}\u{205F}\u{3000}]/gu;
 
-// opened rewrites a path as Pi's tools do before they open it, so the classification judges the same file.
+// Opened rewrites a path as Pi's tools do before they open it, so the classification judges the same file.
 function opened(path) {
-  const plain = path.replace(spaces, " ").replace(/^@/, "");
-  if (plain === "~" || plain.startsWith("~/")) return join(homedir(), plain.slice(2));
+  const plain = path.replaceAll(spaces, " ").replace(/^@/, "");
+  if (plain === "~" || plain.startsWith("~/")) {
+    return join(homedir(), plain.slice(2));
+  }
   return plain.startsWith("file://") ? fileURLToPath(plain) : plain;
 }
 
@@ -31,16 +33,17 @@ const declared = new Map([
   ["ls", ["path", "limit"]],
 ]);
 
-// refusal is why the extension itself refuses a call, or "". grep runs only without an including glob; a glob that
+// Refusal is why the extension itself refuses a call, or "". grep runs only without an including glob; a glob that
 // starts with ! only excludes.
 function refusal(tool, input) {
   const known = declared.get(tool);
   const extra = known ? Object.keys(input).filter((name) => !known.includes(name)) : [];
-  if (extra.length)
+  if (extra.length > 0) {
     return (
       `Repository policy refuses arguments that Pi's ${tool} tool does not declare: ${extra.join(", ")}. ` +
       "Remove them."
     );
+  }
   const { glob } = input;
   const excludes = glob === undefined || (typeof glob === "string" && (glob === "" || glob.startsWith("!")));
   return tool === "grep" && !excludes
@@ -49,7 +52,7 @@ function refusal(tool, input) {
     : "";
 }
 
-// judge resolves with why the repository classification refuses the call, or "" when it may run. The classification is
+// Judge resolves with why the repository classification refuses the call, or "" when it may run. The classification is
 // loaded for each call, so that a missing or broken file refuses instead of leaving Pi without a guard.
 async function judge(cwd, tool, input) {
   try {
@@ -57,7 +60,9 @@ async function judge(cwd, tool, input) {
     const root = realpathSync(fileURLToPath(new URL("../../", guard)));
     const policy = JSON.parse(readFileSync(new URL("../../.agents/agent-policy.json", guard), "utf8"));
     const judged = { ...input };
-    if (typeof judged.path === "string") judged.path = resolve(cwd, opened(judged.path));
+    if (typeof judged.path === "string") {
+      judged.path = resolve(cwd, opened(judged.path));
+    }
     const name = tool === "bash" || tool === "powershell" ? "Bash" : tool;
     const result = decide({ tool_name: name, tool_input: judged }, policy, root);
     return result?.hookSpecificOutput.permissionDecisionReason ?? "";

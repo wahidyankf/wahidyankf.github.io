@@ -5,11 +5,11 @@ const { When, Then } = createBdd();
 const publicPortfolioPages = ["/", "/cv", "/personal-projects"];
 const publicPortfolioRoutes = [...publicPortfolioPages, "/robots.txt", "/sitemap.xml"];
 
-let publicPortfolioPageResponses: Array<{
+let publicPortfolioPageResponses: {
   contentType: string | null;
   pathname: string;
   status: number;
-}> = [];
+}[] = [];
 let robotsText = "";
 let sitemapText = "";
 

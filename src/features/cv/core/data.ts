@@ -1,4 +1,4 @@
-export type CVEntry = {
+export interface CVEntry {
   type: "about" | "work" | "education" | "honor" | "certification" | "language";
   title: string;
   organization: string;
@@ -12,7 +12,7 @@ export type CVEntry = {
   programmingLanguages?: string[];
   frameworks?: string[];
   aiSkills?: string[];
-};
+}
 
 export const cvData: CVEntry[] = [
   {
@@ -432,7 +432,7 @@ export const parseDate = (dateString: string): Date => {
   if (monthIndex === -1) {
     throw new Error(`Invalid month: ${month}`);
   }
-  return new Date(parseInt(year, 10), monthIndex);
+  return new Date(Number.parseInt(year, 10), monthIndex);
 };
 
 export const calculateDuration = (period: string): number => {
@@ -451,7 +451,9 @@ export const calculateDuration = (period: string): number => {
 const toMonthIndex = (date: Date): number => date.getFullYear() * 12 + date.getMonth();
 
 export const calculateTotalDuration = (periods: { start: Date; end: Date }[]): number => {
-  if (periods.length === 0) return 0;
+  if (periods.length === 0) {
+    return 0;
+  }
 
   // Each period is an inclusive [startMonth, endMonth] range. Merge the ranges
   // before counting: adding each period's own inclusive length would count a
@@ -464,7 +466,9 @@ export const calculateTotalDuration = (periods: { start: Date; end: Date }[]): n
     .filter((range) => range.end >= range.start)
     .sort((a, b) => a.start - b.start);
 
-  if (ranges.length === 0) return 0;
+  if (ranges.length === 0) {
+    return 0;
+  }
 
   let totalMonths = 0;
   let spanStart = ranges[0].start;
@@ -492,24 +496,26 @@ export const formatDuration = (months: number): string => {
     return `${years} year${years > 1 ? "s" : ""} ${remainingMonths} month${remainingMonths > 1 ? "s" : ""}`;
   } else if (years > 0) {
     return `${years} year${years > 1 ? "s" : ""}`;
-  } else {
-    return `${remainingMonths} month${remainingMonths > 1 ? "s" : ""}`;
   }
+  return `${remainingMonths} month${remainingMonths > 1 ? "s" : ""}`;
 };
 
-type SkillTotal = { name: string; duration: number };
+interface SkillTotal {
+  name: string;
+  duration: number;
+}
 
 // A dated engagement — a CV work entry or a personal project — that can carry
 // skills, programming languages, and/or frameworks into the shared rollup.
 // Structural typing lets callers pass CVEntry[] or Project[] (or a mix)
 // without this module importing either feature's concrete type.
-export type SkillSource = {
+export interface SkillSource {
   period: string;
   skills?: string[];
   programmingLanguages?: string[];
   frameworks?: string[];
   aiSkills?: string[];
-};
+}
 
 /**
  * Aggregates one facet (skills, languages, or frameworks) across every dated
@@ -529,18 +535,21 @@ const topItemsLastFiveYears = (
   const fiveYearsAgo = new Date();
   fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
 
-  const itemInfo: {
-    [key: string]: {
+  const itemInfo: Record<
+    string,
+    {
       usedInWindow: boolean;
       periods: { start: Date; end: Date }[];
-    };
-  } = {};
+    }
+  > = {};
 
   data
-    .filter((entry) => !!entry.period)
+    .filter((entry) => Boolean(entry.period))
     .forEach((entry) => {
       const [startStr, endStr] = entry.period.split(" - ");
-      if (!startStr || !endStr) return;
+      if (!startStr || !endStr) {
+        return;
+      }
       const start = parseDate(startStr);
       const end = endStr === "Present" ? new Date() : parseDate(endStr);
 

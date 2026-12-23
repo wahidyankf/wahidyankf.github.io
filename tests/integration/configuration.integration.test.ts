@@ -1,4 +1,5 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -7,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
 
-const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const workspaceRoot = path.resolve(import.meta.dirname, "../..");
 const tsx = path.join(workspaceRoot, "node_modules/.bin/tsx");
 const runOnPort = path.join(workspaceRoot, "scripts/run-on-port.ts");
 const localBinaries = path.join(workspaceRoot, "node_modules/.bin");
@@ -16,7 +17,7 @@ const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/
 const tmpDirs: string[] = [];
 const servers: ChildProcess[] = [];
 
-function freePort(): Promise<number> {
+async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const probe = createServer();
     probe.once("error", reject);
@@ -26,7 +27,9 @@ function freePort(): Promise<number> {
         reject(new Error("the probe did not receive a TCP port"));
         return;
       }
-      probe.close(() => resolve(address.port));
+      probe.close(() => {
+        resolve(address.port);
+      });
     });
   });
 }
@@ -71,13 +74,15 @@ function startStaticServer(cwd: string, env: NodeJS.ProcessEnv): void {
   servers.push(server);
 }
 
-function stopStaticServer(server: ChildProcess): Promise<void> {
+async function stopStaticServer(server: ChildProcess): Promise<void> {
   return new Promise((resolve) => {
     if (server.pid === undefined || server.exitCode !== null || server.signalCode !== null) {
       resolve();
       return;
     }
-    server.once("exit", () => resolve());
+    server.once("exit", () => {
+      resolve();
+    });
     process.kill(-server.pid, "SIGTERM");
   });
 }

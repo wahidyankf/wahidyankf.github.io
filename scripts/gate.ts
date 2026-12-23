@@ -6,11 +6,12 @@ import { readFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { main } from "./gates/cli.ts";
-import { createPorts, type GateSystem } from "./gates/ports.ts";
+import { createPorts } from "./gates/ports.ts";
+import type { GateSystem } from "./gates/ports.ts";
 
 export const system: GateSystem = {
   env: process.env,
-  importModule: (url) => import(url),
+  importModule: async (url) => import(url),
   readFile,
   readdir,
   readFileSync,

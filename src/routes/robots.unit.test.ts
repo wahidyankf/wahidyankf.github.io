@@ -7,13 +7,13 @@ describe("robots.txt server route", () => {
     const handlers = Route.options.server?.handlers;
     const get = typeof handlers === "function" ? undefined : handlers?.GET;
     if (typeof get !== "function") {
-      throw new Error("Route /robots.txt exports no GET handler.");
+      throw new TypeError("Route /robots.txt exports no GET handler.");
     }
     const response = await get({
       request: new Request("https://wahidyankf.com/robots.txt"),
     } as never);
     if (!(response instanceof Response)) {
-      throw new Error("Route /robots.txt did not return a response.");
+      throw new TypeError("Route /robots.txt did not return a response.");
     }
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");

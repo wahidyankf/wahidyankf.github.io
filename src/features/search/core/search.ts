@@ -9,7 +9,9 @@ export type SearchResult<T> = T[];
  * clearing the box restores the full list instead of emptying it.
  */
 export function filterItems<T>(items: T[], searchTerm: string, keys: (keyof T)[]): T[] {
-  if (!searchTerm) return items;
+  if (!searchTerm) {
+    return items;
+  }
 
   const lowercasedTerm = searchTerm.toLowerCase();
 

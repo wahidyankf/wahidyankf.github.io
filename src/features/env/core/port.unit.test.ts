@@ -8,7 +8,7 @@ describe("resolvePort", () => {
 
   it("accepts the lowest and the highest valid port", () => {
     expect(resolvePort({ WAHIDYANKF_WWW_PORT: "1" }, 3201)).toBe(1);
-    expect(resolvePort({ WAHIDYANKF_WWW_PORT: "65535" }, 3201)).toBe(65535);
+    expect(resolvePort({ WAHIDYANKF_WWW_PORT: "65535" }, 3201)).toBe(65_535);
   });
 
   it("falls back when WAHIDYANKF_WWW_PORT is unset", () => {

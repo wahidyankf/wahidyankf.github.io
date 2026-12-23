@@ -77,6 +77,6 @@ When('a visitor opens the personal projects page and clicks the "TypeScript" ski
 });
 
 // @scenario specs/behaviours/personal-projects.feature: Clicking a skill tag filters the project list
-Then("the URL becomes \\/personal-projects?search=TypeScript", async ({ page }) => {
+Then(String.raw`the URL becomes \/personal-projects?search=TypeScript`, async ({ page }) => {
   await expect(page).toHaveURL(/\/personal-projects\?search=TypeScript/);
 });

@@ -1,19 +1,19 @@
 import type { CVEntry } from "./data";
 
-export type CvPdfSection = {
+export interface CvPdfSection {
   title: string;
   organization: string;
   period: string;
   details: string[];
   meta: string[];
-};
+}
 
-export type CvPdfLanguage = {
+export interface CvPdfLanguage {
   name: string;
   proficiency: string;
-};
+}
 
-export type CvPdfDocumentModel = {
+export interface CvPdfDocumentModel {
   name: string;
   tagline: string;
   contactLine: string;
@@ -22,7 +22,7 @@ export type CvPdfDocumentModel = {
   education: CvPdfSection[];
   honors: CvPdfSection[];
   languages: CvPdfLanguage[];
-};
+}
 
 const CONTACT_LABELS: Record<string, string> = {
   email: "Email",

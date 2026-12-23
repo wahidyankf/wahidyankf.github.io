@@ -63,7 +63,7 @@ function scriptBody(entry: unknown): string | undefined {
   if (typeof entry !== "object" || entry === null) {
     return undefined;
   }
-  const children = (entry as Record<string, unknown>).children;
+  const { children } = entry as Record<string, unknown>;
   return typeof children === "string" ? children : undefined;
 }
 

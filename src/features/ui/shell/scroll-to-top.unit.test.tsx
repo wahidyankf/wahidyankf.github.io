@@ -71,6 +71,6 @@ describe("ScrollToTop", () => {
     fireEvent.scroll(window);
 
     const button = getByRole("button");
-    expect(Array.from(button.classList)).toContain("custom-btn");
+    expect([...button.classList]).toContain("custom-btn");
   });
 });

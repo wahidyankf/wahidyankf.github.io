@@ -33,7 +33,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   });
 
   Scenario("Desktop viewport shows a fixed left sidebar", ({ When, Then, And }) => {
-    // jsdom does not evaluate CSS media queries, so viewport-conditional
+    // Jsdom does not evaluate CSS media queries, so viewport-conditional
     // visibility is approximated structurally: Navigation renders both the
     // desktop sidebar and the mobile tab bar unconditionally and relies on
     // Tailwind's `lg:` breakpoint classes to show/hide each at runtime. We
@@ -156,7 +156,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       render(React.createElement(CvContent));
     });
 
-    // jsdom lays nothing out, so the fit is approximated structurally: an
+    // Jsdom lays nothing out, so the fit is approximated structurally: an
     // unbroken string such as a credential ID can only stay inside a narrow
     // viewport when the CV's main region lets long words wrap.
     // @scenario specs/behaviours/responsive.feature: The CV page reflows without horizontal scrolling on a mobile viewport

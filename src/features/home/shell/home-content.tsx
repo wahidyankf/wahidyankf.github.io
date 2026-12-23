@@ -20,15 +20,15 @@ import { SearchComponent, HighlightText } from "@/features/ui/shell";
 import { GithubIcon, LinkedinIcon } from "@/features/ui/shell/brand-icons";
 import { parseMarkdownLinks } from "@/features/cv/shell/markdown";
 
-export type Portfolio = {
+export interface Portfolio {
   aboutMe: string[];
   links: Record<string, string>;
-};
+}
 
-export type FeaturedSkill = {
+export interface FeaturedSkill {
   name: string;
   duration: number;
-};
+}
 
 /**
  * Renders the landing page from the same CV record the CV page reads, reduced
@@ -85,7 +85,9 @@ export function HomeContent() {
 
     syncSearchTerm();
     window.addEventListener("popstate", syncSearchTerm);
-    return () => window.removeEventListener("popstate", syncSearchTerm);
+    return () => {
+      window.removeEventListener("popstate", syncSearchTerm);
+    };
   }, []);
 
   const updateURL = (term: string) => {
@@ -149,7 +151,9 @@ export function HomeContent() {
                     <button
                       type="button"
                       key={name}
-                      onClick={() => handleItemClick(name)}
+                      onClick={() => {
+                        handleItemClick(name);
+                      }}
                       className="group flex items-center bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
                     >
                       <Sparkles className="mr-2 h-4 w-4 text-yellow-400" />
@@ -172,7 +176,9 @@ export function HomeContent() {
                   <button
                     type="button"
                     key={name}
-                    onClick={() => handleItemClick(name)}
+                    onClick={() => {
+                      handleItemClick(name);
+                    }}
                     className="group flex items-center bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
                   >
                     <Star className="mr-2 h-4 w-4 text-yellow-400" />
@@ -196,7 +202,9 @@ export function HomeContent() {
                   <button
                     type="button"
                     key={name}
-                    onClick={() => handleItemClick(name)}
+                    onClick={() => {
+                      handleItemClick(name);
+                    }}
                     className="group flex items-center bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
                   >
                     <Code className="mr-2 h-4 w-4 text-yellow-400" />
@@ -217,7 +225,9 @@ export function HomeContent() {
                   <button
                     type="button"
                     key={name}
-                    onClick={() => handleItemClick(name)}
+                    onClick={() => {
+                      handleItemClick(name);
+                    }}
                     className="group flex items-center bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
                   >
                     <Package className="mr-2 h-4 w-4 text-yellow-400" />

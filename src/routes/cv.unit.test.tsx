@@ -34,7 +34,9 @@ vi.mock("@/features/ui/shell", () => ({
     <input
       data-testid="search-component"
       value={searchTerm}
-      onChange={(e) => setSearchTerm(e.target.value)}
+      onChange={(e) => {
+        setSearchTerm(e.target.value);
+      }}
       placeholder={placeholder}
     />
   ),

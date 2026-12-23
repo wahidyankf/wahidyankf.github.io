@@ -10,7 +10,9 @@ function fakeFs(files: Record<string, string>) {
     existsSync: vi.fn((path: string) => path in files),
     readFileSync: vi.fn((path: string) => {
       const text = files[path];
-      if (text === undefined) throw new Error(`ENOENT: ${path}`);
+      if (text === undefined) {
+        throw new Error(`ENOENT: ${path}`);
+      }
       return text;
     }),
   };

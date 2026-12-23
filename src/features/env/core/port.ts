@@ -9,5 +9,5 @@ export function resolvePort(env: Readonly<Record<string, string | undefined>>, f
     return fallback;
   }
   const port = Number(raw);
-  return port >= 1 && port <= 65535 ? port : fallback;
+  return port >= 1 && port <= 65_535 ? port : fallback;
 }

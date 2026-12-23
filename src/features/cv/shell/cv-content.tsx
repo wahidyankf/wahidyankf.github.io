@@ -21,7 +21,6 @@ import { GithubIcon, LinkedinIcon } from "@/features/ui/shell/brand-icons";
 import { useState, useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
 import {
-  type CVEntry,
   cvData,
   parseDate,
   calculateDuration,
@@ -32,12 +31,16 @@ import {
   getTopFrameworksLastFiveYears,
   getTopAISkillsLastFiveYears,
 } from "@/features/cv/core/data";
+import type { CVEntry } from "@/features/cv/core/data";
 import { projects } from "@/features/personal-projects/core/projects";
 import { SearchComponent, HighlightText } from "@/features/ui/shell";
 import { parseMarkdownLinks } from "@/features/cv/shell/markdown";
 
 // Update the type definition for topSkills, topLanguages, and topFrameworks
-type TopItem = { name: string; duration: number };
+interface TopItem {
+  name: string;
+  duration: number;
+}
 
 // Add this new component
 const ClickableItem = ({
@@ -57,7 +60,9 @@ const ClickableItem = ({
 }) => (
   <button
     type="button"
-    onClick={() => handleItemClick(name)}
+    onClick={() => {
+      handleItemClick(name);
+    }}
     className="group flex w-full items-center justify-between bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
   >
     <div className="flex items-center">
@@ -375,32 +380,30 @@ const CVSection = ({
   topLanguages?: TopItem[];
   topFrameworks?: TopItem[];
   handleItemClick: (item: string) => void;
-}) => {
-  return (
-    <div className="mb-8">
-      <StickyHeader>
-        <h2 className="flex items-center text-xl text-yellow-400 sm:text-2xl md:text-3xl">
-          {icon}
-          <span className="ml-2">
-            <HighlightText text={title} searchTerm={searchTerm} />
-          </span>
-        </h2>
-      </StickyHeader>
-      {entries.map((entry) => (
-        <CVEntryComponent
-          key={`${entry.type}-${entry.organization}-${entry.period}-${entry.title}`}
-          entry={entry}
-          searchTerm={searchTerm}
-          topAISkills={topAISkills}
-          topSkills={topSkills}
-          topLanguages={topLanguages}
-          topFrameworks={topFrameworks}
-          handleItemClick={handleItemClick}
-        />
-      ))}
-    </div>
-  );
-};
+}) => (
+  <div className="mb-8">
+    <StickyHeader>
+      <h2 className="flex items-center text-xl text-yellow-400 sm:text-2xl md:text-3xl">
+        {icon}
+        <span className="ml-2">
+          <HighlightText text={title} searchTerm={searchTerm} />
+        </span>
+      </h2>
+    </StickyHeader>
+    {entries.map((entry) => (
+      <CVEntryComponent
+        key={`${entry.type}-${entry.organization}-${entry.period}-${entry.title}`}
+        entry={entry}
+        searchTerm={searchTerm}
+        topAISkills={topAISkills}
+        topSkills={topSkills}
+        topLanguages={topLanguages}
+        topFrameworks={topFrameworks}
+        handleItemClick={handleItemClick}
+      />
+    ))}
+  </div>
+);
 
 const isWithinLastFiveYears = (endDate: string): boolean => {
   const date = endDate === "Present" ? new Date() : parseDate(endDate);
@@ -422,18 +425,15 @@ const WorkExperienceSection = ({
   setShowRecentOnly: (value: boolean) => void;
   handleItemClick: (item: string) => void;
 }) => {
-  const groupedEntries = entries.reduce(
-    (acc, entry) => {
-      let bucket = acc[entry.organization];
-      if (!bucket) {
-        bucket = [];
-        acc[entry.organization] = bucket;
-      }
-      bucket.push(entry);
-      return acc;
-    },
-    {} as Record<string, CVEntry[]>,
-  );
+  const groupedEntries = entries.reduce<Record<string, CVEntry[]>>((acc, entry) => {
+    let bucket = acc[entry.organization];
+    if (!bucket) {
+      bucket = [];
+      acc[entry.organization] = bucket;
+    }
+    bucket.push(entry);
+    return acc;
+  }, {});
 
   // Sort entries within each organization by date (most recent first)
   Object.values(groupedEntries).forEach((orgEntries) => {
@@ -452,18 +452,15 @@ const WorkExperienceSection = ({
   });
 
   // Calculate total duration for each organization and overall
-  const organizationDurations = sortedOrganizations.reduce(
-    (acc, org) => {
-      const periods = groupedEntries[org].map((entry) => ({
-        start: parseDate(entry.period.split(" - ")[0]),
-        end: entry.period.split(" - ")[1] === "Present" ? new Date() : parseDate(entry.period.split(" - ")[1]),
-      }));
-      const totalMonths = calculateTotalDuration(periods);
-      acc[org] = formatDuration(totalMonths);
-      return acc;
-    },
-    {} as Record<string, string>,
-  );
+  const organizationDurations = sortedOrganizations.reduce<Record<string, string>>((acc, org) => {
+    const periods = groupedEntries[org].map((entry) => ({
+      start: parseDate(entry.period.split(" - ")[0]),
+      end: entry.period.split(" - ")[1] === "Present" ? new Date() : parseDate(entry.period.split(" - ")[1]),
+    }));
+    const totalMonths = calculateTotalDuration(periods);
+    acc[org] = formatDuration(totalMonths);
+    return acc;
+  }, {});
 
   const allPeriods = entries.map((entry) => ({
     start: parseDate(entry.period.split(" - ")[0]),
@@ -490,7 +487,9 @@ const WorkExperienceSection = ({
             <span className="mr-2 text-sm text-green-300">Show recent only (≤5 years)</span>
             <button
               type="button"
-              onClick={() => setShowRecentOnly(!showRecentOnly)}
+              onClick={() => {
+                setShowRecentOnly(!showRecentOnly);
+              }}
               className="text-yellow-400 transition-colors duration-200 hover:text-green-400"
               aria-label={showRecentOnly ? "Show all work experience" : "Show recent work experience only"}
             >
@@ -550,7 +549,9 @@ export function CvContent() {
 
     syncSearchTerm();
     window.addEventListener("popstate", syncSearchTerm);
-    return () => window.removeEventListener("popstate", syncSearchTerm);
+    return () => {
+      window.removeEventListener("popstate", syncSearchTerm);
+    };
   }, []);
 
   useEffect(() => {

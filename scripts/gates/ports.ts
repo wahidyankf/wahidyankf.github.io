@@ -42,7 +42,7 @@ export interface GateSystem {
   readonly stderr: (line: string) => void;
 }
 
-const defaultRegistry = new URL("./registry.ts", import.meta.url).href;
+const defaultRegistry = new URL("registry.ts", import.meta.url).href;
 
 // A child process receives only the variables that have a value; an unset one is dropped, not passed as "undefined".
 const definedOnly = (env: Env): Record<string, string> =>
@@ -55,14 +55,16 @@ export function createPorts(system: GateSystem): Ports {
       const url = file === undefined ? defaultRegistry : pathToFileURL(resolve(file)).href;
       return (await system.importModule(url)).registry;
     },
-    readText: (path) => system.readFile(path, "utf8"),
+    readText: async (path) => system.readFile(path, "utf8"),
     listFiles: async (dir) => {
       try {
         const entries = await system.readdir(dir, { withFileTypes: true });
         return entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
       } catch (error) {
         // A directory the gate names but the checkout lacks lists as empty; any other failure is the caller's to see.
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+          return [];
+        }
         throw error;
       }
     },
@@ -80,7 +82,7 @@ export function createPorts(system: GateSystem): Ports {
         return undefined;
       }
     },
-    spawn: (argv, env) =>
+    spawn: async (argv, env) =>
       new Promise<number>((done) => {
         const child = system.spawn(argv[0], argv.slice(1), {
           stdio: ["ignore", "inherit", "inherit"],
@@ -90,7 +92,9 @@ export function createPorts(system: GateSystem): Ports {
           system.stderr(`gate: cannot start ${argv[0]}: ${error.message}`);
           done(2);
         });
-        child.on("close", (code) => done(code ?? 2));
+        child.on("close", (code) => {
+          done(code ?? 2);
+        });
       }),
     out: system.stdout,
     err: system.stderr,

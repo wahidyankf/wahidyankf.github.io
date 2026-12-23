@@ -20,7 +20,9 @@ const addSectionHeading = (pdf: PDFKit.PDFDocument, title: string): void => {
 };
 
 const addSections = (pdf: PDFKit.PDFDocument, heading: string, entries: CvPdfSection[]): void => {
-  if (entries.length === 0) return;
+  if (entries.length === 0) {
+    return;
+  }
 
   addSectionHeading(pdf, heading);
   entries.forEach((entry) => {

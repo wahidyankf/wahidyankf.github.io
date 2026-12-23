@@ -52,13 +52,17 @@ export function workflowSteps(text: string): WorkflowStep[] {
   let job = "";
   let step: { indent: number; lines: string[] } | undefined;
   for (const line of text.split(LINE_BREAK)) {
-    if (line.startsWith("#")) continue;
+    if (line.startsWith("#")) {
+      continue;
+    }
     if (/^\S/.test(line)) {
       inJobs = line.startsWith("jobs:");
       step = undefined;
       continue;
     }
-    if (!inJobs) continue;
+    if (!inJobs) {
+      continue;
+    }
     const jobKey = JOB.exec(line);
     if (jobKey) {
       job = jobKey[1];
@@ -71,8 +75,11 @@ export function workflowSteps(text: string): WorkflowStep[] {
       steps.push({ job, lines: step.lines });
       continue;
     }
-    if (step && (line.trim() === "" || indentOf(line) > step.indent)) step.lines.push(line);
-    else step = undefined;
+    if (step && (line.trim() === "" || indentOf(line) > step.indent)) {
+      step.lines.push(line);
+    } else {
+      step = undefined;
+    }
   }
   return steps.map((s) => ({ job: s.job, text: s.lines.join("\n").trimEnd() }));
 }
@@ -84,20 +91,26 @@ export function workflowJobs(text: string): WorkflowJob[] {
   let job: { name: string; needs: string[] } | undefined;
   let inNeedsList = false;
   for (const line of text.split(LINE_BREAK)) {
-    if (line.startsWith("#")) continue;
+    if (line.startsWith("#")) {
+      continue;
+    }
     if (/^\S/.test(line)) {
       inJobs = line.startsWith("jobs:");
       job = undefined;
       continue;
     }
-    if (!inJobs) continue;
+    if (!inJobs) {
+      continue;
+    }
     const jobKey = JOB.exec(line);
     if (jobKey) {
       job = { name: jobKey[1], needs: [] };
       jobs.push(job);
       continue;
     }
-    if (job === undefined) continue;
+    if (job === undefined) {
+      continue;
+    }
     const needs = NEEDS.exec(line);
     if (needs) {
       job.needs.push(...needsValue(needs[1]));
@@ -105,8 +118,11 @@ export function workflowJobs(text: string): WorkflowJob[] {
       continue;
     }
     const item = NEEDS_ITEM.exec(line);
-    if (inNeedsList && item) job.needs.push(...needsValue(item[1]));
-    else if (JOB_KEY.test(line)) inNeedsList = false;
+    if (inNeedsList && item) {
+      job.needs.push(...needsValue(item[1]));
+    } else if (JOB_KEY.test(line)) {
+      inNeedsList = false;
+    }
   }
   return jobs;
 }
@@ -120,7 +136,7 @@ function needsValue(value: string): string[] {
       name
         .replace(/\s+#.*$/, "")
         .trim()
-        .replace(/^["']|["']$/g, ""),
+        .replaceAll(/^["']|["']$/g, ""),
     )
     .filter((name) => name !== "");
 }

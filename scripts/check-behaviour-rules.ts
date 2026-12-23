@@ -4,7 +4,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { type Corpus, type CorpusIO, checkBehaviourRules, type DirEntry, loadCorpus } from "./gates/behaviour-rules.ts";
+import { checkBehaviourRules, loadCorpus } from "./gates/behaviour-rules.ts";
+import type { Corpus, CorpusIO, DirEntry } from "./gates/behaviour-rules.ts";
 
 const USAGE = "usage: check-behaviour-rules.ts [--root <dir>]";
 
@@ -17,8 +18,8 @@ export interface CorpusFileSystem {
 /** Reads the corpus below a root, resolving every relative path against it. */
 export function corpusIoOver(root: string, fileSystem: CorpusFileSystem): CorpusIO {
   return {
-    readText: (path) => fileSystem.readFile(join(root, path), "utf8"),
-    readdir: (dir) => fileSystem.readdir(join(root, dir), { withFileTypes: true }),
+    readText: async (path) => fileSystem.readFile(join(root, path), "utf8"),
+    readdir: async (dir) => fileSystem.readdir(join(root, dir), { withFileTypes: true }),
   };
 }
 
@@ -43,7 +44,9 @@ export async function runCheckBehaviourRules(
   }
   const report = checkBehaviourRules(corpus);
   if (report.findings.length > 0) {
-    for (const finding of report.findings) err(finding);
+    for (const finding of report.findings) {
+      err(finding);
+    }
     return 1;
   }
   const { features, scenarios, proofs } = report;
@@ -53,7 +56,9 @@ export async function runCheckBehaviourRules(
 
 // The root is the value after --root, or the current directory when no argument is given.
 function rootArgument(args: readonly string[]): string | undefined {
-  if (args.length === 0) return ".";
+  if (args.length === 0) {
+    return ".";
+  }
   return args.length === 2 && args[0] === "--root" && args[1] !== "" ? args[1] : undefined;
 }
 

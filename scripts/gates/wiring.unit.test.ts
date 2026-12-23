@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { checkWiring, type Finding, type WiringInput } from "./wiring.ts";
-import { type EntryKind, type GateEntry, type Registry, SURFACES, type Surface } from "./registry.ts";
+import { checkWiring } from "./wiring.ts";
+import type { Finding, WiringInput } from "./wiring.ts";
+import { SURFACES } from "./registry.ts";
+import type { EntryKind, GateEntry, Registry, Surface } from "./registry.ts";
 
 const entry = (
   id: string,

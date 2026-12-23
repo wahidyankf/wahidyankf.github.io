@@ -23,7 +23,7 @@ export interface RunOnPortSystem {
 }
 
 /** Starts the command with the resolved port last, and resolves with the exit code the server should end with. */
-export function runOnPort(args: readonly string[], system: RunOnPortSystem): Promise<number> {
+export async function runOnPort(args: readonly string[], system: RunOnPortSystem): Promise<number> {
   const [fallbackText, command, ...rest] = args;
   const fallback = Number(fallbackText);
   if (command === undefined || !Number.isInteger(fallback)) {
@@ -41,7 +41,9 @@ export function runOnPort(args: readonly string[], system: RunOnPortSystem): Pro
       system.stderr(`run-on-port: cannot start ${command}: ${error.message}`);
       done(2);
     });
-    child.on("exit", (code, signal) => done(code ?? (signal === null ? 0 : 1)));
+    child.on("exit", (code, signal) => {
+      done(code ?? (signal === null ? 0 : 1));
+    });
   });
 }
 

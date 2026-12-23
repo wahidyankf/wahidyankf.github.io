@@ -101,7 +101,9 @@ function validateFeatureShape(path: string, source: string): string[] {
     } else if (/^feature:/iu.test(trimmed)) {
       hasFeature = true;
     } else if (SCENARIO_LINE.test(trimmed)) {
-      if (current !== undefined) findings.push(...missingStepFindings(path, current));
+      if (current !== undefined) {
+        findings.push(...missingStepFindings(path, current));
+      }
       scenarios += 1;
       current = { declaration: trimmed, hasWhen: false, hasThen: false };
     } else if (current !== undefined && /^when /iu.test(trimmed)) {
@@ -110,9 +112,15 @@ function validateFeatureShape(path: string, source: string): string[] {
       current.hasThen = true;
     }
   }
-  if (current !== undefined) findings.push(...missingStepFindings(path, current));
-  if (!hasFeature) findings.push(`${path}: missing Feature: declaration.`);
-  if (scenarios === 0) findings.push(`${path}: feature must contain at least one scenario.`);
+  if (current !== undefined) {
+    findings.push(...missingStepFindings(path, current));
+  }
+  if (!hasFeature) {
+    findings.push(`${path}: missing Feature: declaration.`);
+  }
+  if (scenarios === 0) {
+    findings.push(`${path}: feature must contain at least one scenario.`);
+  }
   return findings;
 }
 
@@ -120,7 +128,9 @@ function validateFeatureShape(path: string, source: string): string[] {
 function forbiddenTagFindings(path: string, source: string): string[] {
   return linesOf(source).flatMap((line, index) => {
     const trimmed = line.trim();
-    if (!trimmed.startsWith("@")) return [];
+    if (!trimmed.startsWith("@")) {
+      return [];
+    }
     return trimmed
       .split(/\s+/u)
       .filter((part) => part.startsWith("@") && FORBIDDEN_TAGS.has(part.slice(1)))
@@ -136,8 +146,12 @@ function inspectReferences(path: string, source: string): References {
   for (const [index, line] of linesOf(source).entries()) {
     const trimmed = line.trim();
     const declared = SCENARIO_NAME.exec(trimmed);
-    if (declared !== null) scenarios.push(declared[1]);
-    if (!trimmed.startsWith("# Exemption(")) continue;
+    if (declared !== null) {
+      scenarios.push(declared[1]);
+    }
+    if (!trimmed.startsWith("# Exemption(")) {
+      continue;
+    }
     const location = `${path}:${index + 1}`;
     const exemption = EXEMPTION.exec(trimmed);
     if (exemption === null) {

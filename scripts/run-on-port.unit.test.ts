@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
-import { runOnPort, type RunOnPortSystem } from "./run-on-port.ts";
+import { runOnPort } from "./run-on-port.ts";
+import type { RunOnPortSystem } from "./run-on-port.ts";
 
 // The child process and the signal source are fakes, so no test starts a server or sends a real signal.
 function fakeSystem(env: Record<string, string | undefined> = {}) {
