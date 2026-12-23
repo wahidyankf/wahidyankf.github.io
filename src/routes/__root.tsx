@@ -75,7 +75,7 @@ export function rootHead(): RootHead {
       { href: "/favicon.png", rel: "apple-touch-icon" },
     ],
     meta: [
-      { charSet: "utf8" },
+      { charSet: "utf-8" },
       { content: "width=device-width, initial-scale=1", name: "viewport" },
       { content: siteMetadata.description, name: "description" },
       { content: siteMetadata.keywords.join(", "), name: "keywords" },

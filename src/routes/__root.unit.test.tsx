@@ -49,6 +49,11 @@ describe("Root route head", () => {
     expect(byName.get("twitter:card")).toBe("summary_large_image");
   });
 
+  it("declares the charset as utf-8, the value the site already serves", () => {
+    const { meta } = rootHead();
+    expect(meta.map((entry) => entryField(entry, "charSet")).filter((value) => value !== undefined)).toEqual(["utf-8"]);
+  });
+
   it("carries no title of its own, because each page declares one", async () => {
     const { meta } = rootHead();
     expect(meta.filter((entry) => entryField(entry, "title") !== undefined)).toEqual([]);
