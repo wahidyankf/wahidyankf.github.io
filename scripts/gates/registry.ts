@@ -10,7 +10,14 @@ export const LOCAL_SURFACES = ["pre-commit", "commit-msg", "pre-push"] as const;
 export type LocalSurface = (typeof LOCAL_SURFACES)[number];
 
 export type EntryKind =
-  "staged-format" | "staged-guard" | "message-lint" | "leak-scan" | "check" | "test" | "build" | "e2e";
+  | "staged-format"
+  | "staged-guard"
+  | "message-lint"
+  | "leak-scan"
+  | "check"
+  | "test"
+  | "build"
+  | "e2e";
 export type EntryScope = "project" | "changed-files" | "global";
 
 export interface GateEntry {
