@@ -3,7 +3,7 @@ import React from "react";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
-import ScrollToTop from "@/features/ui/shell/scroll-to-top";
+import { ScrollToTop } from "@/features/ui/shell/scroll-to-top";
 
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/scroll-to-top.feature"));
 
