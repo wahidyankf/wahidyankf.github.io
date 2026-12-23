@@ -11,13 +11,20 @@ import { filterProjects, projects } from "@/features/personal-projects/core/proj
 const mockPush = vi.fn();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
     useLocation: () => ({ pathname: "/" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) =>
-      React.createElement("a", { href: to, className }, children),
+    Link: ({
+      to,
+      children,
+      className,
+    }: {
+      readonly to: string;
+      readonly children: string;
+      readonly className?: string;
+    }) => React.createElement("a", { href: to, className }, children),
   };
 });
 
@@ -64,7 +71,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
     // @scenario specs/behaviours/search.feature: Matching content is highlighted with a yellow mark
     Then('the matching pill wraps "TypeScript" in a mark element', () => {
       const marks = [...document.querySelectorAll("mark")];
-      expect(marks.some((mark) => /TypeScript/iu.test(mark.textContent ?? ""))).toBe(true);
+      expect(marks.some((mark) => /TypeScript/iu.test(mark.textContent))).toBe(true);
     });
   });
 

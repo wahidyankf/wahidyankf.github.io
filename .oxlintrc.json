@@ -102,7 +102,8 @@
           "And",
           "But",
           "Rule",
-          "Examples"
+          "Examples",
+          "ScenarioOutline"
         ]
       }
     ],
@@ -173,6 +174,16 @@
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }]
   },
   "overrides": [
+    {
+      // (c) it bans the platform the code runs on: the env loader reads tier files and the process environment at config time.
+      "files": ["src/env-loader.ts", "src/features/env/core/tier-env.ts"],
+      "rules": {
+        // The loader reads tier files and the environment, which only Node provides at config time.
+        "import/no-nodejs-modules": "off",
+        // The loader reads APP_ENV and the process environment that the host passes in.
+        "node/no-process-env": "off"
+      }
+    },
     {
       // (c) it bans the platform the code runs on: the Playwright config is Node tooling that starts the servers it needs.
       "files": ["e2e/playwright.config.ts"],

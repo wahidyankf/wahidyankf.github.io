@@ -1,4 +1,3 @@
-import path from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
@@ -13,11 +12,19 @@ import { CvContent } from "@/features/cv/shell/cv-content";
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
 let renderedCv: HTMLElement | undefined;
-const publicPortfolioPages = [
-  { Component: IndexRoute.options.component, content: "Welcome to My Portfolio" },
-  { Component: CvRoute.options.component, content: "Curriculum Vitae" },
-  { Component: ProjectsRoute.options.component, content: "Independent Projects" },
-] as const;
+// The page component a route exports. A route without one fails the scenario that renders it.
+function componentOf<T extends React.ComponentType>(component: T | undefined, pathname: string): T {
+  if (!component) {
+    throw new Error(`Route ${pathname} exports no component.`);
+  }
+  return component;
+}
+
+const publicPortfolioPages: readonly { readonly Component: React.ComponentType; readonly content: string }[] = [
+  { Component: componentOf(IndexRoute.options.component, "/"), content: "Welcome to My Portfolio" },
+  { Component: componentOf(CvRoute.options.component, "/cv"), content: "Curriculum Vitae" },
+  { Component: componentOf(ProjectsRoute.options.component, "/personal-projects"), content: "Independent Projects" },
+];
 let renderedStaticPortfolioPages: string[] = [];
 let crawlerRobots: ReturnType<typeof buildRobots> | undefined;
 let crawlerSitemap: ReturnType<typeof buildSitemap> | undefined;
@@ -31,13 +38,20 @@ function getRenderedCv(): HTMLElement {
 }
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
     useLocation: () => ({ pathname: "/cv" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) =>
-      React.createElement("a", { href: to, className }, children),
+    Link: ({
+      to,
+      children,
+      className,
+    }: {
+      readonly to: string;
+      readonly children: string;
+      readonly className?: string;
+    }) => React.createElement("a", { href: to, className }, children),
   };
 });
 
@@ -46,15 +60,17 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
-  SearchComponent: ({ searchTerm, placeholder }: { searchTerm: string; placeholder: string }) =>
+  SearchComponent: ({ searchTerm, placeholder }: Readonly<{ searchTerm: string; placeholder: string }>) =>
     React.createElement("input", {
       "data-testid": "search-component",
       value: searchTerm,
       placeholder,
       readOnly: true,
     }),
-  HighlightText: ({ text }: { text: string }) => React.createElement("span", null, text),
+  HighlightText: ({ text }: Readonly<{ text: string }>) => React.createElement("span", null, text),
 }));
+
+const { DURATION_MONTHS } = vi.hoisted(() => ({ DURATION_MONTHS: 12 }));
 
 vi.mock("@/features/cv/core/data", () => ({
   cvData: [
@@ -82,11 +98,11 @@ vi.mock("@/features/cv/core/data", () => ({
   getTopAISkillsLastFiveYears: () => [],
   formatDuration: (duration: number) => `${duration} months`,
   parseDate: vi.fn((date: string) => new Date(date)),
-  calculateDuration: vi.fn(() => 12),
-  calculateTotalDuration: vi.fn(() => 12),
+  calculateDuration: vi.fn(() => DURATION_MONTHS),
+  calculateTotalDuration: vi.fn(() => DURATION_MONTHS),
 }));
 
-const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/static-filterable-routes.feature"));
+const feature = await loadFeature(`${process.cwd()}/specs/behaviours/static-filterable-routes.feature`);
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(() => {
@@ -127,7 +143,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   Scenario("Public portfolio routes are available from the production server", ({ When, Then }) => {
     When("a visitor requests every public portfolio page", () => {
       renderedStaticPortfolioPages = publicPortfolioPages.map(({ Component }) =>
-        renderToStaticMarkup(React.createElement(Component as React.ComponentType)),
+        renderToStaticMarkup(React.createElement(Component)),
       );
     });
 
@@ -135,7 +151,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
     Then("each public portfolio page responds with a successful HTML document", () => {
       expect(renderedStaticPortfolioPages).toHaveLength(publicPortfolioPages.length);
       for (const [index, page] of renderedStaticPortfolioPages.entries()) {
-        expect(page).toContain(publicPortfolioPages[index]?.content);
+        expect(page).toContain(publicPortfolioPages.at(index)?.content);
       }
     });
   });

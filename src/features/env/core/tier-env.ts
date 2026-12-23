@@ -40,13 +40,24 @@ const STRAY_ENV_FILENAMES = [".env", ".env.production", ".env.local"] as const;
 /** A `process.env`-shaped record: every entry is a string or absent. */
 export type EnvRecord = Record<string, string | undefined>;
 
-/** Reads `APP_ENV` from `env`, defaulting to `"local"` (rule 1). */
-export function resolveTier(env: EnvRecord): string {
+/**
+ * Reads `APP_ENV` from `env`, defaulting to "local" (rule 1).
+ *
+ * @param {Readonly<EnvRecord>} env - The record to read `APP_ENV` from.
+ * @returns {string} The selected tier name.
+ */
+export function resolveTier(env: Readonly<EnvRecord>): string {
   const tier = env.APP_ENV;
-  return tier && tier.length > 0 ? tier : DEFAULT_TIER;
+  return tier !== undefined && tier.length > 0 ? tier : DEFAULT_TIER;
 }
 
-/** Builds the absolute path to `tier`'s env file inside `appDir` (rule 2 — "one file"). */
+/**
+ * Builds the absolute path to `tier`'s env file inside `appDir` (rule 2 — "one file").
+ *
+ * @param {string} tier - The tier name, such as "stag".
+ * @param {string} appDir - The directory that holds the tier files.
+ * @returns {string} The path of `.env.<tier>` inside `appDir`.
+ */
 export function tierEnvFilePath(tier: string, appDir: string): string {
   return path.join(appDir, `.env.${tier}`);
 }
@@ -55,6 +66,10 @@ export function tierEnvFilePath(tier: string, appDir: string): string {
  * Throws if a stray auto-loaded env file sits beside the tier file at a non-local tier. Skipped
  * at "local": Vite auto-loading a bare `.env` alongside an explicit `.env.local` tier file is
  * the one case this convention treats as safe, since local development is never a deploy target.
+ *
+ * @param {string} tier - The selected tier.
+ * @param {string} appDir - The directory that holds the tier files.
+ * @param {(filePath: string) => boolean} fileExists - Reports whether a file exists.
  */
 function assertNoStrayEnvFile(tier: string, appDir: string, fileExists: (filePath: string) => boolean): void {
   if (tier === DEFAULT_TIER) {
@@ -75,51 +90,43 @@ function assertNoStrayEnvFile(tier: string, appDir: string, fileExists: (filePat
 
 export interface LoadTierEnvOptions {
   /** Directory containing the tier files. Defaults to `process.cwd()`. */
-  appDir?: string;
-  /** The process-env-like record to read `APP_ENV` from and load tier values into. Defaults to `process.env`. */
-  env?: EnvRecord;
+  readonly appDir?: string;
+  /** The process-env-like record to read `APP_ENV` from and to check for set keys. Defaults to `process.env`. */
+  readonly env?: Readonly<EnvRecord>;
   /** Injectable file-existence seam for boundary-valid unit tests. */
-  fileExists?: (filePath: string) => boolean;
-  /** Injectable file-loading seam for boundary-valid unit tests. */
-  loadFile?: (filePath: string, env: EnvRecord) => void;
+  readonly fileExists?: (filePath: string) => boolean;
+  /** Injectable file-reading seam for boundary-valid unit tests: returns the values the file defines. */
+  readonly loadFile?: (filePath: string) => Readonly<Record<string, string>>;
+}
+
+// Reads the values one tier file defines. dotenv reports a missing file through its result and never throws, so an
+// absent file defines no values (rule 4).
+function readTierFile(envFilePath: string): Readonly<Record<string, string>> {
+  const values: Record<string, string> = {};
+  dotenv.config({ path: envFilePath, override: false, processEnv: values });
+  return values;
 }
 
 /**
- * Loads the current tier's `.env.<tier>` file into `options.env` (default `process.env`),
- * implementing rules 1-4 above. Call this explicitly from your own app's composition root — this
+ * Returns the values that the current tier's `.env.<tier>` file adds to `options.env` (default `process.env`),
+ * implementing rules 1-4 above. The function does not change the record: the caller assigns the result, as in
+ * `Object.assign(process.env, loadTierEnv())`. Call this explicitly from your own app's composition root — this
  * module never calls it on import.
+ *
+ * @param {LoadTierEnvOptions} [options] - Where the tier files are, the record to check, and the file seams.
+ * @returns {Readonly<Record<string, string>>} The values to add. A key the record already sets is never among them.
  */
-export function loadTierEnv(options: LoadTierEnvOptions = {}): void {
+export function loadTierEnv(options: LoadTierEnvOptions = {}): Readonly<Record<string, string>> {
   const appDir = options.appDir ?? process.cwd();
-  const env = options.env ?? process.env;
+  const env: Readonly<EnvRecord> = options.env ?? process.env;
   const tier = resolveTier(env);
   const fileExists = options.fileExists ?? existsSync;
 
   assertNoStrayEnvFile(tier, appDir, fileExists);
 
-  // `override: false` is dotenv's default; it's spelled out here so the choice reads as
-  // deliberate. Per dotenv's `populate()`, dotenv only overwrites a key already present on the
-  // target record when `override === true` — otherwise it leaves an already-set key untouched and
-  // only fills in keys the file defines that the target doesn't already have. That is exactly rule
-  // 3 ("process env wins"): every key `env` already carries before this call survives unchanged;
-  // only unset keys get the tier file's value.
-  //
-  // A missing tier file is not treated as an error either (rule 4): dotenv's `configDotenv()`
-  // catches the file-read failure internally and reports it only via the returned `.error` field —
-  // it never throws — so this function doesn't need to special-case a missing file itself.
-  //
-  // `env` is typed as `EnvRecord` (`string | undefined` values) to match `process.env`; dotenv's
-  // own `DotenvPopulateInput` type requires `string` values, so the cast below is necessary. It's
-  // safe: dotenv only ever assigns to keys it read as strings from the parsed file, and reads via
-  // `hasOwnProperty` (which doesn't care whether an existing value is `undefined`).
+  // Rule 3 ("process env wins"): a key that the record already carries, even with an undefined value, is never
+  // returned, so the file's value only fills keys that are unset. This is the `override: false` behaviour of dotenv.
   const envFilePath = tierEnvFilePath(tier, appDir);
-  if (options.loadFile) {
-    options.loadFile(envFilePath, env);
-  } else {
-    dotenv.config({
-      path: envFilePath,
-      override: false,
-      processEnv: env as unknown as Record<string, string>,
-    });
-  }
+  const fileValues = options.loadFile ? options.loadFile(envFilePath) : readTierFile(envFilePath);
+  return Object.fromEntries(Object.entries(fileValues).filter(([key]) => !Object.hasOwn(env, key)));
 }

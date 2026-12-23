@@ -1,4 +1,3 @@
-import path from "node:path";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
 import { Route as RootRoute } from "@/routes/__root";
@@ -7,18 +6,39 @@ import { Route as CvRoute } from "@/routes/cv";
 import { Route as HomeRoute } from "@/routes/index";
 import { Route as PersonalProjectsRoute } from "@/routes/personal-projects";
 
-type HeadEntry = Record<string, unknown>;
-interface HeadSource {
-  options: { head?: (context: never) => unknown };
+type HeadEntry = Readonly<Record<string, unknown>>;
+
+// A route's head function. The route reads no part of its context here, so the tests pass an empty one.
+type HeadFunction = (context: never) => unknown;
+
+interface HeadRoute {
+  readonly options: { readonly head?: HeadFunction };
 }
 
-const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/link-previews.feature"));
+const feature = await loadFeature(`${process.cwd()}/specs/behaviours/link-previews.feature`);
 
-const pages: HeadSource[] = [HomeRoute, CvRoute, PersonalProjectsRoute, NotFoundRoute];
+const pages: readonly HeadRoute[] = [HomeRoute, CvRoute, PersonalProjectsRoute, NotFoundRoute];
 
-async function headEntries(source: HeadSource): Promise<HeadEntry[]> {
-  const head = (await source.options.head?.({} as never)) as { meta?: HeadEntry[] } | undefined;
-  return head?.meta ?? [];
+function isRecord(value: unknown): value is HeadEntry {
+  return typeof value === "object" && value !== null;
+}
+
+// The meta entries of a head result, or none when the result has no meta list.
+function metaEntries(head: unknown): HeadEntry[] {
+  if (!isRecord(head) || !Array.isArray(head.meta)) {
+    return [];
+  }
+  return head.meta.filter(isRecord);
+}
+
+// The entries a route's head function sets. Reflect.apply reads the result as unknown, so only checked entries are used.
+async function headEntries(route: HeadRoute): Promise<HeadEntry[]> {
+  const { head } = route.options;
+  if (head === undefined) {
+    return [];
+  }
+  const result: unknown = await Reflect.apply(head, undefined, [{}]);
+  return metaEntries(result);
 }
 
 // The root head applies to every page, so a page's effective head is the root's entries followed by its own.
@@ -27,7 +47,7 @@ async function effectiveHeads(): Promise<HeadEntry[][]> {
   return Promise.all(pages.map(async (page) => [...root, ...(await headEntries(page))]));
 }
 
-function metaValue(entries: HeadEntry[], key: string): unknown {
+function metaValue(entries: readonly HeadEntry[], key: string): unknown {
   return entries.find((entry) => entry.name === key || entry.property === key)?.content;
 }
 

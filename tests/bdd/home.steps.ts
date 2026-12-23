@@ -6,13 +6,20 @@ import { expect, vi } from "vitest";
 import { HomeContent } from "@/features/home/shell/home-content";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: vi.fn(), replace: vi.fn() } }),
     useLocation: () => ({ pathname: "/" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) =>
-      React.createElement("a", { href: to, className }, children),
+    Link: ({
+      to,
+      children,
+      className,
+    }: {
+      readonly to: string;
+      readonly children: string;
+      readonly className?: string;
+    }) => React.createElement("a", { href: to, className }, children),
   };
 });
 
@@ -126,9 +133,11 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
         name: "Connect With Me",
       });
       const section = heading.closest("section");
-      expect(section).not.toBeNull();
+      if (section === null) {
+        throw new Error("the Connect With Me heading has no enclosing section");
+      }
       for (const name of ["Github", "GithubOrg", "Linkedin", "Website", "Email"]) {
-        expect(within(section as HTMLElement).getByRole("link", { name })).toBeInTheDocument();
+        expect(within(section).getByRole("link", { name })).toBeInTheDocument();
       }
     });
   });

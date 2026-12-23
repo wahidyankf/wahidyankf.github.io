@@ -9,6 +9,8 @@ const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/
 
 const BUTTON_NAME = "Scroll to top";
 
+const SCROLLED_OFFSET = 400;
+
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(() => {
     cleanup();
@@ -17,7 +19,9 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Background(({ Given }) => {
     Given("the app is running", () => {
-      vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {});
+      vi.spyOn(globalThis, "scrollTo").mockImplementation((): void => {
+        // The page does not scroll in the test environment, so the mocked scroll has nothing to do.
+      });
     });
   });
 
@@ -33,7 +37,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
       });
 
       When("the visitor scrolls down the page", () => {
-        vi.spyOn(globalThis, "pageYOffset", "get").mockReturnValue(400);
+        vi.spyOn(globalThis, "pageYOffset", "get").mockReturnValue(SCROLLED_OFFSET);
         fireEvent.scroll(globalThis.window);
       });
 

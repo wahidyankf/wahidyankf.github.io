@@ -1,18 +1,29 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const config = vi.hoisted(() => vi.fn());
-vi.mock("dotenv", () => ({ default: { config } }));
-
+import { describe, expect, it } from "vitest";
 import { loadTierEnv } from "./tier-env";
 
-describe("loadTierEnv default file loader", () => {
-  beforeEach(() => {
-    config.mockReset();
+describe("loadTierEnv", () => {
+  it("returns the values the tier file defines, leaving out the keys the process already sets", () => {
+    const env = { APP_ENV: "stag", ALREADY: "process-value" };
+    const loaded = loadTierEnv({
+      appDir: "/app",
+      env,
+      fileExists: () => false,
+      loadFile: () => ({ ALREADY: "file-value", FROM_FILE: "file-only" }),
+    });
+    expect(loaded).toEqual({ FROM_FILE: "file-only" });
   });
 
-  it("loads the tier file through dotenv, never overriding a value the process already has", () => {
-    const env: Record<string, string | undefined> = { APP_ENV: "stag" };
-    loadTierEnv({ appDir: "/app", env, fileExists: () => false });
-    expect(config).toHaveBeenCalledWith({ path: "/app/.env.stag", override: false, processEnv: env });
+  it("reads the tier file at the path of the selected tier", () => {
+    const loadedPaths: string[] = [];
+    loadTierEnv({
+      appDir: "/app",
+      env: { APP_ENV: "stag" },
+      fileExists: () => false,
+      loadFile: (filePath) => {
+        loadedPaths.push(filePath);
+        return {};
+      },
+    });
+    expect(loadedPaths).toEqual(["/app/.env.stag"]);
   });
 });

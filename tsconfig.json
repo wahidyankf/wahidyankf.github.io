@@ -20,7 +20,8 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@scripts/*": ["./scripts/*"]
     },
     "target": "ES2022"
   },

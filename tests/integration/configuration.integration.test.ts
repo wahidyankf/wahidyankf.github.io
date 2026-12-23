@@ -13,8 +13,17 @@ const runOnPort = path.join(workspaceRoot, "scripts/run-on-port.ts");
 const localBinaries = path.join(workspaceRoot, "node_modules/.bin");
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/configuration.feature"));
 
+// How long the server gets to start answering, and how often the check asks again.
+const START_DEADLINE_MS = 15_000;
+const POLL_INTERVAL_MS = 100;
+
+// A static server the feature started. Stopping it signals its process group and waits for its exit.
+interface StaticServer {
+  readonly stop: () => Promise<void>;
+}
+
 const tmpDirs: string[] = [];
-const servers: ChildProcess[] = [];
+const servers: StaticServer[] = [];
 
 async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -43,15 +52,22 @@ async function answers(port: number): Promise<boolean> {
   }
 }
 
-async function waitUntilAnswers(port: number): Promise<boolean> {
-  const deadline = Date.now() + 15_000;
-  while (Date.now() < deadline) {
-    if (await answers(port)) {
-      return true;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
+async function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+// Asks again each poll interval until the server answers or the deadline passes.
+async function waitUntilAnswers(port: number, deadline: number): Promise<boolean> {
+  if (Date.now() >= deadline) {
+    return false;
   }
-  return false;
+  if (await answers(port)) {
+    return true;
+  }
+  await pause(POLL_INTERVAL_MS);
+  return waitUntilAnswers(port, deadline);
 }
 
 function makeSiteDirectory(): string {
@@ -63,32 +79,36 @@ function makeSiteDirectory(): string {
 }
 
 // The server runs in its own process group so that stopping it also stops the tsx, node, and serve processes beneath.
-function startStaticServer(cwd: string, env: NodeJS.ProcessEnv): void {
-  const server = spawn(tsx, [runOnPort, "3000", "serve", ".output/public", "--listen"], {
+function startStaticServer(cwd: string, env: Readonly<NodeJS.ProcessEnv>): void {
+  const server: ChildProcess = spawn(tsx, [runOnPort, "3000", "serve", ".output/public", "--listen"], {
     cwd,
-    env: { ...env, PATH: localBinaries + path.delimiter + (env.PATH ?? "") },
+    env: {
+      ...env,
+      PATH: localBinaries + path.delimiter + (env.PATH ?? ""),
+      TSX_TSCONFIG_PATH: path.join(workspaceRoot, "tsconfig.json"),
+    },
     stdio: "ignore",
     detached: true,
   });
-  servers.push(server);
-}
-
-async function stopStaticServer(server: ChildProcess): Promise<void> {
-  return new Promise((resolve) => {
-    if (server.pid === undefined || server.exitCode !== null || server.signalCode !== null) {
-      resolve();
-      return;
-    }
+  const exited = new Promise<void>((resolve) => {
     server.once("exit", () => {
       resolve();
     });
-    process.kill(-server.pid, "SIGTERM");
+  });
+  servers.push({
+    stop: async () => {
+      if (server.pid === undefined || server.exitCode !== null || server.signalCode !== null) {
+        return;
+      }
+      process.kill(-server.pid, "SIGTERM");
+      await exited;
+    },
   });
 }
 
 describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
   AfterEachScenario(async () => {
-    await Promise.all(servers.splice(0).map(stopStaticServer));
+    await Promise.all(servers.splice(0).map(async (server) => server.stop()));
     for (const dir of tmpDirs.splice(0)) {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -107,7 +127,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
     When("the static server starts", async () => {
       startStaticServer(siteDir, { ...process.env, WAHIDYANKF_WWW_PORT: String(webPort), PORT: String(otherPort) });
-      expect(await waitUntilAnswers(webPort)).toBe(true);
+      expect(await waitUntilAnswers(webPort, Date.now() + START_DEADLINE_MS)).toBe(true);
     });
 
     Then("the server answers on the port named by WAHIDYANKF_WWW_PORT", async () => {

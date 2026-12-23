@@ -1,4 +1,3 @@
-import path from "node:path";
 import React from "react";
 import axe from "axe-core";
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
@@ -15,19 +14,26 @@ import { NotFound } from "@/routes/__root";
 // jsdom has no TanStack Router context. The real `Link` needs that context too,
 // so it is rendered as a plain anchor with the same destination.
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: vi.fn(), replace: vi.fn() } }),
     useLocation: () => ({ pathname: "/" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) =>
-      React.createElement("a", { href: to, className }, children),
+    Link: ({
+      to,
+      children,
+      className,
+    }: {
+      readonly to: string;
+      readonly children: string;
+      readonly className?: string;
+    }) => React.createElement("a", { href: to, className }, children),
   };
 });
 
 // DOM cleanup runs after each scenario, so Then observes the accessibility
 // evidence produced by the page render in When.
-const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/accessibility.feature"));
+const feature = await loadFeature(`${process.cwd()}/specs/behaviours/accessibility.feature`);
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
@@ -98,7 +104,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     Then("the theme toggle button exposes an aria-label", () => {
       const toggle = screen.getByRole("button", {
-        name: /Switch to (light|dark) theme/u,
+        name: /Switch to (?:light|dark) theme/u,
       });
       expect(toggle).toBeInTheDocument();
     });

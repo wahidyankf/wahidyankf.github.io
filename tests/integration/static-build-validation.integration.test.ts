@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
-import { publicRoutes } from "../../scripts/static-routes";
+import { publicRoutes } from "@scripts/static-routes";
 
 const workspaceRoot = path.resolve(import.meta.dirname, "../..");
 const tsx = path.join(workspaceRoot, "node_modules/.bin/tsx");

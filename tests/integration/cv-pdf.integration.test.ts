@@ -19,6 +19,8 @@ import { cvData } from "@/features/cv/core/data";
 import { buildCvPdfDocument } from "@/features/cv/core/pdf";
 import { renderCvPdf } from "@/features/cv/shell/pdf";
 
+const PDF_HEADER_LENGTH = 5;
+
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/cv-export.feature"));
 
 const tmpDirs: string[] = [];
@@ -32,6 +34,9 @@ function makeOutputDirectory(): string {
 /**
  * Runs the CV export the way `generate:cv-pdf` runs it and resolves once the write has settled, returning the error if
  * one was raised and `undefined` if the file was written.
+ *
+ * @param {string} file - The path the PDF is written to.
+ * @returns {Promise<Error | undefined>} The error the write raised, or `undefined` when the file was written.
  */
 async function exportCvPdfTo(file: string): Promise<Error | undefined> {
   const pdf = renderCvPdf(buildCvPdfDocument(cvData));
@@ -44,8 +49,13 @@ async function exportCvPdfTo(file: string): Promise<Error | undefined> {
     await once(sink, "finish");
     return undefined;
   } catch (error) {
-    return error as Error;
+    return error instanceof Error ? error : new Error(String(error));
   }
+}
+
+// The message of an error the export raised, or an empty string for anything else.
+function messageOf(failure: unknown): string {
+  return failure instanceof Error ? failure.message : "";
 }
 
 describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
@@ -75,7 +85,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     });
 
     And("the file begins with the PDF header bytes", () => {
-      expect(contents.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+      expect(contents.subarray(0, PDF_HEADER_LENGTH).toString("latin1")).toBe("%PDF-");
     });
   });
 
@@ -100,7 +110,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
     Then("the export fails with a message naming the output path", () => {
       expect(failure).toBeInstanceOf(Error);
-      expect(String((failure as Error).message)).toContain(missingFile);
+      expect(messageOf(failure)).toContain(missingFile);
     });
 
     And("no partial file is left behind", () => {

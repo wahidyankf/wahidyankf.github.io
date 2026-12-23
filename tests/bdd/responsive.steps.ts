@@ -8,13 +8,20 @@ import { Navigation } from "@/features/app-shell/shell/navigation";
 import { CvContent } from "@/features/cv/shell/cv-content";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: vi.fn(), replace: vi.fn() } }),
     useLocation: () => ({ pathname: "/" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) =>
-      React.createElement("a", { href: to, className }, children),
+    Link: ({
+      to,
+      children,
+      className,
+    }: {
+      readonly to: string;
+      readonly children: string;
+      readonly className?: string;
+    }) => React.createElement("a", { href: to, className }, children),
   };
 });
 
@@ -139,7 +146,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
     // @scenario specs/behaviours/responsive.feature: The theme toggle is always reachable
     Then("the theme toggle button is present in the DOM and clickable", () => {
       const toggle = screen.getByRole("button", {
-        name: /Switch to (light|dark) theme/u,
+        name: /Switch to (?:light|dark) theme/u,
       });
       expect(toggle).toBeInTheDocument();
       expect(toggle).not.toBeDisabled();

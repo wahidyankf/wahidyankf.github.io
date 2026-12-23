@@ -9,7 +9,6 @@
  */
 import path from "node:path";
 import { once } from "node:events";
-import { Writable } from "node:stream";
 
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
@@ -22,6 +21,7 @@ const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/
 
 const virtualDirectories = new Set<string>();
 const virtualFiles = new Map<string, Buffer>();
+const PDF_HEADER_LENGTH = 5;
 let virtualDirectorySequence = 0;
 
 function freshOutputDirectory(): string {
@@ -32,31 +32,33 @@ function freshOutputDirectory(): string {
 }
 
 /**
- * Runs the CV export into an in-memory sink and resolves once the write has settled, returning the error if one was
- * raised and `undefined` if the file was written.
+ * Runs the CV export into the in-memory output and resolves once the write has settled, returning the error if one was
+ * raised and `undefined` if the file was written. A directory that does not exist fails before anything is rendered,
+ * the way the file system's open does.
+ *
+ * @param {string} file - The path the PDF is written to.
+ * @returns {Promise<Error | undefined>} The error the write raised, or `undefined` when the file was written.
  */
 async function exportCvPdfTo(file: string): Promise<Error | undefined> {
-  const pdf = renderCvPdf(buildCvPdfDocument(cvData));
   const directory = path.dirname(file);
-  const chunks: Buffer[] = [];
-  const sink = new Writable({
-    write(chunk, _encoding, callback) {
-      if (!virtualDirectories.has(directory)) {
-        callback(new Error(`ENOENT: no such output directory, open '${file}'`));
-        return;
-      }
-      chunks.push(Buffer.from(chunk));
-      callback();
-    },
-  });
-  pdf.pipe(sink);
-  try {
-    await once(sink, "finish");
-    virtualFiles.set(file, Buffer.concat(chunks));
-    return undefined;
-  } catch (error) {
-    return error as Error;
+  if (!virtualDirectories.has(directory)) {
+    return new Error(`ENOENT: no such output directory, open '${file}'`);
   }
+  const pdf = renderCvPdf(buildCvPdfDocument(cvData));
+  // Latin-1 keeps one character per byte, so the written text converts back to the same bytes.
+  pdf.setEncoding("latin1");
+  let written = "";
+  pdf.on("data", (chunk: string) => {
+    written += chunk;
+  });
+  await once(pdf, "end");
+  virtualFiles.set(file, Buffer.from(written, "latin1"));
+  return undefined;
+}
+
+// The message of an error the export raised, or an empty string for anything else.
+function messageOf(failure: unknown): string {
+  return failure instanceof Error ? failure.message : "";
 }
 
 describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
@@ -89,7 +91,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     });
 
     And("the file begins with the PDF header bytes", () => {
-      expect(contents.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+      expect(contents.subarray(0, PDF_HEADER_LENGTH).toString("latin1")).toBe("%PDF-");
     });
   });
 
@@ -108,7 +110,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
     Then("the export fails with a message naming the output path", () => {
       expect(failure).toBeInstanceOf(Error);
-      expect(String((failure as Error).message)).toContain(missingFile);
+      expect(messageOf(failure)).toContain(missingFile);
     });
 
     And("no partial file is left behind", () => {

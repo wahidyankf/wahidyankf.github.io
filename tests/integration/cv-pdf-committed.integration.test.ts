@@ -10,12 +10,14 @@ const COMMITTED_PDF = fileURLToPath(new URL("../../public/wahidyankf-kresna-frid
 /**
  * Reads the text PDFKit wrote into a PDF. Each content stream is Flate-compressed, and each text run is a hex string
  * inside a TJ array, so decoding the runs of one array in order reproduces that line of text.
+ *
+ * @param {string} source - The PDF bytes, read as Latin-1 so that each byte is one character.
+ * @returns {string} The text of the PDF, one line per text array.
  */
-function extractPdfText(pdf: Buffer): string {
-  const source = pdf.toString("latin1");
+function extractPdfText(source: string): string {
   let text = "";
   for (const match of source.matchAll(/stream\r?\n/gu)) {
-    const start = (match.index ?? 0) + match[0].length;
+    const start = match.index + match[0].length;
     const end = source.indexOf("endstream", start);
     let content: string;
     try {
@@ -23,9 +25,9 @@ function extractPdfText(pdf: Buffer): string {
     } catch {
       continue;
     }
-    for (const array of content.matchAll(/\[([^\]]*)\]\s*TJ/gu)) {
-      for (const run of array[1].matchAll(/<([0-9a-fA-F]*)>/gu)) {
-        text += Buffer.from(run[1], "hex").toString("latin1");
+    for (const array of content.matchAll(/\[(?<runs>[^\]]*)\]\s*TJ/gu)) {
+      for (const run of (array.groups?.runs ?? "").matchAll(/<(?<hex>[0-9a-fA-F]*)>/gu)) {
+        text += Buffer.from(run.groups?.hex ?? "", "hex").toString("latin1");
       }
       text += "\n";
     }
@@ -35,12 +37,12 @@ function extractPdfText(pdf: Buffer): string {
 
 describe("the committed public CV PDF", () => {
   it("carries the first work entry of the CV record, so the public download matches the site", () => {
-    const [firstWork] = cvData.filter((entry) => entry.type === "work");
+    const firstWork = cvData.find((entry) => entry.type === "work");
     if (firstWork === undefined) {
       throw new Error("the CV record has no work entry to check the PDF against");
     }
 
-    const text = extractPdfText(readFileSync(COMMITTED_PDF));
+    const text = extractPdfText(readFileSync(COMMITTED_PDF).toString("latin1"));
 
     expect(text, `committed PDF text lacks the organization "${firstWork.organization}"`).toContain(
       firstWork.organization,

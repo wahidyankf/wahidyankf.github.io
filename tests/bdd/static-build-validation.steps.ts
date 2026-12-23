@@ -1,8 +1,8 @@
 import path from "node:path";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
-import { describeStaticRouteFailure, publicRoutes, validateStaticRoutes } from "../../scripts/static-routes";
-import type { StaticRouteReport } from "../../scripts/static-routes";
+import { describeStaticRouteFailure, publicRoutes, validateStaticRoutes } from "@scripts/static-routes";
+import type { StaticRouteReport } from "@scripts/static-routes";
 
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/static-build-validation.feature"));
 

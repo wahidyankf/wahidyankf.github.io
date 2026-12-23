@@ -6,7 +6,7 @@
  * application — lives in `./features/env/core/tier-env`, which holds the full contract. This
  * file's only job is the explicit call: that module never loads its own tier file on import,
  * because which loader won would then depend on import order, so the composition root calls
- * `loadTierEnv()` itself.
+ * `loadTierEnv()` itself and assigns its result.
  *
  * The specifier below is relative rather than the `@/` alias every other module here uses, and
  * that is deliberate. Vite loads `vite.config.ts` before its own `tsconfigPaths` plugin
@@ -18,4 +18,4 @@ import { loadTierEnv } from "./features/env/core/tier-env.ts";
 
 export { loadTierEnv, resolveTier, tierEnvFilePath } from "./features/env/core/tier-env.ts";
 
-loadTierEnv();
+Object.assign(process.env, loadTierEnv());

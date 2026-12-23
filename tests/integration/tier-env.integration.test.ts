@@ -26,6 +26,9 @@ import { expect } from "vitest";
 import { loadTierEnv } from "@/features/env/core/tier-env";
 import type { EnvRecord } from "@/features/env/core/tier-env";
 
+// The message of an error the loader raised, or an empty string for anything else.
+const messageOf = (value: unknown): string => (value instanceof Error ? value.message : "");
+
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/tier-env-loading.feature"));
 
 const workspaceRoot = path.resolve(import.meta.dirname, "../..");
@@ -44,7 +47,7 @@ function runViteBuildFixture(appDir: string): string {
   writeFileSync(
     path.join(appDir, "vite.config.ts"),
     'import { loadTierEnv } from "./lib/tier-env.ts";\n' +
-      "loadTierEnv();\n" +
+      "Object.assign(process.env, loadTierEnv());\n" +
       'import { defineConfig } from "vite";\n' +
       "export default defineConfig({\n" +
       "  define: {\n" +
@@ -102,7 +105,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     When('the loader runs with APP_ENV set to "stag"', () => {
       env = { APP_ENV: "stag" };
-      loadTierEnv({ appDir, env });
+      Object.assign(env, loadTierEnv({ appDir, env }));
       buildOutput = runViteBuildFixture(appDir);
     });
 
@@ -125,7 +128,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     When('the process already has that variable set at tier "local"', () => {
       env = { APP_ENV: "local", SOME_VAR: "process-value" };
-      loadTierEnv({ appDir, env });
+      Object.assign(env, loadTierEnv({ appDir, env }));
     });
 
     Then("the process value is used", () => {
@@ -151,7 +154,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
     When('the loader runs with APP_ENV set to "stag"', () => {
       env = { APP_ENV: "stag", EXISTING_VAR: "already-set" };
       try {
-        loadTierEnv({ appDir, env });
+        Object.assign(env, loadTierEnv({ appDir, env }));
       } catch (error) {
         thrown = error;
       }
@@ -189,8 +192,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
     // @scenario specs/behaviours/tier-env-loading.feature: Fails loudly on a stray auto-loaded env file
     Then('the loader throws, naming "<file>" and the correct ".env.<tier>" replacement', () => {
       expect(thrown).toBeInstanceOf(Error);
-      expect((thrown as Error).message).toContain(file);
-      expect((thrown as Error).message).toContain(".env.stag");
+      expect(messageOf(thrown)).toContain(file);
+      expect(messageOf(thrown)).toContain(".env.stag");
     });
   });
 
