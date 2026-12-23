@@ -1,6 +1,7 @@
 import { createBdd } from "playwright-bdd";
 import { expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+import { inSequence } from "./sequence";
 
 const { When, Then } = createBdd();
 
@@ -18,17 +19,17 @@ When("a visitor opens any of the home, CV, or personal-projects pages", async ({
 
 // @scenario specs/behaviours/accessibility.feature: Every page has exactly one H1
 Then("each of those pages has exactly one H1 element", async ({ page }) => {
-  for (const path of ["/", "/cv", "/personal-projects"]) {
+  await inSequence(["/", "/cv", "/personal-projects"], async (path) => {
     await page.goto(path);
     await page.waitForLoadState("load");
     const h1Count = await page.locator("h1").count();
     expect(h1Count, `expected exactly one H1 on ${path}`).toBe(1);
-  }
+  });
 });
 
 Then("the theme toggle button exposes an aria-label", async ({ page }) => {
   const toggle = page.getByRole("button", {
-    name: /Switch to (light|dark) theme/u,
+    name: /Switch to (?:light|dark) theme/u,
   });
   await expect(toggle).toBeVisible();
 });
@@ -42,9 +43,11 @@ Then("every navigation link exposes link text or an aria-label", async ({ page }
   // three. The scenario itself names no label, so the list belongs to the
   // binding and has to track what the component actually renders.
   const linkNames = ["Home", "CV", "Independent Projects"];
-  for (const name of linkNames) {
-    await expect(page.getByRole("link", { name: new RegExp(`^${name}$`) }).first()).toBeVisible();
-  }
+  await Promise.all(
+    linkNames.map(async (name) =>
+      expect(page.getByRole("link", { name: new RegExp(`^${name}$`, "u") }).first()).toBeVisible(),
+    ),
+  );
 });
 
 When("a visitor opens an address the site does not have", async ({ page }) => {

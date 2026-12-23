@@ -10,6 +10,12 @@ import { defineBddConfig } from "playwright-bdd";
 // in specs/behaviours/tier-env-loading.feature.
 process.env.APP_ENV = "test";
 
+// The highest port number a TCP socket can bind.
+const MAX_TCP_PORT = 65_535;
+
+// Whether this run is a CI run, which changes the retries, the reporter, and the test-only checks.
+const isCi = Boolean(process.env.CI);
+
 async function allocateRunPort(): Promise<number> {
   const server = createServer();
   await new Promise<void>((resolve, reject) => {
@@ -23,7 +29,11 @@ async function allocateRunPort(): Promise<number> {
   }
   await new Promise<void>((resolve, reject) => {
     server.close((error) => {
-      error ? reject(error) : resolve();
+      if (error) {
+        reject(error);
+      } else {
+        resolve();
+      }
     });
   });
   return address.port;
@@ -35,7 +45,7 @@ if (isPlaywrightWorker && (inheritedRunPort === undefined || !/^\d+$/u.test(inhe
   throw new Error("Playwright worker did not inherit its controller run port");
 }
 const e2ePort = isPlaywrightWorker ? Number(inheritedRunPort) : await allocateRunPort();
-if (!Number.isInteger(e2ePort) || e2ePort < 1 || e2ePort > 65_535) {
+if (!Number.isInteger(e2ePort) || e2ePort < 1 || e2ePort > MAX_TCP_PORT) {
   throw new Error("Playwright received an invalid inherited E2E run port");
 }
 const e2eOrigin = `http://127.0.0.1:${e2ePort}`;
@@ -62,10 +72,10 @@ export default defineConfig({
   testDir,
   timeout: 60_000,
   fullyParallel: false,
-  forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
+  forbidOnly: isCi,
+  retries: isCi ? 1 : 0,
   workers: 1,
-  reporter: process.env.CI ? [["list"], ["html"]] : "list",
+  reporter: isCi ? [["list"], ["html"]] : "list",
   use: {
     baseURL: e2eOrigin,
     trace: "on-first-retry",

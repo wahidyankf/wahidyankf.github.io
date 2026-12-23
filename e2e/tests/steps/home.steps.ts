@@ -65,7 +65,6 @@ Then("a Connect With Me card is visible", async ({ page }) => {
 
 // @scenario specs/behaviours/home.feature: Home renders the Connect With Me card with five external links
 Then("the card has Github, GithubOrg, Linkedin, Website, and Email links", async ({ page }) => {
-  for (const name of [/Github/iu, /GithubOrg/iu, /Linkedin/iu, /Website/iu, /Email/iu]) {
-    await expect(page.getByRole("link", { name }).first()).toBeVisible();
-  }
+  const names = [/Github/iu, /GithubOrg/iu, /Linkedin/iu, /Website/iu, /Email/iu];
+  await Promise.all(names.map(async (name) => expect(page.getByRole("link", { name }).first()).toBeVisible()));
 });

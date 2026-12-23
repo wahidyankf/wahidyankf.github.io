@@ -96,9 +96,9 @@ Then("the projects that name TypeScript are listed", async ({ page }) => {
   ).toBeVisible();
   const count = await cards.count();
   expect(count).toBeGreaterThan(0);
-  for (let index = 0; index < count; index += 1) {
-    await expect(cards.nth(index)).toContainText(/TypeScript/iu);
-  }
+  await Promise.all(
+    Array.from({ length: count }, async (_unused, index) => expect(cards.nth(index)).toContainText(/TypeScript/iu)),
+  );
 });
 
 When('a visitor opens the CV page with search term "typescript"', async ({ page }) => {

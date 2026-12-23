@@ -1,6 +1,7 @@
 import { createBdd } from "playwright-bdd";
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { inSequence } from "./sequence";
 
 const { When, Then } = createBdd();
 
@@ -18,22 +19,19 @@ const observedHeads = new WeakMap<Page, PreviewHead[]>();
 
 When("a link-preview crawler reads a page of the site", async ({ page }) => {
   const heads: PreviewHead[] = [];
-  for (const path of previewPaths) {
+  await inSequence(previewPaths, async (path) => {
     await page.goto(path);
     await page.waitForLoadState("load");
     heads.push(
-      await page.evaluate(() => {
-        const content = (selector: string) => document.querySelector(selector)?.getAttribute("content") ?? null;
-        return {
-          canonical: content('meta[property="og:url"]'),
-          title: document.title,
-          description: content('meta[name="description"]'),
-          ogImage: content('meta[property="og:image"]'),
-          twitterImage: content('meta[name="twitter:image"]'),
-        };
-      }),
+      await page.evaluate(() => ({
+        canonical: document.querySelector('meta[property="og:url"]')?.getAttribute("content") ?? null,
+        title: document.title,
+        description: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? null,
+        ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? null,
+        twitterImage: document.querySelector('meta[name="twitter:image"]')?.getAttribute("content") ?? null,
+      })),
     );
-  }
+  });
   observedHeads.set(page, heads);
 });
 

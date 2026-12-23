@@ -31,16 +31,20 @@ Then(
     const cards = page.locator('[id^="project-"]');
     const count = await cards.count();
     expect(count).toBeGreaterThan(0);
-    for (let index = 0; index < count; index += 1) {
-      const links = cards.nth(index).getByRole("link", { name: /Repository|Website|YouTube/iu });
-      const linkCount = await links.count();
-      expect(linkCount).toBeGreaterThan(0);
-      for (let linkIndex = 0; linkIndex < linkCount; linkIndex += 1) {
-        await expect(links.nth(linkIndex)).toHaveAttribute("href", /^https:\/\//u);
-        await expect(links.nth(linkIndex)).toHaveAttribute("target", "_blank");
-        await expect(links.nth(linkIndex)).toHaveAttribute("rel", "noopener noreferrer");
-      }
-    }
+    await Promise.all(
+      Array.from({ length: count }, async (_unused, index) => {
+        const links = cards.nth(index).getByRole("link", { name: /Repository|Website|YouTube/iu });
+        const linkCount = await links.count();
+        expect(linkCount).toBeGreaterThan(0);
+        await Promise.all(
+          Array.from({ length: linkCount }, async (_linkUnused, linkIndex) => {
+            await expect(links.nth(linkIndex)).toHaveAttribute("href", /^https:\/\//u);
+            await expect(links.nth(linkIndex)).toHaveAttribute("target", "_blank");
+            await expect(links.nth(linkIndex)).toHaveAttribute("rel", "noopener noreferrer");
+          }),
+        );
+      }),
+    );
   },
 );
 
@@ -49,14 +53,16 @@ Then("every project card shows a duration next to its start date", async ({ page
   const cards = page.locator('[id^="project-"]');
   const count = await cards.count();
   expect(count).toBeGreaterThan(0);
-  for (let i = 0; i < count; i += 1) {
-    await expect(
-      cards
-        .nth(i)
-        .getByText(/\(\d+\s+(year|month)/iu)
-        .first(),
-    ).toBeVisible();
-  }
+  await Promise.all(
+    Array.from({ length: count }, async (_unused, index) =>
+      expect(
+        cards
+          .nth(index)
+          .getByText(/\(\d+\s+(?:year|month)/iu)
+          .first(),
+      ).toBeVisible(),
+    ),
+  );
 });
 
 // @scenario specs/behaviours/personal-projects.feature: Each project card exposes clickable skill tags
@@ -64,8 +70,10 @@ Then("every project card exposes at least one clickable skill tag", async ({ pag
   const cards = page.locator('[id^="project-"]');
   const count = await cards.count();
   expect(count).toBeGreaterThan(0);
-  for (let i = 0; i < count; i += 1) {
-    const buttonCount = await cards.nth(i).getByRole("button").count();
+  const buttonCounts = await Promise.all(
+    Array.from({ length: count }, async (_unused, index) => cards.nth(index).getByRole("button").count()),
+  );
+  for (const buttonCount of buttonCounts) {
     expect(buttonCount).toBeGreaterThan(0);
   }
 });
