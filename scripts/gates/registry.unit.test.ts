@@ -61,6 +61,9 @@ describe("registry", () => {
       "leak-scan-range",
       "leak-scan-tree",
       "leak-scan-messages",
+      "js-toolchain",
+      "js-typecheck",
+      "js-audit",
     ]);
   });
 

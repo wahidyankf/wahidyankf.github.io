@@ -124,5 +124,8 @@ export const registry: Registry = {
     entry("leak-scan-tree", "leak-scan", ["pull-request"], LEAK_SCAN, "project"),
     entry("leak-scan-messages", "leak-scan", ["pull-request"], LEAK_SCAN, "changed-files"),
     entry("test-e2e", "e2e", ["main", "scheduled"], pnpm("test:e2e"), "project"),
+    entry("js-toolchain", "check", ["pull-request"], pnpm("js-toolchain"), "global"),
+    entry("js-typecheck", "check", ["pull-request"], pnpm("js-typecheck"), "project"),
+    entry("js-audit", "check", ["pull-request"], pnpm("js-audit"), "global"),
   ],
 };
