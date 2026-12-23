@@ -2,11 +2,12 @@
   "$schema": "https://json.schemastore.org/package.json",
   "name": "wahidyankf-github-io",
   "version": "0.1.0",
+  "packageManager": "pnpm@12.15.0",
   "private": true,
   "type": "module",
   "description": "Personal site of Wahidyan Kresna Fridayoka, deployed to https://wahidyankf.com/ via GitHub Pages static hosting.",
   "engines": {
-    "node": ">=24.15.0 <25"
+    "node": ">=24.24.0 <25"
   },
   "scripts": {
     "dev": "tsx scripts/run-on-port.ts 3201 vite dev --port",
@@ -24,14 +25,14 @@
     "test:coverage:unit": "vitest run --project unit --project behaviour-unit --coverage --coverage.thresholds.lines=99",
     "test:coverage:integration": "vitest run --project integration --coverage --coverage.include='src/features/cv/**/pdf.ts' --coverage.thresholds.lines=99",
     "test:behaviour:coverage": "./rhino behaviour coverage validate",
-    "test:coverage": "npm run test:coverage:unit && npm run test:coverage:integration && npm run test:bdd",
+    "test:coverage": "pnpm run test:coverage:unit && pnpm run test:coverage:integration && pnpm run test:bdd",
     "test:e2e": "if grep -rnE '\\btest\\.(skip|only|fixme)\\s*\\(' e2e/tests; then echo 'ERROR: unconditional Playwright skip/focus marker found' >&2; exit 1; fi && (cd e2e && WAHIDYANKF_WWW_TEST_LEVEL=e2e bddgen && WAHIDYANKF_WWW_TEST_LEVEL=e2e playwright test --config playwright.config.ts)",
     "install:e2e": "playwright install --with-deps chromium",
     "validate:static-routes": "tsx scripts/validate-static-routes.ts",
     "check:wiring": "tsx scripts/gate.ts wiring",
     "check:behaviour-rules": "tsx scripts/check-behaviour-rules.ts",
     "generate:cv-pdf": "tsx scripts/generate-cv-pdf.ts",
-    "test:quick": "npm run typecheck && npm run lint && npm run test:unit && npm run test:bdd && npm run test:behaviour:coverage && npm run check:behaviour-rules"
+    "test:quick": "pnpm run typecheck && pnpm run lint && pnpm run test:unit && pnpm run test:bdd && pnpm run test:behaviour:coverage && pnpm run check:behaviour-rules"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.170.46",

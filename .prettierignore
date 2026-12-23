@@ -3,6 +3,7 @@ dist/
 coverage/
 src/routeTree.gen.ts
 playwright-report/
+.features-gen/
 test-results/
 node_modules/
 public/wahidyankf-kresna-fridayoka-cv.pdf
@@ -16,3 +17,4 @@ local-tmp/
 .commandcode/agents/
 .agents/agents/
 .pi/agents/
+pnpm-lock.yaml

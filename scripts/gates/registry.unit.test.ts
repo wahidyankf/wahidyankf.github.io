@@ -62,13 +62,13 @@ describe("registry", () => {
 
   it("replays the formatter through format:check and the behaviour coverage through its own target", () => {
     const argvOf = (id: string) => registry.entries.find((entry) => entry.id === id)?.argv;
-    expect(argvOf("verify-clean")).toEqual(["npm", "run", "format:check"]);
-    expect(argvOf("test-behaviour-coverage")).toEqual(["npm", "run", "test:behaviour:coverage"]);
+    expect(argvOf("verify-clean")).toEqual(["pnpm", "run", "format:check"]);
+    expect(argvOf("test-behaviour-coverage")).toEqual(["pnpm", "run", "test:behaviour:coverage"]);
   });
 
   it("runs the behaviour rules through their own target", () => {
     const entry = registry.entries.find((candidate) => candidate.id === "behaviour-rules");
-    expect(entry?.argv).toEqual(["npm", "run", "check:behaviour-rules"]);
+    expect(entry?.argv).toEqual(["pnpm", "run", "check:behaviour-rules"]);
   });
 
   it("guards the index after formatting, before a commit and again on the pull request", () => {

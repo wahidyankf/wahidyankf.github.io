@@ -15,6 +15,7 @@
       "!**/node_modules",
       "!**/worktrees",
       "!**/playwright-report",
+      "!**/.features-gen",
       "!**/test-results",
       "!**/public"
     ]

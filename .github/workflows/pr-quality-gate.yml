@@ -17,334 +17,356 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry typecheck
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry typecheck
 
   lint:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry lint
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry lint
 
   verify-clean:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry verify-clean
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry verify-clean
 
   test-unit:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry test-unit
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry test-unit
 
   test-bdd-unit:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry test-bdd-unit
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry test-bdd-unit
 
   coverage-unit:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry coverage-unit
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry coverage-unit
 
   test-behaviour-coverage:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry test-behaviour-coverage
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry test-behaviour-coverage
 
   behaviour-rules:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry behaviour-rules
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry behaviour-rules
 
   md-mermaid:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry md-mermaid
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry md-mermaid
 
   test-integration:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Install Chromium for the browser integration run
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry test-integration
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry test-integration
 
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry build
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry build
 
   validate-static-routes:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Prerender the site (the route check reads its output)
-        run: npm run build
+        run: pnpm run build
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry validate-static-routes
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry validate-static-routes
 
   wiring:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry wiring
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry wiring
 
   staged-environment:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry staged-environment
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry staged-environment
 
   repo-config:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry repo-config
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry repo-config
 
   word-budget:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry word-budget
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry word-budget
 
   harness-adapters:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry harness-adapters
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry harness-adapters
 
   tracked-paths-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry tracked-paths-tests
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry tracked-paths-tests
 
   local-adapters-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry local-adapters-tests
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry local-adapters-tests
 
   pi-agent-policy-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry pi-agent-policy-tests
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry pi-agent-policy-tests
 
   remote-dispatch-refusal:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-refusal
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-refusal
 
   remote-dispatch-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-tests
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-tests
 
   commit-range-lint:
     runs-on: ubuntu-latest
@@ -356,15 +378,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry commit-range-lint
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry commit-range-lint
 
   leak-scan-range:
     runs-on: ubuntu-latest
@@ -376,30 +399,32 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry leak-scan-range
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry leak-scan-range
 
   leak-scan-tree:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry leak-scan-tree
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry leak-scan-tree
 
   leak-scan-messages:
     runs-on: ubuntu-latest
@@ -411,15 +436,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Provision Node.js and pnpm through mise
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
-          node-version-file: .node-version
-          cache: npm
+          version: 2026.10.19
+      - name: Retire bundled npm from managed Node
+        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
-        run: npx --no tsx scripts/gate.ts run --surface pull-request --entry leak-scan-messages
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry leak-scan-messages
 
   quality-gate:
     name: quality-gate

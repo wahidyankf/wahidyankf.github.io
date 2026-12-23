@@ -45,7 +45,7 @@ export default defineConfig({
       reporter: ["text", "json-summary", "lcov"],
       // The 99% floor for unit scope, for lines and statements (`test:coverage:unit` runs the `unit` and
       // `behaviour-unit` projects against this denominator). Kept here so every coverage run enforces it, not only the
-      // npm script that repeats the lines floor as a CLI flag. Functions and branches carry no floor: the contract sets
+      // package script that repeats the lines floor as a CLI flag. Functions and branches carry no floor: the contract sets
       // none for them.
       thresholds: {
         lines: 99,

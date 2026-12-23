@@ -70,7 +70,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   // The suite drives the static prerender (`vite build` writes
-  // `.output/public`, and `npm run start` serves it) because there is no
+  // `.output/public`, and `pnpm run start` serves it) because there is no
   // application server to start for a fully static site. The port is
   // allocated per run and passed through the application's prefixed port
   // contract. This owned process builds before serving so the forced test
@@ -81,7 +81,7 @@ export default defineConfig({
   // unverified external state, so Playwright must fail closed instead of treating it as this run's
   // freshly built application.
   webServer: {
-    command: "npm run build && npm run start",
+    command: "pnpm run build && pnpm run start",
     url: e2eOrigin,
     cwd: "..",
     reuseExistingServer: false,

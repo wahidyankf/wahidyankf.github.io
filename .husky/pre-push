@@ -2,4 +2,4 @@
 # Dispatches the pre-push surface through the runner. The runner reads Git's ref-update lines from standard input.
 set -euo pipefail
 
-exec npx --no tsx scripts/gate.ts run --surface pre-push
+exec pnpm exec tsx scripts/gate.ts run --surface pre-push
