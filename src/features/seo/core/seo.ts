@@ -85,9 +85,9 @@ export const routeMetadata = {
 } as const;
 
 export interface SitemapEntry {
-  url: string;
-  changeFrequency: "monthly";
-  priority: number;
+  readonly url: string;
+  readonly changeFrequency: "monthly";
+  readonly priority: number;
 }
 
 /**
@@ -95,6 +95,8 @@ export interface SitemapEntry {
  * them against one another. The list is written out rather than derived from
  * the route tree: three static pages gain nothing from a crawler of their own
  * directory, and deriving them would lose the ability to weight them by hand.
+ *
+ * @returns {SitemapEntry[]} The sitemap entries for every public page.
  */
 export function buildSitemap(): SitemapEntry[] {
   return [
@@ -109,8 +111,8 @@ export function buildSitemap(): SitemapEntry[] {
 }
 
 export interface RobotsDirectives {
-  rules: [{ userAgent: string; allow: string }];
-  sitemap: string;
+  readonly rules: readonly [{ readonly userAgent: string; readonly allow: string }];
+  readonly sitemap: string;
 }
 
 /**
@@ -118,6 +120,8 @@ export interface RobotsDirectives {
  * allowed because this is a public personal site with no private routes, and
  * the sitemap is named by absolute URL because a crawler resolves that field
  * against the origin rather than against the file it read.
+ *
+ * @returns {RobotsDirectives} The crawler rules and the sitemap location.
  */
 export function buildRobots(): RobotsDirectives {
   return {
@@ -126,12 +130,12 @@ export function buildRobots(): RobotsDirectives {
   };
 }
 
-export function serializeRobots(directives: RobotsDirectives = buildRobots()): string {
+export function serializeRobots(directives: Readonly<RobotsDirectives> = buildRobots()): string {
   const rules = directives.rules.map((rule) => `User-Agent: ${rule.userAgent}\nAllow: ${rule.allow}`).join("\n");
   return `${rules}\n\nSitemap: ${directives.sitemap}\n`;
 }
 
-export function serializeSitemap(entries: SitemapEntry[] = buildSitemap()): string {
+export function serializeSitemap(entries: readonly SitemapEntry[] = buildSitemap()): string {
   const urls = entries
     .map(
       (entry) =>

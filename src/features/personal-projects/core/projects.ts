@@ -1,17 +1,15 @@
 import { filterItems } from "@/features/search/core/search";
 
 export interface Project {
-  title: string;
-  description: string;
-  period: string;
-  details: string[];
-  skills: string[];
-  programmingLanguages: string[];
-  frameworks: string[];
-  aiSkills: string[];
-  links: {
-    [key: string]: string;
-  };
+  readonly title: string;
+  readonly description: string;
+  readonly period: string;
+  readonly details: readonly string[];
+  readonly skills: readonly string[];
+  readonly programmingLanguages: readonly string[];
+  readonly frameworks: readonly string[];
+  readonly aiSkills: readonly string[];
+  readonly links: Readonly<Record<string, string>>;
 }
 
 export const projects: Project[] = [
@@ -100,9 +98,13 @@ export type ProjectFilter = string;
  * and each of the three skill lists. The searchable fields are spelled out
  * rather than derived from the type, which makes adding a field to `Project` a
  * deliberate decision about whether it should be searchable.
+ *
+ * @param {readonly Project[]} items - The projects to filter.
+ * @param {ProjectFilter} filter - The search term and the keys to match.
+ * @returns {Project[]} The projects that match.
  */
-export function filterProjects(projects: Project[], filter: ProjectFilter): Project[] {
-  return filterItems(projects, filter, [
+export function filterProjects(items: readonly Project[], filter: ProjectFilter): readonly Project[] {
+  return filterItems(items, filter, [
     "title",
     "description",
     "details",
