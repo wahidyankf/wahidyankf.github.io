@@ -13,6 +13,10 @@ describe("Not-found fallback route", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("404: This page could not be found.");
   });
 
+  it("declares the fallback head on the fallback route", () => {
+    expect(Route.options.head).toBe(notFoundHead);
+  });
+
   it("titles the fallback document so the tab never carries another page's title", () => {
     expect(notFoundHead().meta).toEqual([{ title: routeMetadata.notFound.title }]);
   });

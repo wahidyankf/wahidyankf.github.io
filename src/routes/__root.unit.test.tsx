@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { routeTree } from "@/routeTree.gen";
-import { NotFound, rootHead } from "@/routes/__root";
+import { NotFound, Route, rootHead } from "@/routes/__root";
 
 // Named values that the checks below compare against.
 const NUMBER_4 = 4;
@@ -17,6 +17,10 @@ function entryField(entry: unknown, field: string): string | undefined {
 }
 
 describe("Root route head", () => {
+  it("declares the shared head on the root route", () => {
+    expect(Route.options.head).toBe(rootHead);
+  });
+
   it("declares a favicon in both ICO and PNG form", async () => {
     const links = rootHead().links.filter((link) => entryField(link, "rel") === "icon");
     expect(links.map((link) => entryField(link, "href"))).toEqual(["/favicon.ico", "/favicon.png"]);

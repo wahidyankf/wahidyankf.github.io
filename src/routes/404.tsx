@@ -29,5 +29,5 @@ export function notFoundHead(): { meta: { title: string }[] } {
 
 export const Route = createFileRoute("/404")({
   component: Missing,
-  head: () => notFoundHead(),
+  head: notFoundHead,
 });

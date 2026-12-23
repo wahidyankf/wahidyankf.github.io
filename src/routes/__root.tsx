@@ -131,6 +131,6 @@ export function rootHead(): RootHead {
 
 export const Route = createRootRoute({
   component: RootComponent,
-  head: () => rootHead(),
+  head: rootHead,
   notFoundComponent: NotFound,
 });
