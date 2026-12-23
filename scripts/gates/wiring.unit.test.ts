@@ -42,16 +42,16 @@ const hooks = {
 };
 const runCall = (id: string, surface = "pull-request"): string =>
   `npx --no tsx scripts/gate.ts run --surface ${surface} --entry ${id}`;
-const workflow = (jobs: Record<string, string[]>): string =>
-  `${[
-    "on: pull_request",
-    "jobs:",
-    ...Object.entries(jobs).flatMap(([name, runs]) => [
-      `  ${name}:`,
-      "    steps:",
-      ...runs.map((run) => `      - run: ${run}`),
-    ]),
-  ].join("\n")}\n`;
+const workflow = (jobs: Readonly<Record<string, readonly string[]>>): string => {
+  const steps: string[] = [];
+  for (const [name, runs] of Object.entries(jobs)) {
+    steps.push(`  ${name}:`, "    steps:");
+    for (const run of runs) {
+      steps.push(`      - run: ${run}`);
+    }
+  }
+  return `${["on: pull_request", "jobs:", ...steps].join("\n")}\n`;
+};
 const cleanWorkflows = {
   ".github/workflows/pr-quality-gate.yml": workflow({
     "leak-scan": [runCall("leak-scan-range")],

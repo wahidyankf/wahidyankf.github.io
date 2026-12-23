@@ -1,12 +1,41 @@
-import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
 import { registry as realRegistry } from "./registry.ts";
 import { createPorts } from "./ports.ts";
-import type { GateSystem } from "./ports.ts";
+import type { DirectoryEntry, GateSystem } from "./ports.ts";
+
+const SPAWN_FAILURE_EXIT = 2;
+
+// A line sink: a mock that records each line the ports write.
+const sink = (): ((line: string) => void) => vi.fn<(line: string) => void>();
+
+// The fake child keeps its error and close listeners, so a test fires them as the real child would.
+class FakeChild {
+  private errorListener: ((error: Readonly<Error>) => void) | undefined = undefined;
+  private closeListener: ((code: number | null) => void) | undefined = undefined;
+
+  public on(event: "error", listener: (error: Readonly<Error>) => void): this;
+  public on(event: "close", listener: (code: number | null) => void): this;
+  public on(event: string, listener: ((error: Readonly<Error>) => void) & ((code: number | null) => void)): this {
+    if (event === "error") {
+      this.errorListener = listener;
+    } else {
+      this.closeListener = listener;
+    }
+    return this;
+  }
+
+  public fireError(error: Readonly<Error>): void {
+    this.errorListener?.(error);
+  }
+
+  public fireClose(code: number | null): void {
+    this.closeListener?.(code);
+  }
+}
 
 // Every primitive is a fake: no test reads a file, starts a process, asks Git anything, or imports a real registry.
-function fakeSystem(overrides: Partial<GateSystem> = {}): GateSystem & { child: EventEmitter } {
-  const child = new EventEmitter();
+function fakeSystem(overrides: Partial<GateSystem> = {}): GateSystem & { child: FakeChild } {
+  const child = new FakeChild();
   return {
     env: { KEPT: "1", DROPPED: undefined },
     importModule: vi.fn(async () => ({ registry: realRegistry })),
@@ -15,14 +44,14 @@ function fakeSystem(overrides: Partial<GateSystem> = {}): GateSystem & { child: 
     readFileSync: vi.fn(() => "stdin text"),
     execFileSync: vi.fn(() => "abc123\n"),
     spawn: vi.fn(() => child),
-    stdout: vi.fn(),
-    stderr: vi.fn(),
+    stdout: sink(),
+    stderr: sink(),
     child,
     ...overrides,
   };
 }
 
-const entry = (name: string, file: boolean) => ({ name, isFile: () => file });
+const entry = (name: string, file: boolean): DirectoryEntry => ({ name, isFile: () => file });
 
 describe("createPorts", () => {
   it("exposes the injected environment", () => {
@@ -94,28 +123,28 @@ describe("createPorts", () => {
       stdio: ["ignore", "inherit", "inherit"],
       env: { KEPT: "1" },
     });
-    system.child.emit("close", 0);
+    system.child.fireClose(0);
     await expect(pending).resolves.toBe(0);
   });
 
   it("resolves 2 when a command exits without a code", async () => {
     const system = fakeSystem();
     const pending = createPorts(system).spawn(["tool"], {});
-    system.child.emit("close", null);
-    await expect(pending).resolves.toBe(2);
+    system.child.fireClose(null);
+    await expect(pending).resolves.toBe(SPAWN_FAILURE_EXIT);
   });
 
   it("reports a command that cannot start and resolves 2", async () => {
     const system = fakeSystem();
     const pending = createPorts(system).spawn(["missing-tool"], {});
-    system.child.emit("error", new Error("spawn missing-tool ENOENT"));
-    await expect(pending).resolves.toBe(2);
+    system.child.fireError(new Error("spawn missing-tool ENOENT"));
+    await expect(pending).resolves.toBe(SPAWN_FAILURE_EXIT);
     expect(system.stderr).toHaveBeenCalledWith("gate: cannot start missing-tool: spawn missing-tool ENOENT");
   });
 
   it("loads the default registry that sits beside this module", async () => {
     const system = fakeSystem();
-    await expect(createPorts(system).loadRegistry(undefined)).resolves.toBe(realRegistry);
+    await expect(createPorts(system).loadRegistry()).resolves.toBe(realRegistry);
     expect(system.importModule).toHaveBeenCalledWith(expect.stringMatching(/\/gates\/registry\.ts$/u));
   });
 

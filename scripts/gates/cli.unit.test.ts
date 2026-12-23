@@ -4,9 +4,16 @@ import type { Ports } from "./cli.ts";
 import { SURFACES } from "./registry.ts";
 import type { EntryKind, GateEntry, Registry, Surface } from "./registry.ts";
 
-const SHA_A = "a".repeat(40);
-const SHA_B = "b".repeat(40);
-const ZERO = "0".repeat(40);
+// Vitest's asymmetric matchers are typed any. Holding them as unknown keeps the assertions typed.
+const containing = (text: string): unknown => expect.stringContaining(text);
+const matching = (value: Readonly<Record<string, unknown>>): unknown => expect.objectContaining(value);
+const SHA_LENGTH = 40;
+const USAGE_EXIT = 2;
+const PRE_COMMIT_ENTRY_COUNT = 5;
+
+const SHA_A = "a".repeat(SHA_LENGTH);
+const SHA_B = "b".repeat(SHA_LENGTH);
+const ZERO = "0".repeat(SHA_LENGTH);
 
 const entry = (id: string, kind: EntryKind, surfaces: readonly Surface[], argv: readonly string[]): GateEntry => ({
   id,
@@ -36,15 +43,16 @@ const registry: Registry = {
 const dispatch = (surface: string): string =>
   `#!/usr/bin/env bash\nset -euo pipefail\nexec npx --no tsx scripts/gate.ts run --surface ${surface}\n`;
 const runCall = (id: string): string => `npx --no tsx scripts/gate.ts run --surface pull-request --entry ${id}`;
-const workflow = (jobs: Record<string, string[]>): string =>
-  `${[
-    "jobs:",
-    ...Object.entries(jobs).flatMap(([name, runs]) => [
-      `  ${name}:`,
-      "    steps:",
-      ...runs.map((run) => `      - run: ${run}`),
-    ]),
-  ].join("\n")}\n`;
+const workflow = (jobs: Readonly<Record<string, readonly string[]>>): string => {
+  const steps: string[] = [];
+  for (const [name, runs] of Object.entries(jobs)) {
+    steps.push(`  ${name}:`, "    steps:");
+    for (const run of runs) {
+      steps.push(`      - run: ${run}`);
+    }
+  }
+  return `${["jobs:", ...steps].join("\n")}\n`;
+};
 const cleanFiles = {
   ".husky/pre-commit": dispatch("pre-commit"),
   ".husky/commit-msg": dispatch("commit-msg"),
@@ -62,9 +70,9 @@ interface Spawned {
 }
 
 interface Options {
-  readonly env?: Record<string, string | undefined>;
+  readonly env?: Readonly<Record<string, string | undefined>>;
   readonly stdin?: string;
-  readonly files?: Record<string, string>;
+  readonly files?: Readonly<Record<string, string>>;
   readonly exitCode?: number;
   readonly fallback?: string;
 }
@@ -77,7 +85,7 @@ interface Harness {
   readonly registryFiles: (string | undefined)[];
 }
 
-function harness(options: Options = {}): Harness {
+function harness(options: Readonly<Options> = {}): Harness {
   const out: string[] = [];
   const err: string[] = [];
   const spawned: Spawned[] = [];
@@ -106,8 +114,12 @@ function harness(options: Options = {}): Harness {
       spawned.push({ argv, env });
       return options.exitCode ?? 0;
     },
-    out: (line) => out.push(line),
-    err: (line) => err.push(line),
+    out: (line) => {
+      out.push(line);
+    },
+    err: (line) => {
+      err.push(line);
+    },
   };
   return { ports, out, err, spawned, registryFiles };
 }
@@ -140,8 +152,8 @@ describe("parseCommand", () => {
   });
 
   it("refuses a missing or unknown command with the usage", () => {
-    expect(parseCommand([])).toEqual({ ok: false, error: expect.stringContaining("usage") });
-    expect(parseCommand(["deploy"])).toEqual({ ok: false, error: expect.stringContaining("usage") });
+    expect(parseCommand([])).toEqual({ ok: false, error: containing("usage") });
+    expect(parseCommand(["deploy"])).toEqual({ ok: false, error: containing("usage") });
   });
 
   it("refuses an option the command does not take", () => {
@@ -162,7 +174,7 @@ describe("main run", () => {
     const h = harness({ env: { PATH: "/usr/bin" } });
     expect(await main(["run", "--surface", "pre-commit"], h.ports)).toBe(0);
     expect(h.spawned).toEqual([
-      { argv: ["lint-staged"], env: expect.objectContaining({ RHINO_GATE_SURFACE: "pre-commit", PATH: "/usr/bin" }) },
+      { argv: ["lint-staged"], env: matching({ RHINO_GATE_SURFACE: "pre-commit", PATH: "/usr/bin" }) },
     ]);
   });
 
@@ -180,7 +192,7 @@ describe("main run", () => {
 
   it("refuses an entry whose argv names an unset variable", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "pull-request", "--entry", "commit-range-lint"], h.ports)).toBe(2);
+    expect(await main(["run", "--surface", "pull-request", "--entry", "commit-range-lint"], h.ports)).toBe(USAGE_EXIT);
     expect(h.err).toEqual(["gate: commit-range-lint: PUBLIC_SAFETY_BASE, PUBLIC_SAFETY_HEAD not set"]);
     expect(h.spawned).toEqual([]);
   });
@@ -194,7 +206,7 @@ describe("main run", () => {
 
   it("refuses commit-msg without a message file", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "commit-msg"], h.ports)).toBe(2);
+    expect(await main(["run", "--surface", "commit-msg"], h.ports)).toBe(USAGE_EXIT);
     expect(h.err).toEqual(["gate: commit-message: MESSAGE_FILE not set"]);
   });
 
@@ -207,13 +219,13 @@ describe("main run", () => {
 
   it("refuses an undeclared surface", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "deploy"], h.ports)).toBe(2);
+    expect(await main(["run", "--surface", "deploy"], h.ports)).toBe(USAGE_EXIT);
     expect(h.err).toEqual(['gate: "deploy" is not a declared surface']);
   });
 
   it("refuses an entry the surface does not hold", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "pre-commit", "--entry", "typecheck"], h.ports)).toBe(2);
+    expect(await main(["run", "--surface", "pre-commit", "--entry", "typecheck"], h.ports)).toBe(USAGE_EXIT);
     expect(h.err).toEqual(['gate: entry "typecheck" is not declared on pre-commit']);
   });
 
@@ -233,7 +245,7 @@ describe("main run on pre-push", () => {
     expect(h.spawned).toEqual([
       {
         argv: ["check.sh"],
-        env: expect.objectContaining({
+        env: matching({
           RHINO_GATE_SURFACE: "pre-push",
           PUBLIC_SAFETY_BASE: SHA_A,
           PUBLIC_SAFETY_HEAD: SHA_B,
@@ -250,7 +262,7 @@ describe("main run on pre-push", () => {
 
   it("refuses a new ref when the fallback base does not resolve", async () => {
     const h = harness({ stdin: `refs/heads/new ${SHA_B} refs/heads/new ${ZERO}\n` });
-    expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(2);
+    expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(USAGE_EXIT);
     expect(h.err[0]).toContain("refs/remotes/origin/main");
     expect(h.spawned).toEqual([]);
   });
@@ -264,7 +276,7 @@ describe("main run on pre-push", () => {
 
   it("refuses malformed ref-update input", async () => {
     const h = harness({ stdin: "garbage\n" });
-    expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(2);
+    expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(USAGE_EXIT);
     expect(h.err[0]).toContain("malformed");
   });
 });
@@ -294,12 +306,12 @@ describe("main wiring, list, and usage", () => {
     const h = harness();
     expect(await main(["list"], h.ports)).toBe(0);
     expect(h.out[0]).toBe("format-staged\tstaged-format\tproject\tpre-commit");
-    expect(h.out).toHaveLength(5);
+    expect(h.out).toHaveLength(PRE_COMMIT_ENTRY_COUNT);
   });
 
   it("refuses a missing command with exit 2 and the usage", async () => {
     const h = harness();
-    expect(await main([], h.ports)).toBe(2);
+    expect(await main([], h.ports)).toBe(USAGE_EXIT);
     expect(h.err[0]).toContain("usage");
   });
 });

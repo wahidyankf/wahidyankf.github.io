@@ -13,13 +13,13 @@ describe("gate runner shell", () => {
   });
 
   it("refuses a module that exports no registry", async () => {
-    const load = adaptImportModule(() => Promise.resolve({ other: 1 }));
+    const load = adaptImportModule(async () => ({ other: 1 }));
     await expect(load("file:///x.ts")).rejects.toThrow("does not export a registry");
   });
 
   it("passes a registry module through unchanged", async () => {
     const registry = { surfaces: [] };
-    const load = adaptImportModule(() => Promise.resolve({ registry }));
+    const load = adaptImportModule(async () => ({ registry }));
     await expect(load("file:///x.ts")).resolves.toEqual({ registry });
   });
 

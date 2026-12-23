@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { entriesOn, isLocalSurface, LOCAL_SURFACES, registry, SURFACES } from "./registry.ts";
 
+// The argument list of the named entry, or undefined when no entry has that id.
+const argvOf = (id: string): readonly string[] | undefined => registry.entries.find((entry) => entry.id === id)?.argv;
+
 describe("registry", () => {
   it("gives every entry its own id", () => {
     const ids = registry.entries.map((entry) => entry.id);
@@ -62,7 +65,6 @@ describe("registry", () => {
   });
 
   it("replays the formatter through format:check and the behaviour coverage through its own target", () => {
-    const argvOf = (id: string) => registry.entries.find((entry) => entry.id === id)?.argv;
     expect(argvOf("verify-clean")).toEqual(["pnpm", "run", "format:check"]);
     expect(argvOf("test-behaviour-coverage")).toEqual(["pnpm", "run", "test:behaviour:coverage"]);
   });

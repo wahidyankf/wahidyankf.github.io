@@ -10,7 +10,7 @@ const VALID = ["  Scenario: Shows the page", "    When the reader opens it", "  
 const LOADS = ["  Scenario: Loads the file", "    When the file is read", "    Then its text is kept"];
 
 // A feature file: its Feature line, a blank line, then the given lines.
-function sample(...lines: string[]): string {
+function sample(...lines: readonly string[]): string {
   return ["Feature: Sample", "", ...lines].join("\n");
 }
 
@@ -19,15 +19,17 @@ function exempted(proof: string): string {
   return sample(`  # Exemption(e2e): Local only; alternative-proof: ${proof}`, "  @e2e-exempt", ...LOADS);
 }
 
-function check(...features: { readonly path: string; readonly source: string }[]) {
+function check(
+  ...features: readonly { readonly path: string; readonly source: string }[]
+): ReturnType<typeof checkBehaviourRules> {
   return checkBehaviourRules({ scripts: SCRIPTS, features });
 }
 
 // Files keyed by relative path, read the way the shell reads the real checkout.
-function fakeIo(files: Record<string, string>): CorpusIO {
+function fakeIo(files: Readonly<Record<string, string>>): CorpusIO {
   return {
     readText: async (path) => {
-      const text = files[path];
+      const text = new Map(Object.entries(files)).get(path);
       if (text === undefined) {
         throw new Error(`ENOENT: ${path}`);
       }

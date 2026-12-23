@@ -1,17 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
 import { corpusIoOver, runCheckBehaviourRules } from "./check-behaviour-rules.ts";
 import type { CorpusFileSystem } from "./check-behaviour-rules.ts";
 
 const PATH = "specs/behaviours/sample.feature";
 const USAGE = "usage: check-behaviour-rules.ts [--root <dir>]";
+const USAGE_EXIT = 2;
 const CLEAN = "Feature: Sample\n\n  Scenario: Shows the page\n    When x\n    Then y\n";
 const BROKEN = "Feature: Sample\n\n  Scenario: Shows the page\n    When x\n";
 
+// A line sink: a mock that records each line the check writes.
+const sink = (): Mock<(line: string) => void> => vi.fn<(line: string) => void>();
+
 // A file system over files keyed by full path, answering the two reads the corpus makes.
-function fakeFs(files: Record<string, string>): CorpusFileSystem {
+function fakeFs(files: Readonly<Record<string, string>>): CorpusFileSystem {
+  const contents = new Map(Object.entries(files));
   return {
     readFile: vi.fn(async (path: string) => {
-      const text = files[path];
+      const text = contents.get(path);
       if (text === undefined) {
         throw new Error(`ENOENT: ${path}`);
       }
@@ -20,7 +26,7 @@ function fakeFs(files: Record<string, string>): CorpusFileSystem {
     readdir: vi.fn(async (dir: string) => {
       const prefix = `${dir}/`;
       const children = new Map<string, boolean>();
-      for (const path of Object.keys(files)) {
+      for (const path of contents.keys()) {
         if (!path.startsWith(prefix)) {
           continue;
         }
@@ -45,7 +51,8 @@ describe("corpusIoOver", () => {
     const io = corpusIoOver("/var/tmp/copy", fileSystem);
     expect(await io.readText("package.json")).toBe("{}");
     expect(fileSystem.readFile).toHaveBeenCalledWith("/var/tmp/copy/package.json", "utf8");
-    expect((await io.readdir("specs")).map((entry) => entry.name)).toEqual(["a.feature"]);
+    const entries = await io.readdir("specs");
+    expect(entries.map((entry) => entry.name)).toEqual(["a.feature"]);
     expect(fileSystem.readdir).toHaveBeenCalledWith("/var/tmp/copy/specs", { withFileTypes: true });
   });
 });
@@ -53,8 +60,8 @@ describe("corpusIoOver", () => {
 describe("runCheckBehaviourRules", () => {
   it("checks the current directory when no root is named, and exits 0 on a clean corpus", async () => {
     const fileSystem = fakeFs({ "package.json": "{}", [PATH]: CLEAN });
-    const out = vi.fn();
-    const err = vi.fn();
+    const out = sink();
+    const err = sink();
     expect(await runCheckBehaviourRules([], fileSystem, out, err)).toBe(0);
     expect(fileSystem.readFile).toHaveBeenCalledWith("package.json", "utf8");
     expect(out).toHaveBeenCalledWith("behaviour rules: clean (features 1, scenarios 1, alternative proofs 0).");
@@ -63,13 +70,13 @@ describe("runCheckBehaviourRules", () => {
 
   it("checks the root named after --root", async () => {
     const fileSystem = fakeFs({ "/var/tmp/copy/package.json": "{}", [`/var/tmp/copy/${PATH}`]: CLEAN });
-    expect(await runCheckBehaviourRules(["--root", "/var/tmp/copy"], fileSystem, vi.fn(), vi.fn())).toBe(0);
+    expect(await runCheckBehaviourRules(["--root", "/var/tmp/copy"], fileSystem, sink(), sink())).toBe(0);
     expect(fileSystem.readFile).toHaveBeenCalledWith("/var/tmp/copy/package.json", "utf8");
   });
 
   it("writes one finding per line to stderr and exits 1", async () => {
-    const out = vi.fn();
-    const err = vi.fn();
+    const out = sink();
+    const err = sink();
     expect(await runCheckBehaviourRules([], fakeFs({ "package.json": "{}", [PATH]: BROKEN }), out, err)).toBe(1);
     expect(err).toHaveBeenCalledTimes(1);
     expect(err).toHaveBeenCalledWith(`${PATH}: Scenario: Shows the page requires a Then step.`);
@@ -77,18 +84,21 @@ describe("runCheckBehaviourRules", () => {
   });
 
   it("rejects a malformed argument list with exit 2 and the usage line", async () => {
-    for (const args of [["--root"], ["--bogus"], ["--root", ""], ["extra", "args"]]) {
-      const fileSystem = fakeFs({});
-      const err = vi.fn();
-      expect(await runCheckBehaviourRules(args, fileSystem, vi.fn(), err)).toBe(2);
-      expect(err).toHaveBeenCalledWith(USAGE);
-      expect(fileSystem.readFile).not.toHaveBeenCalled();
-    }
+    const cases = [["--root"], ["--bogus"], ["--root", ""], ["extra", "args"]];
+    await Promise.all(
+      cases.map(async (args) => {
+        const fileSystem = fakeFs({});
+        const err = sink();
+        expect(await runCheckBehaviourRules(args, fileSystem, sink(), err)).toBe(USAGE_EXIT);
+        expect(err).toHaveBeenCalledWith(USAGE);
+        expect(fileSystem.readFile).not.toHaveBeenCalled();
+      }),
+    );
   });
 
   it("names a read failure and exits 1", async () => {
-    const err = vi.fn();
-    expect(await runCheckBehaviourRules([], fakeFs({}), vi.fn(), err)).toBe(1);
+    const err = sink();
+    expect(await runCheckBehaviourRules([], fakeFs({}), sink(), err)).toBe(1);
     expect(err).toHaveBeenCalledWith("check-behaviour-rules: ENOENT: package.json");
   });
 });

@@ -13,6 +13,9 @@ import {
 // The fixture spells the call in pieces, so this test file is clean under the check it tests.
 const CLOCK_CALL = ["new", "Date()"].join(" ");
 
+// A file that reads the clock on its first line, as the reader that the checks take.
+const clockReader = (): string => `const t = ${CLOCK_CALL};`;
+
 describe("hermetic clock check", () => {
   it("matches a path glob with ** and * segments", () => {
     expect(globToRegExp("src/**/*.unit.test.ts").test("src/a/b.unit.test.ts")).toBe(true);
@@ -39,20 +42,20 @@ describe("hermetic clock check", () => {
   });
 
   it("checks only unit-level paths", () => {
-    const read = (): string => `const t = ${CLOCK_CALL};`;
-    expect(check(["src/a.unit.test.ts", "src/a.ts"], read)).toEqual([`src/a.unit.test.ts:1: ${MESSAGE}`]);
+    expect(check(["src/a.unit.test.ts", "src/a.ts"], clockReader)).toEqual([`src/a.unit.test.ts:1: ${MESSAGE}`]);
   });
 
   it("exits 1 with each finding when a unit-level file reads the clock", () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const read = (): string => `const t = ${CLOCK_CALL};`;
-    expect(main(() => ["src/a.unit.test.ts"], read)).toBe(1);
+    const error = vi.spyOn(console, "error").mockImplementation((): void => {
+      // Silenced: the test asserts on the printed findings instead.
+    });
+    expect(main(() => ["src/a.unit.test.ts"], clockReader)).toBe(1);
     expect(error).toHaveBeenCalledWith(`src/a.unit.test.ts:1: ${MESSAGE}`);
     error.mockRestore();
   });
 
   it("splits the NUL-separated Git listing into paths", () => {
-    expect(listTrackedFiles(() => "src/a.ts\x00\x00src/b.ts\x00")).toEqual(["src/a.ts", "src/b.ts"]);
+    expect(listTrackedFiles(() => "src/a.ts\u{0}\u{0}src/b.ts\u{0}")).toEqual(["src/a.ts", "src/b.ts"]);
   });
 
   it("exits 0 when no unit-level file reads the clock", () => {

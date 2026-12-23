@@ -1,13 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
 import { describeStaticRouteFailure, publicRoutes, validateStaticRoutes } from "./static-routes.ts";
 import type { BuildOutput } from "./static-routes.ts";
 
-// A build output over a map of relative paths to contents; reads of files it does not hold are recorded and fail.
-function buildOutput(files: Record<string, string>): BuildOutput & { read: ReturnType<typeof vi.fn> } {
+// A build output with its reads recorded; a read of a file it does not hold fails.
+interface RecordedOutput extends BuildOutput {
+  readonly read: Mock<(path: string) => string>;
+}
+
+// A build output over a map of relative paths to contents.
+function buildOutput(files: Readonly<Record<string, string>>): RecordedOutput {
+  const contents = new Map(Object.entries(files));
   return {
-    exists: (path) => path in files,
-    read: vi.fn((path: string) => {
-      const text = files[path];
+    exists: (path) => contents.has(path),
+    read: vi.fn<(path: string) => string>((path) => {
+      const text = contents.get(path);
       if (text === undefined) {
         throw new Error(`read of a missing file: ${path}`);
       }
@@ -16,7 +23,8 @@ function buildOutput(files: Record<string, string>): BuildOutput & { read: Retur
   };
 }
 
-const complete = () => Object.fromEntries(publicRoutes.map((route) => [route.path, route.marker]));
+const complete = (): Record<string, string> =>
+  Object.fromEntries(publicRoutes.map((route) => [route.path, route.marker]));
 
 describe("publicRoutes", () => {
   it("names the six public files the build must write", () => {
