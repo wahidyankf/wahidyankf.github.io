@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ThemeToggle } from "./theme-toggle";
 
-describe("ThemeToggle", () => {
+describe("themeToggle", () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.classList.remove("light-theme");

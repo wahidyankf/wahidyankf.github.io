@@ -14,14 +14,12 @@ const declaresSearchParams = /function\s+\w+\s*\(\s*\{\s*searchParams\b/u;
 const awaitsSearchParams = /\bawait\s+searchParams\b/u;
 
 describe("static portfolio routes", () => {
-  for (const route of routes) {
-    it(`${route.pathname} neither declares nor awaits searchParams`, () => {
-      const source = readFileSync(path.resolve(routesDirectory, route.source), "utf-8");
+  it.each(routes)("$pathname neither declares nor awaits searchParams", (route) => {
+    const source = readFileSync(path.resolve(routesDirectory, route.source), "utf-8");
 
-      expect({
-        awaitsSearchParams: awaitsSearchParams.test(source),
-        declaresSearchParams: declaresSearchParams.test(source),
-      }).toEqual({ awaitsSearchParams: false, declaresSearchParams: false });
-    });
-  }
+    expect({
+      awaitsSearchParams: awaitsSearchParams.test(source),
+      declaresSearchParams: declaresSearchParams.test(source),
+    }).toEqual({ awaitsSearchParams: false, declaresSearchParams: false });
+  });
 });

@@ -1,3 +1,4 @@
+import { present } from "@/test/narrow";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { registry } from "@scripts/gates/registry.ts";
@@ -22,7 +23,7 @@ describe("js-typecheck gate declaration", () => {
     const entry = declaredEntry();
     const executable = /executable: (?<executable>\S+)/u.exec(entry)?.groups?.executable;
     const argv = [...entry.matchAll(/- literal: (?<literal>\S+)/gu)].map((match) => match.groups?.literal);
-    expect([executable, ...argv]).toEqual([...(registryEntry()?.argv ?? [])]);
+    expect([executable, ...argv]).toEqual([...present(registryEntry(), "the registry has no js-typecheck entry").argv]);
   });
 
   it("names the pull-request surface in repo-config.yml and in the registry", () => {

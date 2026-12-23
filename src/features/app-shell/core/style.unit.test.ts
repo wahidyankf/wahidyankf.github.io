@@ -8,8 +8,7 @@ describe("cn", () => {
   });
 
   it("handles conditional classes", () => {
-    const condition = new URLSearchParams("on=1").has("on");
-    const result = cn("base-class", condition && "conditional-class");
+    const result = cn("base-class", "conditional-class");
     expect(result).toBe("base-class conditional-class");
   });
 

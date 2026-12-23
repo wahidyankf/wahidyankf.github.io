@@ -4,7 +4,7 @@
   // Run as: oxlint -c .oxlintrc.json --deny-warnings --type-aware <paths>
   // Port gap: oxlint 1.97 has no naming-convention rule for type-like names (PascalCase).
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc"],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc", "react", "jsx-a11y", "vitest"],
   "env": { "builtin": true, "browser": true, "node": true, "es2024": true },
   "categories": {
     "correctness": "error",
@@ -83,6 +83,24 @@
     "func-style": "off",
     // Where a variable takes its initializer is a contested style choice; oxlint has no autofix for it.
     "init-declarations": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // It rewrites vi.mock module paths to import(), which the hermetic unit-test rule bans for node:fs and node:child_process.
+    "vitest/prefer-import-in-mock": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Its fix turns toHaveBeenCalled() into a zero-argument toHaveBeenCalledWith(), changing what the test asserts.
+    "vitest/prefer-called-with": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Its fix asserts toBe(true), which fails on the string values these tests check; toBeTruthy is the right form.
+    "vitest/prefer-strict-boolean-matchers": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // It rewrites a mock implementation to mockReturnValue(undefined), which unicorn/no-useless-undefined then rejects.
+    "vitest/prefer-mock-return-shorthand": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // It contradicts vitest/valid-title, which requires string titles; this rule rewrites them to identifiers.
+    "vitest/prefer-describe-function-title": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // It contradicts prefer-called-times, which requires the times form this rule rewrites away.
+    "vitest/prefer-called-once": "off",
     // (a) it contradicts another enabled rule: consistent-type-specifier-style requires top-level type imports.
     // This rule reports those type-only imports as duplicates of the value import from the same module.
     "eslint/no-duplicate-imports": "off",
@@ -173,11 +191,98 @@
       "error",
       { "allowExpressions": true, "allowTypedFunctionExpressions": true, "allowHigherOrderFunctions": true }
     ],
-    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }]
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+    // The vitest-cucumber step keywords are test bodies, so the expects they hold run inside a test.
+    "vitest/no-standalone-expect": [
+      "error",
+      { "additionalTestBlockFunctions": ["Given", "When", "Then", "And", "But"] }
+    ],
+    // (b) it bans a language feature the code legitimately uses.
+    // The automatic JSX runtime imports the JSX functions itself, so no React binding is needed in scope.
+    "react/react-in-jsx-scope": "off",
+    // (b) it bans a language feature the code legitimately uses.
+    // Lifecycle hooks such as beforeEach are the vitest feature the suites use to reset shared state.
+    "vitest/no-hooks": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // It contradicts prefer-importing-vitest-globals, which requires the very import this rule forbids.
+    "vitest/no-importing-vitest-globals": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // JSX nesting depth is a layout preference; page components nest by design.
+    "react/jsx-max-depth": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Which props a component may take is a contested API style, not a defect.
+    "react/forbid-component-props": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Text in JSX is page content; literal-text rules are an i18n style, not part of this stack.
+    "react/jsx-no-literals": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // JSX lives in .tsx files by repository convention; the extension is a file-naming style.
+    "react/jsx-filename-extension": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Component declaration form is a contested style; the repository uses function declarations.
+    "react/function-component-definition": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // One component per file is a size preference; a file is split where it reads badly.
+    "react/no-multi-comp": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Fast refresh is a development convenience; a route module exports its Route by TanStack convention.
+    "react/only-export-components": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Prop spreading is a contested composition style with no defect-prevention value here.
+    "react/jsx-props-no-spreading": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // The useState tuple naming is a contested style choice that the rule cannot fix.
+    "react/hook-use-state": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Per-test timeouts repeat the testTimeout set once in vitest.config.ts.
+    "vitest/require-test-timeout": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // A per-test expect.hasAssertions guard repeats the assertions each test already makes.
+    "vitest/prefer-expect-assertions": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // ToEqual and toStrictEqual are both valid matchers; choosing between them is a contested style.
+    "vitest/prefer-strict-equal": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Module-level fixtures in describe blocks are the repository test style; hooks are not required.
+    "vitest/require-hook": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Inferred mock types are checked by the compiler; the explicit type parameter is a redundant form.
+    "vitest/require-mock-type-parameters": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // ToBeTruthy and toBe(true) are both valid matchers; the choice is a contested style.
+    "vitest/prefer-to-be-truthy": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // ToBeFalsy and toBe(false) are both valid matchers; the choice is a contested style.
+    "vitest/prefer-to-be-falsy": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // A top-level test outside a describe block is valid; the grouping is a layout preference.
+    "vitest/require-top-level-describe": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // An assertion-count ceiling per test is a size preference; a long test reads as one scenario.
+    "vitest/max-expects": "off"
   },
   "overrides": [
     {
-      // (b) it bans a side-effect import that the code legitimately uses: the config loads its env modules in order, before Vite reads them.
+      // (c) it bans a platform API: Playwright's test and expect belong to its runner, not to vitest.
+      "files": ["e2e/**"],
+      "rules": {
+        // Playwright's expect and test are the runner's globals; vitest's import rule does not apply to them.
+        "vitest/prefer-importing-vitest-globals": "off"
+      }
+    },
+    {
+      // (c) it bans a platform API: the js-toolchain gate runs this file with node --test.
+      "files": ["scripts/check-js-toolchain.test.mjs"],
+      "rules": {
+        // The gate runs this file under node:test, the Node runner, so the vitest import rule does not apply.
+        "vitest/no-import-node-test": "off",
+        // The file's test and expect are node:test's, so adding a vitest import would redeclare them.
+        "vitest/prefer-importing-vitest-globals": "off"
+      }
+    },
+    {
+      // (b) it bans a language feature the code legitimately uses.
+      // It bans a side-effect import that the code legitimately uses: the config loads its env modules in order, before Vite reads them.
       "files": ["vite.config.ts"],
       "rules": {
         // The env loader must run before env.ts validates the environment, so the side-effect imports stay in that order.
@@ -187,7 +292,8 @@
       }
     },
     {
-      // (b) it bans a default export that the code's loader requires.
+      // (b) it bans a language feature the code legitimately uses.
+      // It bans a default export that the code's loader requires.
       "files": ["vitest.config.ts"],
       "rules": {
         // Vitest loads its configuration through the default export, the shape its loader requires.
@@ -195,7 +301,8 @@
       }
     },
     {
-      // (b) it bans a side-effect import that the code legitimately uses: the setup files register the jest-dom matchers.
+      // (b) it bans a language feature the code legitimately uses.
+      // It bans a side-effect import that the code legitimately uses: the setup files register the jest-dom matchers.
       "files": ["src/test/setup.ts", "src/test/behaviour-setup.ts"],
       "rules": {
         // Each setup file imports the jest-dom matchers for their side effect, which registers them with Vitest.
@@ -224,6 +331,7 @@
     },
     {
       // (b) it bans a language feature the code legitimately uses.
+      // It bans a language feature the code legitimately uses.
       "files": ["e2e/playwright.config.ts"],
       "rules": {
         // Playwright loads its configuration through the default export, the shape its loader requires.
@@ -506,6 +614,7 @@
     },
     {
       // (b) it bans a language feature the code legitimately uses.
+      // It bans a language feature the code legitimately uses.
       "files": ["commitlint.config.mjs"],
       "rules": {
         // commitlint reads its configuration through the default export, the shape its loader requires.

@@ -5,7 +5,7 @@ import { HighlightText, highlightText } from "./highlight-text";
 // Named values that the checks below compare against.
 const NUMBER_3 = 3;
 
-describe("HighlightText", () => {
+describe("highlightText component", () => {
   it("renders text without highlighting when no search term is provided", () => {
     render(<HighlightText text="Hello, world!" searchTerm="" />);
     expect(screen.getByText("Hello, world!")).toBeDefined();
@@ -14,9 +14,7 @@ describe("HighlightText", () => {
 
   it("highlights matching text when search term is provided", () => {
     render(<HighlightText text="Hello, world!" searchTerm="world" />);
-    const highlightedText = screen.getByText(
-      (content, element) => element?.tagName.toLowerCase() === "mark" && content === "world",
-    );
+    const highlightedText = screen.getByText("world", { selector: "mark" });
     expect(highlightedText).toBeDefined();
     expect([...highlightedText.classList]).toContain("bg-yellow-300");
     expect([...highlightedText.classList]).toContain("text-gray-900");
@@ -24,25 +22,19 @@ describe("HighlightText", () => {
 
   it("is case-insensitive when highlighting", () => {
     render(<HighlightText text="Hello, World!" searchTerm="world" />);
-    const highlightedText = screen.getByText(
-      (content, element) => element?.tagName.toLowerCase() === "mark" && content === "World",
-    );
+    const highlightedText = screen.getByText("World", { selector: "mark" });
     expect(highlightedText).toBeDefined();
   });
 
   it("handles multiple occurrences of search term", () => {
     render(<HighlightText text="Hello, hello, hello!" searchTerm="hello" />);
-    const highlightedTexts = screen.getAllByText(
-      (content, element) => element?.tagName.toLowerCase() === "mark" && content.toLowerCase() === "hello",
-    );
+    const highlightedTexts = screen.getAllByText(/^hello$/iu, { selector: "mark" });
     expect(highlightedTexts).toHaveLength(NUMBER_3);
   });
 
   it("accepts custom highlightClassName override", () => {
     render(<HighlightText text="Hello, world!" searchTerm="world" highlightClassName="custom-class" />);
-    const highlightedText = screen.getByText(
-      (content, element) => element?.tagName.toLowerCase() === "mark" && content === "world",
-    );
+    const highlightedText = screen.getByText("world", { selector: "mark" });
     expect([...highlightedText.classList]).toContain("custom-class");
   });
 

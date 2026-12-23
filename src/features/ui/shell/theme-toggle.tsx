@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { ReactElement } from "react";
 import { Moon, Sun } from "lucide-react";
 
@@ -11,22 +11,37 @@ interface ThemeToggleProps {
   readonly className?: string;
 }
 
+// Fired after a toggle stores a new theme. The storage event reaches other windows only, so this event covers this one.
+const THEME_CHANGE = "theme-change";
+
+// Calls onChange when the stored theme changes, in this window or in another one.
+function subscribeToTheme(onChange: () => void): () => void {
+  globalThis.addEventListener("storage", onChange);
+  globalThis.addEventListener(THEME_CHANGE, onChange);
+  return () => {
+    globalThis.removeEventListener("storage", onChange);
+    globalThis.removeEventListener(THEME_CHANGE, onChange);
+  };
+}
+
+// The stored theme is dark unless it is light.
+const readIsDark = (): boolean => localStorage.getItem("theme") !== "light";
+
+// The server renders the dark theme, which matches the first render before the stored theme is read.
+const serverIsDark = (): boolean => true;
+
 export const ThemeToggle = ({
   className = "rounded-full bg-yellow-400 p-2 text-gray-900 transition-colors duration-200 hover:bg-yellow-300",
 }: ThemeToggleProps): ReactElement => {
-  const [isDark, setIsDark] = useState(true);
+  const isDark = useSyncExternalStore(subscribeToTheme, readIsDark, serverIsDark);
 
   useEffect(() => {
-    const theme = localStorage.getItem("theme");
-    setIsDark(theme !== "light");
-    document.documentElement.classList.toggle("light-theme", theme === "light");
-  }, []);
+    document.documentElement.classList.toggle("light-theme", !isDark);
+  }, [isDark]);
 
   const toggleTheme = (): void => {
-    const newTheme = isDark ? "light" : "dark";
-    setIsDark(!isDark);
-    localStorage.setItem("theme", newTheme);
-    document.documentElement.classList.toggle("light-theme");
+    localStorage.setItem("theme", isDark ? "light" : "dark");
+    globalThis.dispatchEvent(new Event(THEME_CHANGE));
   };
 
   return (

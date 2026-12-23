@@ -173,7 +173,7 @@ describe("parseCommand", () => {
 describe("main run", () => {
   it("runs the entries of a surface with the surface in the environment", async () => {
     const h = harness({ env: { PATH: "/usr/bin" } });
-    expect(await main(["run", "--surface", "pre-commit"], h.ports)).toBe(0);
+    await expect(main(["run", "--surface", "pre-commit"], h.ports)).resolves.toBe(0);
     expect(h.spawned).toEqual([
       { argv: ["lint-staged"], env: matching({ PATH: "/usr/bin", RHINO_GATE_SURFACE: "pre-commit" }) },
     ]);
@@ -181,19 +181,21 @@ describe("main run", () => {
 
   it("runs one named entry", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "pull-request", "--entry", "typecheck"], h.ports)).toBe(0);
+    await expect(main(["run", "--surface", "pull-request", "--entry", "typecheck"], h.ports)).resolves.toBe(0);
     expect(h.spawned.map((s) => s.argv)).toEqual([["npm", "run", "typecheck"]]);
   });
 
   it("expands the declared range into the argv of the range entry", async () => {
     const h = harness({ env: { PUBLIC_SAFETY_BASE: SHA_A, PUBLIC_SAFETY_HEAD: SHA_B } });
-    expect(await main(["run", "--surface", "pull-request", "--entry", "commit-range-lint"], h.ports)).toBe(0);
+    await expect(main(["run", "--surface", "pull-request", "--entry", "commit-range-lint"], h.ports)).resolves.toBe(0);
     expect(h.spawned.at(0)?.argv).toEqual(["commitlint", "--from", SHA_A, "--to", SHA_B]);
   });
 
   it("refuses an entry whose argv names an unset variable", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "pull-request", "--entry", "commit-range-lint"], h.ports)).toBe(USAGE_EXIT);
+    await expect(main(["run", "--surface", "pull-request", "--entry", "commit-range-lint"], h.ports)).resolves.toBe(
+      USAGE_EXIT,
+    );
     expect(h.err).toEqual(["gate: commit-range-lint: PUBLIC_SAFETY_BASE, PUBLIC_SAFETY_HEAD not set"]);
     expect(h.spawned).toEqual([]);
   });
@@ -201,38 +203,38 @@ describe("main run", () => {
   it("passes the message file to the commit-msg entry", async () => {
     const h = harness();
     const args = ["run", "--surface", "commit-msg", "--message-file", ".git/COMMIT_EDITMSG"];
-    expect(await main(args, h.ports)).toBe(0);
+    await expect(main(args, h.ports)).resolves.toBe(0);
     expect(h.spawned.at(0)?.argv).toEqual(["commitlint", "--edit", ".git/COMMIT_EDITMSG"]);
   });
 
   it("refuses commit-msg without a message file", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "commit-msg"], h.ports)).toBe(USAGE_EXIT);
+    await expect(main(["run", "--surface", "commit-msg"], h.ports)).resolves.toBe(USAGE_EXIT);
     expect(h.err).toEqual(["gate: commit-message: MESSAGE_FILE not set"]);
   });
 
   it("says a surface with no entries has nothing to run", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "scheduled"], h.ports)).toBe(0);
+    await expect(main(["run", "--surface", "scheduled"], h.ports)).resolves.toBe(0);
     expect(h.out).toEqual(["gate: no entries on scheduled"]);
     expect(h.spawned).toEqual([]);
   });
 
   it("refuses an undeclared surface", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "deploy"], h.ports)).toBe(USAGE_EXIT);
+    await expect(main(["run", "--surface", "deploy"], h.ports)).resolves.toBe(USAGE_EXIT);
     expect(h.err).toEqual(['gate: "deploy" is not a declared surface']);
   });
 
   it("refuses an entry the surface does not hold", async () => {
     const h = harness();
-    expect(await main(["run", "--surface", "pre-commit", "--entry", "typecheck"], h.ports)).toBe(USAGE_EXIT);
+    await expect(main(["run", "--surface", "pre-commit", "--entry", "typecheck"], h.ports)).resolves.toBe(USAGE_EXIT);
     expect(h.err).toEqual(['gate: entry "typecheck" is not declared on pre-commit']);
   });
 
   it("stops at the first entry that fails and returns its exit code", async () => {
     const h = harness({ exitCode: 1 });
-    expect(await main(["run", "--surface", "pull-request"], h.ports)).toBe(1);
+    await expect(main(["run", "--surface", "pull-request"], h.ports)).resolves.toBe(1);
     expect(h.spawned).toHaveLength(1);
   });
 });
@@ -242,7 +244,7 @@ describe("main run on pre-push", () => {
 
   it("screens the pushed range with the leaf, through the declared range", async () => {
     const h = harness({ stdin });
-    expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(0);
+    await expect(main(["run", "--surface", "pre-push"], h.ports)).resolves.toBe(0);
     expect(h.spawned).toEqual([
       {
         argv: ["check.sh"],
@@ -257,27 +259,27 @@ describe("main run on pre-push", () => {
 
   it("uses the fallback base for a new ref", async () => {
     const h = harness({ fallback: SHA_A, stdin: `refs/heads/new ${SHA_B} refs/heads/new ${ZERO}\n` });
-    expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(0);
+    await expect(main(["run", "--surface", "pre-push"], h.ports)).resolves.toBe(0);
     expect(h.spawned.at(0)?.env.PUBLIC_SAFETY_BASE).toBe(SHA_A);
   });
 
   it("refuses a new ref when the fallback base does not resolve", async () => {
     const h = harness({ stdin: `refs/heads/new ${SHA_B} refs/heads/new ${ZERO}\n` });
-    expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(USAGE_EXIT);
+    await expect(main(["run", "--surface", "pre-push"], h.ports)).resolves.toBe(USAGE_EXIT);
     expect(h.err[0]).toContain("refs/remotes/origin/main");
     expect(h.spawned).toEqual([]);
   });
 
   it("says nothing was pushed when standard input holds no commits", async () => {
     const h = harness({ stdin: "" });
-    expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(0);
+    await expect(main(["run", "--surface", "pre-push"], h.ports)).resolves.toBe(0);
     expect(h.out).toEqual(["gate: no commits to scan"]);
     expect(h.spawned).toEqual([]);
   });
 
   it("refuses malformed ref-update input", async () => {
     const h = harness({ stdin: "garbage\n" });
-    expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(USAGE_EXIT);
+    await expect(main(["run", "--surface", "pre-push"], h.ports)).resolves.toBe(USAGE_EXIT);
     expect(h.err[0]).toContain("malformed");
   });
 });
@@ -285,14 +287,14 @@ describe("main run on pre-push", () => {
 describe("main wiring, list, and usage", () => {
   it("reports clean wiring with exit 0 and the default registry", async () => {
     const h = harness({ files: cleanFiles });
-    expect(await main(["wiring"], h.ports)).toBe(0);
+    await expect(main(["wiring"], h.ports)).resolves.toBe(0);
     expect(h.out).toEqual(["wiring: clean"]);
     expect(h.registryFiles).toEqual([undefined]);
   });
 
   it("prints each finding with exit 1, and a dash for a finding with no path", async () => {
     const h = harness({ files: { ".husky/pre-commit": "npx lint-staged\n" } });
-    expect(await main(["wiring"], h.ports)).toBe(1);
+    await expect(main(["wiring"], h.ports)).resolves.toBe(1);
     expect(h.out.some((line) => line.startsWith("W07 .husky/pre-commit: "))).toBe(true);
     expect(h.out.some((line) => line.startsWith("W01 -: "))).toBe(true);
   });
@@ -305,14 +307,14 @@ describe("main wiring, list, and usage", () => {
 
   it("lists each entry on one line", async () => {
     const h = harness();
-    expect(await main(["list"], h.ports)).toBe(0);
+    await expect(main(["list"], h.ports)).resolves.toBe(0);
     expect(h.out[0]).toBe("format-staged\tstaged-format\tproject\tpre-commit");
     expect(h.out).toHaveLength(PRE_COMMIT_ENTRY_COUNT);
   });
 
   it("refuses a missing command with exit 2 and the usage", async () => {
     const h = harness();
-    expect(await main([], h.ports)).toBe(USAGE_EXIT);
+    await expect(main([], h.ports)).resolves.toBe(USAGE_EXIT);
     expect(h.err[0]).toContain("usage");
   });
 });

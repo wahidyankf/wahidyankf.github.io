@@ -76,7 +76,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
     When("the CV export runs against a writable output directory", async () => {
       file = path.join(makeOutputDirectory(), "cv.pdf");
-      expect(await exportCvPdfTo(file)).toBeUndefined();
+      await expect(exportCvPdfTo(file)).resolves.toBeUndefined();
     });
 
     Then("a readable PDF file exists at the configured output path", () => {

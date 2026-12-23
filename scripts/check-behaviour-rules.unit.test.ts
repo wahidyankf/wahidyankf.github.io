@@ -49,7 +49,7 @@ describe("corpusIoOver", () => {
   it("resolves every read against the root", async () => {
     const fileSystem = fakeFs({ "/var/tmp/copy/package.json": "{}", "/var/tmp/copy/specs/a.feature": "Feature: A" });
     const io = corpusIoOver("/var/tmp/copy", fileSystem);
-    expect(await io.readText("package.json")).toBe("{}");
+    await expect(io.readText("package.json")).resolves.toBe("{}");
     expect(fileSystem.readFile).toHaveBeenCalledWith("/var/tmp/copy/package.json", "utf-8");
     const entries = await io.readdir("specs");
     expect(entries.map((entry) => entry.name)).toEqual(["a.feature"]);
@@ -62,7 +62,7 @@ describe("runCheckBehaviourRules", () => {
     const fileSystem = fakeFs({ [PATH]: CLEAN, "package.json": "{}" });
     const out = sink();
     const err = sink();
-    expect(await runCheckBehaviourRules([], fileSystem, out, err)).toBe(0);
+    await expect(runCheckBehaviourRules([], fileSystem, out, err)).resolves.toBe(0);
     expect(fileSystem.readFile).toHaveBeenCalledWith("package.json", "utf-8");
     expect(out).toHaveBeenCalledWith("behaviour rules: clean (features 1, scenarios 1, alternative proofs 0).");
     expect(err).not.toHaveBeenCalled();
@@ -70,14 +70,16 @@ describe("runCheckBehaviourRules", () => {
 
   it("checks the root named after --root", async () => {
     const fileSystem = fakeFs({ "/var/tmp/copy/package.json": "{}", [`/var/tmp/copy/${PATH}`]: CLEAN });
-    expect(await runCheckBehaviourRules(["--root", "/var/tmp/copy"], fileSystem, sink(), sink())).toBe(0);
+    await expect(runCheckBehaviourRules(["--root", "/var/tmp/copy"], fileSystem, sink(), sink())).resolves.toBe(0);
     expect(fileSystem.readFile).toHaveBeenCalledWith("/var/tmp/copy/package.json", "utf-8");
   });
 
   it("writes one finding per line to stderr and exits 1", async () => {
     const out = sink();
     const err = sink();
-    expect(await runCheckBehaviourRules([], fakeFs({ [PATH]: BROKEN, "package.json": "{}" }), out, err)).toBe(1);
+    await expect(runCheckBehaviourRules([], fakeFs({ [PATH]: BROKEN, "package.json": "{}" }), out, err)).resolves.toBe(
+      1,
+    );
     expect(err).toHaveBeenCalledTimes(1);
     expect(err).toHaveBeenCalledWith(`${PATH}: Scenario: Shows the page requires a Then step.`);
     expect(out).not.toHaveBeenCalled();
@@ -89,7 +91,7 @@ describe("runCheckBehaviourRules", () => {
       cases.map(async (args) => {
         const fileSystem = fakeFs({});
         const err = sink();
-        expect(await runCheckBehaviourRules(args, fileSystem, sink(), err)).toBe(USAGE_EXIT);
+        await expect(runCheckBehaviourRules(args, fileSystem, sink(), err)).resolves.toBe(USAGE_EXIT);
         expect(err).toHaveBeenCalledWith(USAGE);
         expect(fileSystem.readFile).not.toHaveBeenCalled();
       }),
@@ -98,7 +100,7 @@ describe("runCheckBehaviourRules", () => {
 
   it("names a read failure and exits 1", async () => {
     const err = sink();
-    expect(await runCheckBehaviourRules([], fakeFs({}), sink(), err)).toBe(1);
+    await expect(runCheckBehaviourRules([], fakeFs({}), sink(), err)).resolves.toBe(1);
     expect(err).toHaveBeenCalledWith("check-behaviour-rules: ENOENT: package.json");
   });
 });

@@ -1,3 +1,4 @@
+import { present } from "@/test/narrow";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
@@ -37,10 +38,10 @@ function extractPdfText(source: string): string {
 
 describe("the committed public CV PDF", () => {
   it("carries the first work entry of the CV record, so the public download matches the site", () => {
-    const firstWork = cvData.find((entry) => entry.type === "work");
-    if (firstWork === undefined) {
-      throw new Error("the CV record has no work entry to check the PDF against");
-    }
+    const firstWork = present(
+      cvData.find((entry) => entry.type === "work"),
+      "the CV record has no work entry to check the PDF against",
+    );
 
     const text = extractPdfText(readFileSync(COMMITTED_PDF).toString("latin1"));
 

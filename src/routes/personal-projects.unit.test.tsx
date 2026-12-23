@@ -1,3 +1,4 @@
+import { present } from "@/test/narrow";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { PersonalProjectsContent } from "@/features/personal-projects/shell/personal-projects-content";
@@ -56,7 +57,7 @@ vi.mock("@/features/search/core/search", () => ({
   ),
 }));
 
-describe("Personal Projects component", () => {
+describe("personal Projects component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     globalThis.history.replaceState({}, "", "/personal-projects");
@@ -135,14 +136,11 @@ describe("Personal Projects component", () => {
   });
 });
 
-describe("Independent Projects page metadata", () => {
+describe("independent Projects page metadata", () => {
   it("titles the tab and describes the page for search results", async () => {
     const { Route } = await import("./personal-projects");
     const { routeMetadata } = await import("@/features/seo/core/seo");
-    const { head: headFn } = Route.options;
-    if (headFn === undefined) {
-      throw new Error("the projects route declares no head");
-    }
+    const headFn = present(Route.options.head, "the projects route declares no head");
     const head: unknown = await Reflect.apply(headFn, undefined, [{}]);
     expect(head).toEqual({
       meta: [

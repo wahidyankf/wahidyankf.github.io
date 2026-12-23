@@ -40,7 +40,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
-  HighlightText: ({ text }: Readonly<{ text: string }>) => <>{text}</>,
+  HighlightText: ({ text }: Readonly<{ text: string }>) => text,
   SearchComponent: ({ placeholder }: Readonly<{ placeholder: string }>) => <input placeholder={placeholder} readOnly />,
 }));
 
@@ -69,14 +69,12 @@ const routes = [
 ];
 
 describe("static portfolio route content", () => {
-  for (const route of routes) {
-    it(`${route.pathname} renders visible content before browser query seeding`, () => {
-      const source = readFileSync(path.resolve(routesDirectory, route.source), "utf-8");
-      const contentSource = readFileSync(path.resolve(routesDirectory, route.contentSource), "utf-8");
+  it.each(routes)("$pathname renders visible content before browser query seeding", (route) => {
+    const source = readFileSync(path.resolve(routesDirectory, route.source), "utf-8");
+    const contentSource = readFileSync(path.resolve(routesDirectory, route.contentSource), "utf-8");
 
-      expect(source).not.toContain("Suspense");
-      expect(contentSource).not.toContain("useSearchParams");
-      expect(renderToStaticMarkup(<route.Component />)).toContain(route.visibleContent);
-    });
-  }
+    expect(source).not.toContain("Suspense");
+    expect(contentSource).not.toContain("useSearchParams");
+    expect(renderToStaticMarkup(<route.Component />)).toContain(route.visibleContent);
+  });
 });

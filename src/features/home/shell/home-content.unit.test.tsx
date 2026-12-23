@@ -1,3 +1,4 @@
+import { instanceOf } from "@/test/narrow";
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
@@ -30,7 +31,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 
 const aiSkillsHeading = "Top AI-Related Skills Used in The Last 5 Years";
 
-describe("HomeContent AI-related skills", () => {
+describe("homeContent AI-related skills", () => {
   beforeEach(() => {
     mockPush.mockClear();
   });
@@ -46,11 +47,11 @@ describe("HomeContent AI-related skills", () => {
     // The pills sit in the element immediately after the heading. Selecting
     // them positionally rather than by name keeps the test from naming a
     // specific skill, which would tie it to today's CV record.
-    const pill = heading.nextElementSibling?.querySelector("button");
-    expect(pill).not.toBeNull();
-    if (!(pill instanceof HTMLButtonElement)) {
-      throw new TypeError("the AI skill pill is not a button");
-    }
+    const pill = instanceOf(
+      heading.nextElementSibling?.querySelector("button"),
+      HTMLButtonElement,
+      "the AI skill pill is not a button",
+    );
     fireEvent.click(pill);
 
     expect(mockPush).toHaveBeenCalledTimes(1);
@@ -63,10 +64,11 @@ describe("HomeContent AI-related skills", () => {
   it("percent-encodes a skill name into the CV search query", () => {
     render(<HomeContent />);
     const heading = screen.getByText(aiSkillsHeading);
-    const pill = heading.nextElementSibling?.querySelector("button");
-    if (!(pill instanceof HTMLButtonElement)) {
-      throw new TypeError("the AI skill pill is not a button");
-    }
+    const pill = instanceOf(
+      heading.nextElementSibling?.querySelector("button"),
+      HTMLButtonElement,
+      "the AI skill pill is not a button",
+    );
     const label = pill.textContent;
     fireEvent.click(pill);
 
@@ -76,6 +78,6 @@ describe("HomeContent AI-related skills", () => {
     // name contains a space or an ampersand would otherwise produce a query
     // string that parses into something else.
     expect(search).not.toBeNull();
-    expect(label.includes(String(search))).toBe(true);
+    expect(label).toContain(String(search));
   });
 });

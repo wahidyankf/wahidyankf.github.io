@@ -22,7 +22,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 
 const searchBox = (): HTMLElement => screen.getByPlaceholderText("Search projects...");
 
-describe("PersonalProjectsContent search URL", () => {
+describe("personalProjectsContent search URL", () => {
   beforeEach(() => {
     mockPush.mockClear();
   });
@@ -55,6 +55,6 @@ describe("PersonalProjectsContent search URL", () => {
     fireEvent.change(searchBox(), {
       target: { value: "zzz-no-such-project-zzz" },
     });
-    expect(document.querySelectorAll('[id^="project-"]').length).toBe(0);
+    expect(document.querySelectorAll('[id^="project-"]')).toHaveLength(0);
   });
 });

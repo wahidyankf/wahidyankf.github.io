@@ -16,7 +16,20 @@ function entryField(entry: unknown, field: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-describe("Root route head", () => {
+// The value of each head entry that names a field and its content, keyed by that field's name.
+function namedContent(meta: readonly unknown[]): Map<string, string> {
+  const byName = new Map<string, string>();
+  for (const entry of meta) {
+    const name = entryField(entry, "name") ?? entryField(entry, "property");
+    const content = entryField(entry, "content");
+    if (name !== undefined && name !== "" && content !== undefined && content !== "") {
+      byName.set(name, content);
+    }
+  }
+  return byName;
+}
+
+describe("root route head", () => {
   it("declares the shared head on the root route", () => {
     expect(Route.options.head).toBe(rootHead);
   });
@@ -34,15 +47,7 @@ describe("Root route head", () => {
   });
 
   it("describes the site for search results and link previews", async () => {
-    const { meta } = rootHead();
-    const byName = new Map<string, string>();
-    for (const entry of meta) {
-      const name = entryField(entry, "name") ?? entryField(entry, "property");
-      const content = entryField(entry, "content");
-      if (name !== undefined && name !== "" && content !== undefined && content !== "") {
-        byName.set(name, content);
-      }
-    }
+    const byName = namedContent(rootHead().meta);
     expect(byName.get("description")).toContain("engineering leader");
     expect(byName.get("og:title")).toContain("Engineering Leader");
     expect(byName.get("og:image")).toBe("https://wahidyankf.com/og-image.jpg");
@@ -67,7 +72,7 @@ function scriptBody(entry: unknown): string | undefined {
   return entryField(entry, "children");
 }
 
-describe("Root route head scripts", () => {
+describe("root route head scripts", () => {
   it("loads the theme script and the analytics tags from the head, in that order", async () => {
     const { scripts } = rootHead();
     const [theme, gtagLoader, gtagConfig, gtm] = scripts;
@@ -82,7 +87,7 @@ describe("Root route head scripts", () => {
   });
 });
 
-describe("Root route document", () => {
+describe("root route document", () => {
   it("frames every page with the theme toggle and the page content", async () => {
     const router = createRouter({
       history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -98,7 +103,7 @@ describe("Root route document", () => {
   });
 });
 
-describe("NotFound", () => {
+describe("notFound", () => {
   it("names itself so the tab never carries another page's title", () => {
     render(<NotFound />);
     expect(document.title).toBe("Page not found | Wahidyan Kresna Fridayoka");

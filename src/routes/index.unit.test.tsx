@@ -1,3 +1,4 @@
+import { present } from "@/test/narrow";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { HomeContent } from "@/features/home/shell/home-content";
@@ -88,7 +89,7 @@ vi.mock("@/features/cv/core/data", () => ({
   ],
 }));
 
-describe("Home component", () => {
+describe("home component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     globalThis.history.replaceState({}, "", "/");
@@ -162,7 +163,7 @@ describe("Home component", () => {
   it("handles item click and navigates to CV page", () => {
     render(<HomeContent />);
     const skillButtons = screen.getAllByText("React");
-    fireEvent.click(skillButtons.at(0) ?? document.body);
+    fireEvent.click(present(skillButtons.at(0), "the page renders a React skill button"));
     expect(mockPush).toHaveBeenCalledWith("/cv?search=React&scrollTop=true");
   });
 
@@ -195,7 +196,7 @@ describe("Home component", () => {
   });
 });
 
-describe("Home page metadata", () => {
+describe("home page metadata", () => {
   it("names the site, because the root route no longer carries a title", async () => {
     const { routeMetadata } = await import("@/features/seo/core/seo");
     expect(routeMetadata["/"].title).toBe(

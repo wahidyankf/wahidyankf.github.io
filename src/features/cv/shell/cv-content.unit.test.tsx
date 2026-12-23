@@ -40,7 +40,7 @@ vi.mock("@/features/cv/core/data", async (importOriginal) => {
 
 const recentOnlyToggle = (): HTMLElement => screen.getByRole("button", { name: "Show recent work experience only" });
 
-describe("CvContent recent-only filter", () => {
+describe("cvContent recent-only filter", () => {
   it("offers the filter switched off, showing all work experience", () => {
     render(<CvContent />);
     expect(recentOnlyToggle()).toBeDefined();
@@ -72,7 +72,7 @@ describe("CvContent recent-only filter", () => {
   });
 });
 
-describe("CvContent with an incomplete work entry", () => {
+describe("cvContent with an incomplete work entry", () => {
   it("omits the employment line rather than printing undefined", () => {
     render(<CvContent />);
     expect(document.body.textContent).not.toContain("undefined");

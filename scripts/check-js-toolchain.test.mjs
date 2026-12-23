@@ -1071,7 +1071,8 @@ await test("the toolchain checker accepts supported headings and rejects class f
       assert.equal(realpathSync(fixture), fixturePath);
       const currentRoot = lstatSync(fixturePath);
       const currentGit = lstatSync(gitPath);
-      assert.ok(currentRoot.isDirectory() && currentGit.isDirectory());
+      assert.ok(currentRoot.isDirectory());
+      assert.ok(currentGit.isDirectory());
       assert.equal(currentRoot.dev, rootIdentity.dev);
       assert.equal(currentRoot.ino, rootIdentity.ino);
       assert.equal(currentGit.dev, gitIdentity.dev);
@@ -1122,9 +1123,7 @@ await test("the toolchain checker accepts supported headings and rejects class f
         env,
       });
       assert.equal(run.status, expected, run.stderr);
-      if (letter === "f") {
-        assert.match(run.stderr, /heading that is not one of the classes/u);
-      }
+      assert.equal(/heading that is not one of the classes/u.test(run.stderr), letter === "f", run.stderr);
     }
     writeFileSync(config, original);
     const action = path.join(fixture, ".github/actions/setup-node/action.yml");
@@ -1217,10 +1216,7 @@ await test("the toolchain checker accepts supported headings and rejects class f
     assert.equal(run.status, 0, run.stderr);
     /** @param {string} body */
     const writeWorkflow = (body) => {
-      const indented = body
-        .split("\n")
-        .map((line) => (line ? `    ${line}` : line))
-        .join("\n");
+      const indented = body.replaceAll(/^(?=.)/gmu, "    ");
       writeFileSync(workflow, `name: Test\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n${indented}`);
     };
     writeWorkflow("env:\n  node-version: harmless\nsteps:\n  - run: echo ready\n");
@@ -1311,9 +1307,7 @@ await test("the toolchain checker accepts supported headings and rejects class f
       writeWorkflow(`steps:\n  - run: |\n      ${command}\n`);
       run = spawnSync(process.execPath, ["scripts/check-js-toolchain.mjs"], { cwd: fixture, encoding: "utf-8", env });
       assert.equal(run.status, expected, `${command}: ${run.stderr}`);
-      if (expected === 1) {
-        assert.match(run.stderr, /rule 4:/u);
-      }
+      assert.equal(/rule 4:/u.test(run.stderr), expected === 1, run.stderr);
     }
     const hippoFlags = {
       class: "transactional",

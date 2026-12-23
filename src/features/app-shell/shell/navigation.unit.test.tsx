@@ -20,12 +20,12 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   };
 });
 
-describe("Navigation", () => {
+describe("navigation", () => {
   beforeEach(() => {
     mockPathname = "/";
   });
 
-  describe("Mobile Navigation", () => {
+  describe("mobile Navigation", () => {
     it("renders mobile navigation", () => {
       mockPathname = "/";
       render(<Navigation />);
@@ -59,7 +59,7 @@ describe("Navigation", () => {
     });
   });
 
-  describe("Desktop Navigation", () => {
+  describe("desktop Navigation", () => {
     it("renders desktop navigation", () => {
       mockPathname = "/";
       render(<Navigation />);

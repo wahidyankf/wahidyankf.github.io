@@ -1,3 +1,4 @@
+import { present } from "@/test/narrow";
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
@@ -21,17 +22,20 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 
 vi.stubGlobal("scrollTo", vi.fn());
 
-describe("CvContent employment line", () => {
+// A work entry that names its employment type, location, and location type, so the printed line is complete.
+const isCompleteWork = (entry: (typeof cvData)[number]): boolean =>
+  entry.type === "work" &&
+  entry.employmentType !== undefined &&
+  entry.location !== undefined &&
+  entry.locationType !== undefined;
+
+describe("cvContent employment line", () => {
   it("prints the employment type, location, and location type of a complete work entry", () => {
-    const work = cvData.find(
-      (entry) =>
-        entry.type === "work" &&
-        entry.employmentType !== undefined &&
-        entry.location !== undefined &&
-        entry.locationType !== undefined,
+    const work = present(
+      cvData.find((entry) => isCompleteWork(entry)),
+      "the CV record has no complete work entry",
     );
-    expect(work).toBeDefined();
-    const line = work === undefined ? "" : `${work.employmentType} | ${work.location} | ${work.locationType}`;
+    const line = `${work.employmentType} | ${work.location} | ${work.locationType}`;
     render(<CvContent />);
     expect(document.body.textContent).toContain(line);
   });

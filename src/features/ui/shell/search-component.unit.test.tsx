@@ -1,8 +1,9 @@
+import { instanceOf } from "@/test/narrow";
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
 import { SearchComponent } from "./search-component";
 
-describe("SearchComponent", () => {
+describe("searchComponent", () => {
   const mockSetSearchTerm = vi.fn<(term: string) => void>();
   const mockUpdateURL = vi.fn<(term: string) => void>();
   const placeholder = "Search...";
@@ -64,9 +65,7 @@ describe("SearchComponent", () => {
         className="custom-container"
       />,
     );
-    if (!(container.firstChild instanceof HTMLElement)) {
-      throw new TypeError("the search component renders no container element");
-    }
-    expect([...container.firstChild.classList]).toContain("custom-container");
+    const root = instanceOf(container.firstChild, HTMLElement, "the search component renders no container element");
+    expect([...root.classList]).toContain("custom-container");
   });
 });

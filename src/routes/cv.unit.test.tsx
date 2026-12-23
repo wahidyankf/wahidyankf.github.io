@@ -1,3 +1,4 @@
+import { present } from "@/test/narrow";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CvContent } from "@/features/cv/shell/cv-content";
@@ -87,7 +88,7 @@ vi.mock("@/features/cv/core/data", () => ({
   parseDate: vi.fn((dateStr: string) => new Date(dateStr)),
 }));
 
-describe("CV component", () => {
+describe("cV component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(window.scrollTo).mockReset();
@@ -171,7 +172,7 @@ describe("CV component", () => {
   it("handles item click and updates search", () => {
     render(<CvContent />);
     const skillButtons = screen.getAllByText("React");
-    fireEvent.click(skillButtons.at(0) ?? document.body);
+    fireEvent.click(present(skillButtons.at(0), "the page renders a React skill button"));
     expect(mockPush).toHaveBeenCalled();
     expect(String(mockPush.mock.calls[0]?.[0])).toMatch(/^\/cv\?search=React/u);
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
@@ -202,14 +203,11 @@ describe("CV component", () => {
   });
 });
 
-describe("CV page metadata", () => {
+describe("cV page metadata", () => {
   it("titles the tab and describes the page for search results", async () => {
     const { Route } = await import("./cv");
     const { routeMetadata } = await import("@/features/seo/core/seo");
-    const { head: headFn } = Route.options;
-    if (headFn === undefined) {
-      throw new Error("the CV route declares no head");
-    }
+    const headFn = present(Route.options.head, "the CV route declares no head");
     const head: unknown = await Reflect.apply(headFn, undefined, [{}]);
     expect(head).toEqual({
       meta: [{ title: routeMetadata["/cv"].title }, { content: routeMetadata["/cv"].description, name: "description" }],

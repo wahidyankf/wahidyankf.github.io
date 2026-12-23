@@ -5,10 +5,15 @@ import { Route, sitemapResponse } from "./sitemap[.]xml";
 // Named values that the checks below compare against.
 const NUMBER_200 = 200;
 
+// The GET handler a server route declares in its handlers map; a single handler function declares none.
+function getHandler(): unknown {
+  const handlers = Route.options.server?.handlers;
+  return typeof handlers === "function" ? undefined : handlers?.GET;
+}
+
 describe("sitemap.xml server route", () => {
   it("routes GET /sitemap.xml to the route catalogue", () => {
-    const handlers = Route.options.server?.handlers;
-    const get = typeof handlers === "function" ? undefined : handlers?.GET;
+    const get = getHandler();
     expect(get).toBe(sitemapResponse);
   });
 
@@ -17,6 +22,6 @@ describe("sitemap.xml server route", () => {
     expect(response).toBeInstanceOf(Response);
     expect(response.status).toBe(NUMBER_200);
     expect(response.headers.get("Content-Type")).toBe("application/xml; charset=utf-8");
-    expect(await response.text()).toBe(serializeSitemap());
+    await expect(response.text()).resolves.toBe(serializeSitemap());
   });
 });

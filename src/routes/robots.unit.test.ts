@@ -5,10 +5,15 @@ import { Route, robotsResponse } from "./robots[.]txt";
 // Named values that the checks below compare against.
 const NUMBER_200 = 200;
 
+// The GET handler a server route declares in its handlers map; a single handler function declares none.
+function getHandler(): unknown {
+  const handlers = Route.options.server?.handlers;
+  return typeof handlers === "function" ? undefined : handlers?.GET;
+}
+
 describe("robots.txt server route", () => {
   it("routes GET /robots.txt to the crawler directives", () => {
-    const handlers = Route.options.server?.handlers;
-    const get = typeof handlers === "function" ? undefined : handlers?.GET;
+    const get = getHandler();
     expect(get).toBe(robotsResponse);
   });
 
@@ -17,6 +22,6 @@ describe("robots.txt server route", () => {
     expect(response).toBeInstanceOf(Response);
     expect(response.status).toBe(NUMBER_200);
     expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
-    expect(await response.text()).toBe(serializeRobots());
+    await expect(response.text()).resolves.toBe(serializeRobots());
   });
 });

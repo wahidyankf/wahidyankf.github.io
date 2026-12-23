@@ -127,16 +127,16 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
     When("the static server starts", async () => {
       startStaticServer(siteDir, { ...process.env, PORT: String(otherPort), WAHIDYANKF_WWW_PORT: String(webPort) });
-      expect(await waitUntilAnswers(webPort, Date.now() + START_DEADLINE_MS)).toBe(true);
+      await expect(waitUntilAnswers(webPort, Date.now() + START_DEADLINE_MS)).resolves.toBe(true);
     });
 
     Then("the server answers on the port named by WAHIDYANKF_WWW_PORT", async () => {
-      expect(await answers(webPort)).toBe(true);
+      await expect(answers(webPort)).resolves.toBe(true);
     });
 
     // @scenario specs/behaviours/configuration.feature: The local server listens on the port named by WAHIDYANKF_WWW_PORT
     And("the port named by PORT stays closed", async () => {
-      expect(await answers(otherPort)).toBe(false);
+      await expect(answers(otherPort)).resolves.toBe(false);
     });
   });
 });
