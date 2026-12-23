@@ -433,7 +433,7 @@ export const parseDate = (dateString: string): Date => {
     "November",
     "December",
   ];
-  const [month, year] = dateString.split(" ");
+  const [month = "", year = ""] = dateString.split(" ");
   const monthIndex = months.indexOf(month);
   if (monthIndex === -1) {
     throw new Error(`Invalid month: ${month}`);
@@ -442,7 +442,7 @@ export const parseDate = (dateString: string): Date => {
 };
 
 export const calculateDuration = (period: string): number => {
-  const [start, end] = period.split(" - ");
+  const [start = "", end = ""] = period.split(" - ");
   const startDate = parseDate(start);
   const endDate = end === "Present" ? new Date() : parseDate(end);
 
@@ -478,13 +478,14 @@ export const calculateTotalDuration = (
     .filter((range) => range.end >= range.start)
     .toSorted((a, b) => a.start - b.start);
 
-  if (ranges.length === 0) {
+  const first = ranges.at(0);
+  if (first === undefined) {
     return 0;
   }
 
   let totalMonths = 0;
-  let spanStart = ranges[0].start;
-  let spanEnd = ranges[0].end;
+  let spanStart = first.start;
+  let spanEnd = first.end;
 
   for (const range of ranges.slice(1)) {
     if (range.start <= spanEnd + 1) {

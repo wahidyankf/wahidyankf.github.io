@@ -31,7 +31,7 @@ function fakeFs(files: Readonly<Record<string, string>>): CorpusFileSystem {
           continue;
         }
         const [name, ...rest] = path.slice(prefix.length).split("/");
-        children.set(name, rest.length > 0);
+        children.set(name ?? "", rest.length > 0);
       }
       if (children.size === 0) {
         throw new Error(`ENOENT: ${dir}`);

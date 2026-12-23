@@ -170,7 +170,7 @@ describe("CV component", () => {
   it("handles item click and updates search", () => {
     render(<CvContent />);
     const skillButtons = screen.getAllByText("React");
-    fireEvent.click(skillButtons[0]);
+    fireEvent.click(skillButtons.at(0) ?? document.body);
     expect(mockPush).toHaveBeenCalled();
     expect(String(mockPush.mock.calls[0]?.[0])).toMatch(/^\/cv\?search=React/u);
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);

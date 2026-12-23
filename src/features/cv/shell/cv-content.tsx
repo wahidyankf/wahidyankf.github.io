@@ -51,10 +51,13 @@ const LINK_LABELS: Readonly<Record<string, string>> = {
 };
 
 // Orders entries most recent first, by the start of their period.
-const byRecency = (a: CVEntry, b: CVEntry): number =>
-  parseDate(b.period.split(" - ")[0]).getTime() - parseDate(a.period.split(" - ")[0]).getTime();
+const byRecency = (a: CVEntry, b: CVEntry): number => startTime(b.period) - startTime(a.period);
 
-const linkLabel = (key: string): string => (Object.hasOwn(LINK_LABELS, key) ? LINK_LABELS[key] : key);
+// The start of a period entry, as a time in milliseconds, and the text of its end.
+const startTime = (period: string): number => parseDate(period.split(" - ").at(0) ?? "").getTime();
+const endText = (period: string): string => period.split(" - ").at(1) ?? "";
+
+const linkLabel = (key: string): string => (Object.hasOwn(LINK_LABELS, key) ? (LINK_LABELS[key] ?? key) : key);
 
 // Update the type definition for topSkills, topLanguages, and topFrameworks
 interface TopItem {
@@ -436,10 +439,10 @@ const isWithinLastFiveYears = (endDate: string): boolean => {
 
 // The start and end of a period entry, as the time in milliseconds that each one falls at.
 const periodOf = (period: string): { readonly start: number; readonly end: number } => {
-  const [startText, endText] = period.split(" - ");
+  const endValue = endText(period);
   return {
-    start: parseDate(startText).getTime(),
-    end: endText === "Present" ? Date.now() : parseDate(endText).getTime(),
+    start: startTime(period),
+    end: endValue === "Present" ? Date.now() : parseDate(endValue).getTime(),
   };
 };
 
@@ -469,27 +472,22 @@ const WorkExperienceSection = ({
   );
 
   // Sort organizations by the most recent job
-  const sortedOrganizations = Object.keys(groupedEntries).toSorted((a, b) => {
-    const dateA = parseDate(groupedEntries[a][0].period.split(" - ")[0]);
-    const dateB = parseDate(groupedEntries[b][0].period.split(" - ")[0]);
-    return dateB.getTime() - dateA.getTime();
-  });
+  const sortedOrganizations = Object.keys(groupedEntries).toSorted(
+    (a, b) => startTime(groupedEntries[b]?.[0]?.period ?? "") - startTime(groupedEntries[a]?.[0]?.period ?? ""),
+  );
 
   // Calculate total duration for each organization and overall
   const organizationDurations: Record<string, string> = Object.fromEntries(
     sortedOrganizations.map((org) => [
       org,
-      formatDuration(calculateTotalDuration(groupedEntries[org].map((entry) => periodOf(entry.period)))),
+      formatDuration(calculateTotalDuration((groupedEntries[org] ?? []).map((entry) => periodOf(entry.period)))),
     ]),
   );
 
   const totalWorkExperience = formatDuration(calculateTotalDuration(entries.map((entry) => periodOf(entry.period))));
 
   const filteredOrganizations = sortedOrganizations.filter((org) =>
-    groupedEntries[org].some((entry) => {
-      const [, endDate] = entry.period.split(" - ");
-      return !showRecentOnly || isWithinLastFiveYears(endDate);
-    }),
+    (groupedEntries[org] ?? []).some((entry) => !showRecentOnly || isWithinLastFiveYears(endText(entry.period))),
   );
 
   return (
@@ -525,14 +523,11 @@ const WorkExperienceSection = ({
               <HighlightText text={organization} searchTerm={searchTerm} />
             </span>
             <span className="text-sm text-green-300">
-              Total: <HighlightText text={organizationDurations[organization]} searchTerm={searchTerm} />
+              Total: <HighlightText text={organizationDurations[organization] ?? ""} searchTerm={searchTerm} />
             </span>
           </h3>
-          {groupedEntries[organization]
-            .filter((entry) => {
-              const [, endDate] = entry.period.split(" - ");
-              return !showRecentOnly || isWithinLastFiveYears(endDate);
-            })
+          {(groupedEntries[organization] ?? [])
+            .filter((entry) => !showRecentOnly || isWithinLastFiveYears(endText(entry.period)))
             .map((entry) => (
               <CVEntryComponent
                 key={`${entry.type}-${entry.organization}-${entry.period}-${entry.title}`}

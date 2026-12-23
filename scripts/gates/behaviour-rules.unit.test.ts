@@ -43,7 +43,7 @@ function fakeIo(files: Readonly<Record<string, string>>): CorpusIO {
           continue;
         }
         const [name, ...rest] = path.slice(prefix.length).split("/");
-        children.set(name, rest.length > 0);
+        children.set(name ?? "", rest.length > 0);
       }
       if (children.size === 0) {
         throw new Error(`ENOENT: ${dir}`);

@@ -75,11 +75,11 @@ describe("workflowSteps", () => {
     ].join("\n");
     const steps = workflowSteps(workflow);
     expect(steps.map((step) => step.job)).toEqual(["typecheck", "typecheck", "lint"]);
-    expect(steps[1].text).toBe(
+    expect(steps.at(1)?.text).toBe(
       "      - name: Typecheck\n        run: npm run typecheck\n        continue-on-error: false",
     );
-    expect(steps[2].text).toContain("npm run lint");
-    expect(steps[2].text).toContain("echo done");
+    expect(steps.at(2)?.text).toContain("npm run lint");
+    expect(steps.at(2)?.text).toContain("echo done");
   });
 
   it("ignores comments, documents without jobs, and top-level keys", () => {

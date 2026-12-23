@@ -212,7 +212,7 @@ describe("data.ts functions", () => {
 
       const result = getTopSkillsLastFiveYears(mockData);
       expect(result.length).toBeLessThanOrEqual(NUMBER_10);
-      expect(result[0].name).toBe("JavaScript");
+      expect(result.at(0)?.name).toBe("JavaScript");
     });
 
     it("should omit skills whose most recent role ended outside the five-year window", () => {
@@ -254,7 +254,7 @@ describe("data.ts functions", () => {
 
       const [topSkill] = getTopSkillsLastFiveYears(mockData);
       // A window-clipped duration could never exceed 60 months.
-      expect(topSkill.duration).toBeGreaterThan(NUMBER_60);
+      expect(topSkill?.duration).toBeGreaterThan(NUMBER_60);
     });
   });
 
@@ -271,9 +271,9 @@ describe("data.ts functions", () => {
         locationType: "Remote",
         aiSkills: ["AI agents and agentic workflows"],
       });
-      expect(cvData[1].details).toHaveLength(NUMBER_8);
-      expect(cvData[1].programmingLanguages).toBeUndefined();
-      expect(cvData[1].frameworks).toBeUndefined();
+      expect(cvData.at(1)?.details).toHaveLength(NUMBER_8);
+      expect(cvData.at(1)?.programmingLanguages).toBeUndefined();
+      expect(cvData.at(1)?.frameworks).toBeUndefined();
     });
   });
 });

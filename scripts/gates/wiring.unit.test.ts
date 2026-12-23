@@ -145,14 +145,14 @@ describe("checkWiring", () => {
     const withTest = { ...registry, entries: [...registry.entries, entry("test-unit", "test", ["pre-push"])] };
     const [found] = finds(checkWiring({ ...clean, registry: withTest }), "W07");
     expect(found).toEqual(expect.objectContaining({ id: "test-unit", surface: "pre-push" }));
-    expect(found.message).toContain("test-unit");
-    expect(found.message).toContain("pre-push");
+    expect(found?.message).toContain("test-unit");
+    expect(found?.message).toContain("pre-push");
   });
 
   it("reports a pull-request entry that no workflow job runs through --entry (W08)", () => {
     const findings = checkWiring({ ...clean, workflows: {} });
     expect(findings).toContainEqual(expect.objectContaining({ rule: "W08", id: "typecheck", surface: "pull-request" }));
-    expect(finds(findings, "W08")[0].message).toContain("is not run by any workflow job");
+    expect(finds(findings, "W08").at(0)?.message).toContain("is not run by any workflow job");
   });
 
   it("reports a pull-request entry that two workflow jobs both run (W08)", () => {
@@ -165,7 +165,7 @@ describe("checkWiring", () => {
     };
     const [found] = finds(checkWiring({ ...clean, workflows }), "W08");
     expect(found).toEqual(expect.objectContaining({ id: "typecheck" }));
-    expect(found.message).toContain("run by 2 workflow jobs");
+    expect(found?.message).toContain("run by 2 workflow jobs");
   });
 
   it("names a pull-request entry that runs as a raw command (W08)", () => {
@@ -173,7 +173,7 @@ describe("checkWiring", () => {
       "ci.yml": workflow({ typecheck: ["npm run typecheck"], "leak-scan": [runCall("leak-scan-range")] }),
     };
     const [found] = finds(checkWiring({ ...clean, workflows }), "W08");
-    expect(found.message).toContain("raw command in ci.yml");
+    expect(found?.message).toContain("raw command in ci.yml");
   });
 
   it("reports a job of the aggregate's workflow that the aggregate does not need (W09)", () => {

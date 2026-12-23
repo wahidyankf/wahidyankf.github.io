@@ -161,7 +161,7 @@ describe("Home component", () => {
   it("handles item click and navigates to CV page", () => {
     render(<HomeContent />);
     const skillButtons = screen.getAllByText("React");
-    fireEvent.click(skillButtons[0]);
+    fireEvent.click(skillButtons.at(0) ?? document.body);
     expect(mockPush).toHaveBeenCalledWith("/cv?search=React&scrollTop=true");
   });
 

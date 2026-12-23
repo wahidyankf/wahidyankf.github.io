@@ -98,10 +98,11 @@ function harness(options: Readonly<Options> = {}): Harness {
       return registry;
     },
     readText: async (path) => {
-      if (!(path in files)) {
+      const text = new Map(Object.entries(files)).get(path);
+      if (text === undefined) {
         throw new Error(`no such file ${path}`);
       }
-      return files[path];
+      return text;
     },
     listFiles: async (dir) =>
       Object.keys(files)
@@ -187,7 +188,7 @@ describe("main run", () => {
   it("expands the declared range into the argv of the range entry", async () => {
     const h = harness({ env: { PUBLIC_SAFETY_BASE: SHA_A, PUBLIC_SAFETY_HEAD: SHA_B } });
     expect(await main(["run", "--surface", "pull-request", "--entry", "commit-range-lint"], h.ports)).toBe(0);
-    expect(h.spawned[0].argv).toEqual(["commitlint", "--from", SHA_A, "--to", SHA_B]);
+    expect(h.spawned.at(0)?.argv).toEqual(["commitlint", "--from", SHA_A, "--to", SHA_B]);
   });
 
   it("refuses an entry whose argv names an unset variable", async () => {
@@ -201,7 +202,7 @@ describe("main run", () => {
     const h = harness();
     const args = ["run", "--surface", "commit-msg", "--message-file", ".git/COMMIT_EDITMSG"];
     expect(await main(args, h.ports)).toBe(0);
-    expect(h.spawned[0].argv).toEqual(["commitlint", "--edit", ".git/COMMIT_EDITMSG"]);
+    expect(h.spawned.at(0)?.argv).toEqual(["commitlint", "--edit", ".git/COMMIT_EDITMSG"]);
   });
 
   it("refuses commit-msg without a message file", async () => {
@@ -257,7 +258,7 @@ describe("main run on pre-push", () => {
   it("uses the fallback base for a new ref", async () => {
     const h = harness({ stdin: `refs/heads/new ${SHA_B} refs/heads/new ${ZERO}\n`, fallback: SHA_A });
     expect(await main(["run", "--surface", "pre-push"], h.ports)).toBe(0);
-    expect(h.spawned[0].env.PUBLIC_SAFETY_BASE).toBe(SHA_A);
+    expect(h.spawned.at(0)?.env.PUBLIC_SAFETY_BASE).toBe(SHA_A);
   });
 
   it("refuses a new ref when the fallback base does not resolve", async () => {

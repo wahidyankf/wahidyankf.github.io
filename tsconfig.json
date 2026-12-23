@@ -4,10 +4,11 @@
     "lib": ["dom", "dom.iterable", "esnext"],
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"],
     "allowJs": true,
+    "checkJs": true,
     "skipLibCheck": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
-    "noUncheckedIndexedAccess": false,
+    "noUncheckedIndexedAccess": true,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noEmit": true,
@@ -25,7 +26,7 @@
     },
     "target": "ES2022"
   },
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs", ".opencode/**/*.ts", ".pi/**/*.js", ".pi/**/*.mjs"],
   "exclude": [
     "node_modules",
     ".features-gen",
@@ -34,6 +35,11 @@
     "out",
     "coverage",
     "playwright-report",
-    "test-results"
+    "test-results",
+    ".output",
+    "local-tmp",
+    "worktrees",
+    "dist",
+    "e2e/.features-gen"
   ]
 }

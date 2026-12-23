@@ -31,7 +31,7 @@ describe("sitemap", () => {
 
   it("ranks the root above the two sections", () => {
     const [root, ...sections] = buildSitemap();
-    expect(root.priority).toBe(1);
+    expect(root?.priority).toBe(1);
     expect(sections.map((entry) => entry.priority)).toEqual([NUMBER_0_8, NUMBER_0_8]);
   });
 
