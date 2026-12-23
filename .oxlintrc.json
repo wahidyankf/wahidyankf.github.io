@@ -244,6 +244,78 @@
         // (c) it bans the platform the code runs on: hermetic unit tests run without Node's file, network, or OS access.
         // The Node modules are banned by path below, so the other Node modules stay usable in these files.
         "import/no-nodejs-modules": "off",
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fit",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "name": "fdescribe",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "fetch", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "XMLHttpRequest", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "WebSocket", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "setTimeout", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." },
+          { "name": "setInterval", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "describe",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "describe",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "it",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "it",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "test",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "test",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "performance",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          },
+          { "property": "randomUUID", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          { "property": "getRandomValues", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          {
+            "object": "process",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          }
+        ],
         "no-restricted-imports": [
           "error",
           {
@@ -325,6 +397,24 @@
       // Hermetic step definitions: process state and the real clock and randomness are banned in addition to focus markers.
       "files": ["tests/bdd/**/*.steps.ts"],
       "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fit",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "name": "fdescribe",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "fetch", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "XMLHttpRequest", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "WebSocket", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "setTimeout", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." },
+          { "name": "setInterval", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." }
+        ],
         "no-restricted-properties": [
           "error",
           {
@@ -358,21 +448,6 @@
             "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
           },
           {
-            "object": "process",
-            "property": "env",
-            "message": "Hermetic unit test: no process state (env, argv, exit). Inject the value."
-          },
-          {
-            "object": "process",
-            "property": "argv",
-            "message": "Hermetic unit test: no process state (env, argv, exit). Inject the value."
-          },
-          {
-            "object": "process",
-            "property": "exit",
-            "message": "Hermetic unit test: no process state (env, argv, exit). Inject the value."
-          },
-          {
             "object": "Date",
             "property": "now",
             "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
@@ -388,7 +463,237 @@
             "message": "Hermetic unit test: no randomness. Pass a fixed value."
           },
           { "property": "randomUUID", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
-          { "property": "getRandomValues", "message": "Hermetic unit test: no randomness. Pass a fixed value." }
+          { "property": "getRandomValues", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          {
+            "object": "process",
+            "property": "env",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "argv",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "argv0",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "execArgv",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "execPath",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "exit",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "exitCode",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "pid",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "ppid",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "platform",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "arch",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "version",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "versions",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "release",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "kill",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "on",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "once",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "emit",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "stdin",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "stdout",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "stderr",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "hrtime",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "uptime",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "memoryUsage",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "cpuUsage",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "resourceUsage",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "umask",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "chdir",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "nextTick",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "emitWarning",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "title",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "features",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "config",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "report",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "allowedNodeEnvironmentFlags",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "getuid",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "geteuid",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "getgid",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "getegid",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "abort",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "reallyExit",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "dlopen",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "binding",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "constrainedMemory",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "availableMemory",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          },
+          {
+            "object": "process",
+            "property": "debugPort",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          }
         ]
       }
     },
@@ -438,6 +743,80 @@
       "rules": {
         // The host loader reads each plugin through its default export.
         "import/no-default-export": "off"
+      }
+    },
+    {
+      // (c) the seam that runs a script as its entry point must read process.argv and set the exit code.
+      "files": ["src/test/entry-point.ts"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fit",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "name": "fdescribe",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "fetch", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "XMLHttpRequest", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "WebSocket", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "setTimeout", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." },
+          { "name": "setInterval", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "describe",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "describe",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "it",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "it",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "test",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "test",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "performance",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          },
+          { "property": "randomUUID", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          { "property": "getRandomValues", "message": "Hermetic unit test: no randomness. Pass a fixed value." }
+        ]
       }
     }
   ],
