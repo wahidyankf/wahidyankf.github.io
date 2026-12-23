@@ -147,6 +147,24 @@
       { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
       { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." }
     ],
+    // Options relaxation: a callback parameter whose type a library signature fixes (BDD step fixtures, Playwright
+    // fixtures, DOM and PDFKit callbacks) is inferred and cannot be made readonly by the author; method signatures
+    // are treated as readonly because a class method does not mutate the value it is called on.
+    "typescript/prefer-readonly-parameter-types": [
+      "error",
+      { "ignoreInferredTypes": true, "treatMethodsAsReadonly": true }
+    ],
+    // (a) it contradicts another enabled rule: consistent-type-specifier-style requires top-level type-only imports,
+    // which this rule reports as duplicates of the value import from the same module.
+    "eslint/no-duplicate-imports": "off",
+    // Options relaxation: function declarations are hoisted and read top-down in the module, so a helper may follow
+    // the function that calls it; variables and classes keep the rule.
+    "eslint/no-use-before-define": ["error", { "functions": false, "classes": true, "variables": true }],
+    // (d) a declaration-form style rule: a method signature and a property signature with a function type are the same
+    // contract, and the rule has no defect-prevention value.
+    "typescript/method-signature-style": "off",
+    // (d) a comment-placement style rule: a trailing comment on a code line is the documentation style of the test data.
+    "eslint/no-inline-comments": "off",
     "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "ignoreArrayIndexes": true }],
     "typescript/explicit-function-return-type": [
       "error",
