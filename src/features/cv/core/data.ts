@@ -1,17 +1,23 @@
+// The months in a year, which the duration arithmetic converts between months and years with.
+const MONTHS_PER_YEAR = 12;
+// The look-back window of the skill rollup, and the number of items it lists.
+const WINDOW_YEARS = 5;
+const TOP_ITEM_LIMIT = 10;
+
 export interface CVEntry {
-  type: "about" | "work" | "education" | "honor" | "certification" | "language";
-  title: string;
-  organization: string;
-  period: string;
-  details: string[];
-  links?: { [key: string]: string };
-  employmentType?: string;
-  location?: string;
-  locationType?: string;
-  skills?: string[];
-  programmingLanguages?: string[];
-  frameworks?: string[];
-  aiSkills?: string[];
+  readonly type: "about" | "work" | "education" | "honor" | "certification" | "language";
+  readonly title: string;
+  readonly organization: string;
+  readonly period: string;
+  readonly details: readonly string[];
+  readonly links?: Readonly<Record<string, string>>;
+  readonly employmentType?: string;
+  readonly location?: string;
+  readonly locationType?: string;
+  readonly skills?: readonly string[];
+  readonly programmingLanguages?: readonly string[];
+  readonly frameworks?: readonly string[];
+  readonly aiSkills?: readonly string[];
 }
 
 export const cvData: CVEntry[] = [
@@ -432,7 +438,7 @@ export const parseDate = (dateString: string): Date => {
   if (monthIndex === -1) {
     throw new Error(`Invalid month: ${month}`);
   }
-  return new Date(Number.parseInt(year, 10), monthIndex);
+  return new Date(Math.trunc(Number(year)), monthIndex);
 };
 
 export const calculateDuration = (period: string): number => {
@@ -441,16 +447,22 @@ export const calculateDuration = (period: string): number => {
   const endDate = end === "Present" ? new Date() : parseDate(end);
 
   // Calculate full months
-  const months = (endDate.getFullYear() - startDate.getFullYear()) * 12 + (endDate.getMonth() - startDate.getMonth());
+  const months =
+    (endDate.getFullYear() - startDate.getFullYear()) * MONTHS_PER_YEAR + (endDate.getMonth() - startDate.getMonth());
 
   // Add 1 to include both start and end months
   return months + 1;
 };
 
-// The calendar month a date falls in, as a single comparable integer.
-const toMonthIndex = (date: Date): number => date.getFullYear() * 12 + date.getMonth();
+// The calendar month a point in time falls in, as a single comparable integer.
+const toMonthIndex = (time: number): number => {
+  const date = new Date(time);
+  return date.getFullYear() * MONTHS_PER_YEAR + date.getMonth();
+};
 
-export const calculateTotalDuration = (periods: { start: Date; end: Date }[]): number => {
+export const calculateTotalDuration = (
+  periods: readonly { readonly start: number; readonly end: number }[],
+): number => {
   if (periods.length === 0) {
     return 0;
   }
@@ -464,7 +476,7 @@ export const calculateTotalDuration = (periods: { start: Date; end: Date }[]): n
       end: toMonthIndex(period.end),
     }))
     .filter((range) => range.end >= range.start)
-    .sort((a, b) => a.start - b.start);
+    .toSorted((a, b) => a.start - b.start);
 
   if (ranges.length === 0) {
     return 0;
@@ -489,8 +501,8 @@ export const calculateTotalDuration = (periods: { start: Date; end: Date }[]): n
 };
 
 export const formatDuration = (months: number): string => {
-  const years = Math.floor(months / 12);
-  const remainingMonths = months % 12;
+  const years = Math.floor(months / MONTHS_PER_YEAR);
+  const remainingMonths = months % MONTHS_PER_YEAR;
 
   if (years > 0 && remainingMonths > 0) {
     return `${years} year${years > 1 ? "s" : ""} ${remainingMonths} month${remainingMonths > 1 ? "s" : ""}`;
@@ -510,11 +522,11 @@ interface SkillTotal {
 // Structural typing lets callers pass CVEntry[] or Project[] (or a mix)
 // without this module importing either feature's concrete type.
 export interface SkillSource {
-  period: string;
-  skills?: string[];
-  programmingLanguages?: string[];
-  frameworks?: string[];
-  aiSkills?: string[];
+  readonly period: string;
+  readonly skills?: readonly string[];
+  readonly programmingLanguages?: readonly string[];
+  readonly frameworks?: readonly string[];
+  readonly aiSkills?: readonly string[];
 }
 
 /**
@@ -527,63 +539,59 @@ export interface SkillSource {
  * is not truncated by that window. Overlapping date ranges for the same item
  * (e.g. a skill used in a job and a concurrent side project) are merged, not
  * double-counted — see calculateTotalDuration.
+ *
+ * @param {readonly Readonly<SkillSource>[]} data - The dated sources to aggregate.
+ * @param {(entry: Readonly<SkillSource>) => readonly string[] | undefined} selectItems - Picks one facet from a source.
+ * @returns {SkillTotal[]} The items used in the window, longest-held first.
  */
 const topItemsLastFiveYears = (
-  data: SkillSource[],
-  selectItems: (entry: SkillSource) => string[] | undefined,
+  data: readonly Readonly<SkillSource>[],
+  selectItems: (entry: Readonly<SkillSource>) => readonly string[] | undefined,
 ): SkillTotal[] => {
   const fiveYearsAgo = new Date();
-  fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
+  fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - WINDOW_YEARS);
 
-  const itemInfo: Record<
-    string,
-    {
-      usedInWindow: boolean;
-      periods: { start: Date; end: Date }[];
+  const itemInfo = new Map<string, { usedInWindow: boolean; periods: { start: number; end: number }[] }>();
+
+  for (const entry of data.filter((candidate) => Boolean(candidate.period))) {
+    const [startStr, endStr] = entry.period.split(" - ");
+    if (!startStr || !endStr) {
+      continue;
     }
-  > = {};
+    const start = parseDate(startStr);
+    const end = endStr === "Present" ? new Date() : parseDate(endStr);
 
-  data
-    .filter((entry) => Boolean(entry.period))
-    .forEach((entry) => {
-      const [startStr, endStr] = entry.period.split(" - ");
-      if (!startStr || !endStr) {
-        return;
+    for (const name of selectItems(entry) ?? []) {
+      let info = itemInfo.get(name);
+      if (info === undefined) {
+        info = { usedInWindow: false, periods: [] };
+        itemInfo.set(name, info);
       }
-      const start = parseDate(startStr);
-      const end = endStr === "Present" ? new Date() : parseDate(endStr);
+      if (end >= fiveYearsAgo) {
+        info.usedInWindow = true;
+      }
+      info.periods.push({ start: start.getTime(), end: end.getTime() });
+    }
+  }
 
-      selectItems(entry)?.forEach((name) => {
-        let info = itemInfo[name];
-        if (!info) {
-          info = { usedInWindow: false, periods: [] };
-          itemInfo[name] = info;
-        }
-        if (end >= fiveYearsAgo) {
-          info.usedInWindow = true;
-        }
-        info.periods.push({ start, end });
-      });
-    });
-
-  return Object.entries(itemInfo)
+  return [...itemInfo.entries()]
     .filter(([, info]) => info.usedInWindow)
     .map(([name, info]) => ({
       name,
       duration: calculateTotalDuration(info.periods),
     }))
-    .sort((a, b) => b.duration - a.duration) // Longest-held first
-    .slice(0, 10);
+    .toSorted((a, b) => b.duration - a.duration) // Longest-held first
+    .slice(0, TOP_ITEM_LIMIT);
 };
 
-export const getTopSkillsLastFiveYears = (data: SkillSource[]): SkillTotal[] =>
+export const getTopSkillsLastFiveYears = (data: readonly Readonly<SkillSource>[]): SkillTotal[] =>
   topItemsLastFiveYears(data, (entry) => entry.skills);
 
-export const getTopLanguagesLastFiveYears = (data: SkillSource[]): SkillTotal[] =>
+export const getTopLanguagesLastFiveYears = (data: readonly Readonly<SkillSource>[]): SkillTotal[] =>
   topItemsLastFiveYears(data, (entry) => entry.programmingLanguages);
 
-export const getTopFrameworksLastFiveYears = (data: SkillSource[]): SkillTotal[] =>
+export const getTopFrameworksLastFiveYears = (data: readonly Readonly<SkillSource>[]): SkillTotal[] =>
   topItemsLastFiveYears(data, (entry) => entry.frameworks);
 
-export const getTopAISkillsLastFiveYears = (data: SkillSource[]): SkillTotal[] =>
+export const getTopAISkillsLastFiveYears = (data: readonly Readonly<SkillSource>[]): SkillTotal[] =>
   topItemsLastFiveYears(data, (entry) => entry.aiSkills);

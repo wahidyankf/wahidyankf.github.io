@@ -454,8 +454,11 @@ const WorkExperienceSection = ({
   // Calculate total duration for each organization and overall
   const organizationDurations = sortedOrganizations.reduce<Record<string, string>>((acc, org) => {
     const periods = groupedEntries[org].map((entry) => ({
-      start: parseDate(entry.period.split(" - ")[0]),
-      end: entry.period.split(" - ")[1] === "Present" ? new Date() : parseDate(entry.period.split(" - ")[1]),
+      start: parseDate(entry.period.split(" - ")[0]).getTime(),
+      end:
+        entry.period.split(" - ")[1] === "Present"
+          ? new Date().getTime()
+          : parseDate(entry.period.split(" - ")[1]).getTime(),
     }));
     const totalMonths = calculateTotalDuration(periods);
     acc[org] = formatDuration(totalMonths);
@@ -463,8 +466,11 @@ const WorkExperienceSection = ({
   }, {});
 
   const allPeriods = entries.map((entry) => ({
-    start: parseDate(entry.period.split(" - ")[0]),
-    end: entry.period.split(" - ")[1] === "Present" ? new Date() : parseDate(entry.period.split(" - ")[1]),
+    start: parseDate(entry.period.split(" - ")[0]).getTime(),
+    end:
+      entry.period.split(" - ")[1] === "Present"
+        ? new Date().getTime()
+        : parseDate(entry.period.split(" - ")[1]).getTime(),
   }));
   const totalWorkExperience = formatDuration(calculateTotalDuration(allPeriods));
 

@@ -1,27 +1,27 @@
 import type { CVEntry } from "./data";
 
 export interface CvPdfSection {
-  title: string;
-  organization: string;
-  period: string;
-  details: string[];
-  meta: string[];
+  readonly title: string;
+  readonly organization: string;
+  readonly period: string;
+  readonly details: readonly string[];
+  readonly meta: readonly string[];
 }
 
 export interface CvPdfLanguage {
-  name: string;
-  proficiency: string;
+  readonly name: string;
+  readonly proficiency: string;
 }
 
 export interface CvPdfDocumentModel {
-  name: string;
-  tagline: string;
-  contactLine: string;
-  summary: string[];
-  experience: CvPdfSection[];
-  education: CvPdfSection[];
-  honors: CvPdfSection[];
-  languages: CvPdfLanguage[];
+  readonly name: string;
+  readonly tagline: string;
+  readonly contactLine: string;
+  readonly summary: readonly string[];
+  readonly experience: readonly CvPdfSection[];
+  readonly education: readonly CvPdfSection[];
+  readonly honors: readonly CvPdfSection[];
+  readonly languages: readonly CvPdfLanguage[];
 }
 
 const CONTACT_LABELS: Record<string, string> = {
@@ -37,19 +37,21 @@ const toSection = (entry: CVEntry): CvPdfSection => ({
   period: entry.period,
   details: entry.details,
   meta: [
-    entry.skills?.length ? `Skills: ${entry.skills.join(", ")}` : "",
-    entry.programmingLanguages?.length ? `Programming Languages: ${entry.programmingLanguages.join(", ")}` : "",
-    entry.frameworks?.length ? `Frameworks: ${entry.frameworks.join(", ")}` : "",
-    entry.aiSkills?.length ? `AI Skills: ${entry.aiSkills.join(", ")}` : "",
+    (entry.skills?.length ?? 0) > 0 ? `Skills: ${entry.skills?.join(", ")}` : "",
+    (entry.programmingLanguages?.length ?? 0) > 0
+      ? `Programming Languages: ${entry.programmingLanguages?.join(", ")}`
+      : "",
+    (entry.frameworks?.length ?? 0) > 0 ? `Frameworks: ${entry.frameworks?.join(", ")}` : "",
+    (entry.aiSkills?.length ?? 0) > 0 ? `AI Skills: ${entry.aiSkills?.join(", ")}` : "",
   ].filter((line): line is string => line.length > 0),
 });
 
 const toLanguage = (detail: string): CvPdfLanguage => {
-  const [name, proficiency] = detail.split("|");
-  return { name: name ?? detail, proficiency: proficiency ?? "" };
+  const parts = detail.split("|");
+  return { name: parts.at(0) ?? detail, proficiency: parts.at(1) ?? "" };
 };
 
-export const buildCvPdfDocument = (data: CVEntry[]): CvPdfDocumentModel => {
+export const buildCvPdfDocument = (data: readonly CVEntry[]): CvPdfDocumentModel => {
   const about = data.find((entry) => entry.type === "about");
   const languageEntry = data.find((entry) => entry.type === "language");
 
@@ -63,9 +65,9 @@ export const buildCvPdfDocument = (data: CVEntry[]): CvPdfDocumentModel => {
     tagline: "Engineering Leader — Digital Banking, Fintech & RegTech",
     contactLine,
     summary: about?.details ?? [],
-    experience: data.filter((entry) => entry.type === "work").map(toSection),
-    education: data.filter((entry) => entry.type === "education").map(toSection),
-    honors: data.filter((entry) => entry.type === "honor").map(toSection),
-    languages: (languageEntry?.details ?? []).map(toLanguage),
+    experience: data.filter((entry) => entry.type === "work").map((entry) => toSection(entry)),
+    education: data.filter((entry) => entry.type === "education").map((entry) => toSection(entry)),
+    honors: data.filter((entry) => entry.type === "honor").map((entry) => toSection(entry)),
+    languages: (languageEntry?.details ?? []).map((detail) => toLanguage(detail)),
   };
 };

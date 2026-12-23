@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { parseMarkdownLinks } from "./markdown";
 import { describe, it, expect, vi } from "vitest";
 
+// Named values that the checks below compare against.
+const NUMBER_2 = 2;
+
 vi.mock("@/features/ui/shell", () => ({
   HighlightText: ({ text }: { text: string }) => <span>{text}</span>,
 }));
@@ -66,6 +69,6 @@ describe("parseMarkdownLinks", () => {
     render(result);
 
     const highlightedTexts = screen.getAllByText((content) => content.toLowerCase().includes(searchTerm));
-    expect(highlightedTexts).toHaveLength(2); // "Search" in link text and "searching" in regular text
+    expect(highlightedTexts).toHaveLength(NUMBER_2); // "Search" in link text and "searching" in regular text
   });
 });

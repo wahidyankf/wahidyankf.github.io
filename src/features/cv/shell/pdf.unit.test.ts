@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import { renderCvPdf } from "./pdf";
 import type { CvPdfDocumentModel } from "../core/pdf";
 
+// Named values that the checks below compare against.
+const NUMBER_5 = 5;
+
 const document: CvPdfDocumentModel = {
   name: "Test Person",
   tagline: "Test Tagline",
@@ -35,7 +38,7 @@ const collectPdfBuffer = async (): Promise<Buffer> =>
 describe("renderCvPdf", () => {
   it("produces a valid PDF byte stream", async () => {
     const buffer = await collectPdfBuffer();
-    expect(buffer.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+    expect(buffer.subarray(0, NUMBER_5).toString("ascii")).toBe("%PDF-");
     expect(buffer.length).toBeGreaterThan(0);
   });
 });
