@@ -13,12 +13,12 @@ describe("gate runner system child processes", () => {
   it("reads a child's output synchronously with the arguments it was given", () => {
     childProcess.execFileSync.mockReturnValueOnce("abc123\n");
     const output = system.execFileSync("git", ["rev-parse", "HEAD"], {
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: ["ignore", "pipe", "ignore"],
     });
     expect(output).toBe("abc123\n");
     expect(childProcess.execFileSync).toHaveBeenCalledWith("git", ["rev-parse", "HEAD"], {
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: ["ignore", "pipe", "ignore"],
     });
   });

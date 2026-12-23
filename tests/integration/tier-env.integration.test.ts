@@ -77,7 +77,7 @@ function runViteBuildFixture(appDir: string): string {
     timeout: 60_000,
   });
   const assetFiles = readdirSync(path.join(appDir, "dist", "assets"));
-  return assetFiles.map((file) => readFileSync(path.join(appDir, "dist", "assets", file), "utf8")).join("\n");
+  return assetFiles.map((file) => readFileSync(path.join(appDir, "dist", "assets", file), "utf-8")).join("\n");
 }
 
 function makeTmpAppDir(): string {
@@ -100,7 +100,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     Given('only ".env.stag" exists in the app directory', () => {
       appDir = makeTmpAppDir();
-      writeFileSync(path.join(appDir, ".env.stag"), "SHARED_VAR=stag-value\nSTAG_ONLY_VAR=stag-only\n", "utf8");
+      writeFileSync(path.join(appDir, ".env.stag"), "SHARED_VAR=stag-value\nSTAG_ONLY_VAR=stag-only\n", "utf-8");
     });
 
     When('the loader runs with APP_ENV set to "stag"', () => {
@@ -123,7 +123,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     Given('".env.local" sets a variable to a file value', () => {
       appDir = makeTmpAppDir();
-      writeFileSync(path.join(appDir, ".env.local"), "SOME_VAR=file-value\n", "utf8");
+      writeFileSync(path.join(appDir, ".env.local"), "SOME_VAR=file-value\n", "utf-8");
     });
 
     When('the process already has that variable set at tier "local"', () => {
@@ -177,8 +177,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     Given('a stray "<file>" sits beside the tier file', () => {
       appDir = makeTmpAppDir();
-      writeFileSync(path.join(appDir, ".env.stag"), "VAR=value\n", "utf8");
-      writeFileSync(path.join(appDir, file), "VAR=other\n", "utf8");
+      writeFileSync(path.join(appDir, ".env.stag"), "VAR=value\n", "utf-8");
+      writeFileSync(path.join(appDir, file), "VAR=other\n", "utf-8");
     });
 
     When("the loader runs with APP_ENV set to a non-local tier", () => {
@@ -203,8 +203,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     Given('a stray ".env" sits beside ".env.local"', () => {
       appDir = makeTmpAppDir();
-      writeFileSync(path.join(appDir, ".env.local"), "VAR=value\n", "utf8");
-      writeFileSync(path.join(appDir, ".env"), "VAR=other\n", "utf8");
+      writeFileSync(path.join(appDir, ".env.local"), "VAR=value\n", "utf-8");
+      writeFileSync(path.join(appDir, ".env"), "VAR=other\n", "utf-8");
     });
 
     When('the loader runs with APP_ENV set to "local"', () => {

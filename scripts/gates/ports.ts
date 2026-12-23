@@ -30,13 +30,13 @@ export interface SpawnedChild {
 export interface GateSystem {
   readonly env: Env;
   readonly importModule: (url: string) => Promise<{ readonly registry: Registry }>;
-  readonly readFile: (path: string, encoding: "utf8") => Promise<string>;
+  readonly readFile: (path: string, encoding: "utf-8") => Promise<string>;
   readonly readdir: (path: string, options: { readonly withFileTypes: true }) => Promise<DirectoryEntry[]>;
-  readonly readFileSync: (fd: number, encoding: "utf8") => string;
+  readonly readFileSync: (fd: number, encoding: "utf-8") => string;
   readonly execFileSync: (
     file: string,
     args: readonly string[],
-    options: { readonly encoding: "utf8"; readonly stdio: readonly ["ignore", "pipe", "ignore"] },
+    options: { readonly encoding: "utf-8"; readonly stdio: readonly ["ignore", "pipe", "ignore"] },
   ) => string;
   readonly spawn: (
     command: string,
@@ -78,14 +78,14 @@ export function createPorts(system: GateSystem): Ports {
       return loaded.registry;
     },
     out: system.stdout,
-    readStdin: async () => system.readFileSync(0, "utf8"),
-    readText: async (filePath) => system.readFile(filePath, "utf8"),
+    readStdin: async () => system.readFileSync(0, "utf-8"),
+    readText: async (filePath) => system.readFile(filePath, "utf-8"),
     resolveCommit: async (ref) => {
       let commit: string | undefined;
       try {
         commit = system
           .execFileSync("git", ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], {
-            encoding: "utf8",
+            encoding: "utf-8",
             stdio: ["ignore", "pipe", "ignore"],
           })
           .trim();

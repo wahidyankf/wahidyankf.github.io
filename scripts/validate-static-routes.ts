@@ -8,7 +8,7 @@ import { describeStaticRouteFailure, publicRoutes, validateStaticRoutes } from "
 /** The filesystem reads the validator makes. The shell passes the real ones; tests pass fakes. */
 export interface OutputFileSystem {
   readonly existsSync: (path: string) => boolean;
-  readonly readFileSync: (path: string, encoding: "utf8") => string;
+  readonly readFileSync: (path: string, encoding: "utf-8") => string;
 }
 
 /**
@@ -31,7 +31,7 @@ export function runValidateStaticRoutes(
   const publicDir = path.resolve(args.at(0) ?? path.resolve(appRoot, ".output/public"));
   const report = validateStaticRoutes({
     exists: (file) => fileSystem.existsSync(path.resolve(publicDir, file)),
-    read: (file) => fileSystem.readFileSync(path.resolve(publicDir, file), "utf8"),
+    read: (file) => fileSystem.readFileSync(path.resolve(publicDir, file), "utf-8"),
   });
 
   if (report.ok) {

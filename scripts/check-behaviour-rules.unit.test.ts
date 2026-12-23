@@ -50,7 +50,7 @@ describe("corpusIoOver", () => {
     const fileSystem = fakeFs({ "/var/tmp/copy/package.json": "{}", "/var/tmp/copy/specs/a.feature": "Feature: A" });
     const io = corpusIoOver("/var/tmp/copy", fileSystem);
     expect(await io.readText("package.json")).toBe("{}");
-    expect(fileSystem.readFile).toHaveBeenCalledWith("/var/tmp/copy/package.json", "utf8");
+    expect(fileSystem.readFile).toHaveBeenCalledWith("/var/tmp/copy/package.json", "utf-8");
     const entries = await io.readdir("specs");
     expect(entries.map((entry) => entry.name)).toEqual(["a.feature"]);
     expect(fileSystem.readdir).toHaveBeenCalledWith("/var/tmp/copy/specs", { withFileTypes: true });
@@ -63,7 +63,7 @@ describe("runCheckBehaviourRules", () => {
     const out = sink();
     const err = sink();
     expect(await runCheckBehaviourRules([], fileSystem, out, err)).toBe(0);
-    expect(fileSystem.readFile).toHaveBeenCalledWith("package.json", "utf8");
+    expect(fileSystem.readFile).toHaveBeenCalledWith("package.json", "utf-8");
     expect(out).toHaveBeenCalledWith("behaviour rules: clean (features 1, scenarios 1, alternative proofs 0).");
     expect(err).not.toHaveBeenCalled();
   });
@@ -71,7 +71,7 @@ describe("runCheckBehaviourRules", () => {
   it("checks the root named after --root", async () => {
     const fileSystem = fakeFs({ "/var/tmp/copy/package.json": "{}", [`/var/tmp/copy/${PATH}`]: CLEAN });
     expect(await runCheckBehaviourRules(["--root", "/var/tmp/copy"], fileSystem, sink(), sink())).toBe(0);
-    expect(fileSystem.readFile).toHaveBeenCalledWith("/var/tmp/copy/package.json", "utf8");
+    expect(fileSystem.readFile).toHaveBeenCalledWith("/var/tmp/copy/package.json", "utf-8");
   });
 
   it("writes one finding per line to stderr and exits 1", async () => {

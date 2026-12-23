@@ -69,7 +69,7 @@ function fail(rule, message) {
  * @returns {string[]}
  */
 function tracked() {
-  const out = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: TRACKED_LIST_BYTES });
+  const out = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf-8", maxBuffer: TRACKED_LIST_BYTES });
   return out.split("\0").filter((name) => name !== "");
 }
 
@@ -78,7 +78,7 @@ function tracked() {
  * @returns {string}
  */
 function read(name) {
-  return readFileSync(path.join(root, name), "utf8");
+  return readFileSync(path.join(root, name), "utf-8");
 }
 
 /**

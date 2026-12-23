@@ -100,7 +100,7 @@ async function judge(cwd, tool, input) {
     const { decide } = loaded;
     const root = realpathSync(fileURLToPath(new URL("../../", guard)));
     /** @type {unknown} */
-    const policy = JSON.parse(readFileSync(new URL("../../.agents/agent-policy.json", guard), "utf8"));
+    const policy = JSON.parse(readFileSync(new URL("../../.agents/agent-policy.json", guard), "utf-8"));
     const judged = { ...input };
     if (typeof judged.path === "string") {
       judged.path = nodePath.resolve(cwd, opened(judged.path));

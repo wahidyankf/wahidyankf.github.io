@@ -28,12 +28,12 @@ describe("gate runner shell", () => {
       (
         _file: string,
         _args: readonly string[],
-        _options: Readonly<{ encoding: "utf8"; stdio: readonly ("ignore" | "pipe")[] }>,
+        _options: Readonly<{ encoding: "utf-8"; stdio: readonly ("ignore" | "pipe")[] }>,
       ) => "out",
     );
     const readText = adaptExecFileSync(run);
-    expect(readText("git", ["rev-parse"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })).toBe("out");
-    expect(run).toHaveBeenCalledWith("git", ["rev-parse"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    expect(readText("git", ["rev-parse"], { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] })).toBe("out");
+    expect(run).toHaveBeenCalledWith("git", ["rev-parse"], { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] });
   });
 
   it("starts a child with copies of the arguments and the environment", () => {

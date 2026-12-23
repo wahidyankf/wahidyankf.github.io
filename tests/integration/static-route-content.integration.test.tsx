@@ -71,8 +71,8 @@ const routes = [
 describe("static portfolio route content", () => {
   for (const route of routes) {
     it(`${route.pathname} renders visible content before browser query seeding`, () => {
-      const source = readFileSync(path.resolve(routesDirectory, route.source), "utf8");
-      const contentSource = readFileSync(path.resolve(routesDirectory, route.contentSource), "utf8");
+      const source = readFileSync(path.resolve(routesDirectory, route.source), "utf-8");
+      const contentSource = readFileSync(path.resolve(routesDirectory, route.contentSource), "utf-8");
 
       expect(source).not.toContain("Suspense");
       expect(contentSource).not.toContain("useSearchParams");

@@ -26,7 +26,7 @@ describe("check-hermetic-clock entry point", () => {
     const err = vi.spyOn(console, "error").mockImplementation((): void => undefined);
     const code = await runScriptAsEntryPoint(SCRIPT, []);
     expect(code).toBe(VIOLATION_EXIT);
-    expect(readFile).toHaveBeenCalledWith("src/a.unit.test.ts", "utf8");
+    expect(readFile).toHaveBeenCalledWith("src/a.unit.test.ts", "utf-8");
     expect(err).toHaveBeenCalledWith(
       "src/a.unit.test.ts:1: Hermetic unit test: new Date() with no arguments reads the real clock. Pass a fixed time.",
     );

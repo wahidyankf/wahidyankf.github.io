@@ -17,7 +17,7 @@ const AGENT_SURFACE = [
 
 describe("site stylesheet class sources", () => {
   it.each(AGENT_SURFACE)("takes no class from %s", async (directory) => {
-    const styles = await readFile("src/styles.css", "utf8");
+    const styles = await readFile("src/styles.css", "utf-8");
     expect(styles).toContain(`@source not "../${directory}";`);
   });
 });

@@ -4,7 +4,7 @@ import { registry } from "@scripts/gates/registry.ts";
 
 // The text of the js-typecheck entry in repo-config.yml, from its id line to the next top-level key or entry.
 const declaredEntry = (): string => {
-  const text = readFileSync("repo-config.yml", "utf8");
+  const text = readFileSync("repo-config.yml", "utf-8");
   const start = text.indexOf("- id: js-typecheck");
   if (start === -1) {
     return "";

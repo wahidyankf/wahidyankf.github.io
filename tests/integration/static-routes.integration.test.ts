@@ -16,7 +16,7 @@ const awaitsSearchParams = /\bawait\s+searchParams\b/u;
 describe("static portfolio routes", () => {
   for (const route of routes) {
     it(`${route.pathname} neither declares nor awaits searchParams`, () => {
-      const source = readFileSync(path.resolve(routesDirectory, route.source), "utf8");
+      const source = readFileSync(path.resolve(routesDirectory, route.source), "utf-8");
 
       expect({
         awaitsSearchParams: awaitsSearchParams.test(source),

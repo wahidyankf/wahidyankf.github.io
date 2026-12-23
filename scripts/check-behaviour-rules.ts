@@ -15,7 +15,7 @@ const ROOT_ARGS = 2;
 
 /** The two reads the corpus makes. The entry point passes node:fs; tests pass fakes. */
 export interface CorpusFileSystem {
-  readonly readFile: (path: string, encoding: "utf8") => Promise<string>;
+  readonly readFile: (path: string, encoding: "utf-8") => Promise<string>;
   readonly readdir: (path: string, options: Readonly<{ withFileTypes: true }>) => Promise<readonly DirEntry[]>;
 }
 
@@ -28,7 +28,7 @@ export interface CorpusFileSystem {
  */
 export function corpusIoOver(root: string, fileSystem: CorpusFileSystem): CorpusIO {
   return {
-    readText: async (file) => fileSystem.readFile(path.join(root, file), "utf8"),
+    readText: async (file) => fileSystem.readFile(path.join(root, file), "utf-8"),
     readdir: async (dir) => fileSystem.readdir(path.join(root, dir), { withFileTypes: true }),
   };
 }

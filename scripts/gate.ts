@@ -39,7 +39,7 @@ export function adaptExecFileSync(
   run: (
     file: string,
     args: readonly string[],
-    options: Readonly<{ encoding: "utf8"; stdio: readonly ("ignore" | "pipe")[] }>,
+    options: Readonly<{ encoding: "utf-8"; stdio: readonly ("ignore" | "pipe")[] }>,
   ) => string,
 ): GateSystem["execFileSync"] {
   return (file, args, options) => run(file, [...args], { encoding: options.encoding, stdio: [...options.stdio] });

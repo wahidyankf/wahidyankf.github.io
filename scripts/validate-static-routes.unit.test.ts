@@ -12,7 +12,7 @@ const sink = (): Mock<(line: string) => void> => vi.fn<(line: string) => void>()
 // The filesystem the validator reads, with each read recorded by a mock.
 interface FakeFs extends OutputFileSystem {
   readonly existsSync: Mock<(path: string) => boolean>;
-  readonly readFileSync: Mock<(path: string, encoding: "utf8") => string>;
+  readonly readFileSync: Mock<(path: string, encoding: "utf-8") => string>;
 }
 
 // A fake filesystem over a map of absolute paths to file contents.
@@ -20,7 +20,7 @@ function fakeFs(files: Readonly<Record<string, string>>): FakeFs {
   const contents = new Map(Object.entries(files));
   return {
     existsSync: vi.fn<(path: string) => boolean>((path) => contents.has(path)),
-    readFileSync: vi.fn<(path: string, encoding: "utf8") => string>((path) => {
+    readFileSync: vi.fn<(path: string, encoding: "utf-8") => string>((path) => {
       const text = contents.get(path);
       if (text === undefined) {
         throw new Error(`ENOENT: ${path}`);

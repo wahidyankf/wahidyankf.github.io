@@ -18,6 +18,8 @@
   "rules": {
     // Consecutive comment lines are one comment, so only its first line starts with a capital letter.
     "capitalized-comments": ["error", "always", { "ignoreConsecutiveComments": true }],
+    // HTML requires utf-8 for meta charset, so this rule prefers the dashed spelling over utf8.
+    "unicorn/text-encoding-identifier-case": ["error", { "withDash": true }],
     // (a) it contradicts another enabled rule or oxfmt.
     // With import/no-default-export on, a module that also loses its named exports could export nothing at all.
     "import/no-named-export": "off",

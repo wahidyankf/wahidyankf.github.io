@@ -62,7 +62,7 @@ describe("createPorts", () => {
   it("reads a text file as UTF-8 through the injected reader", async () => {
     const system = fakeSystem();
     await expect(createPorts(system).readText("notes.md")).resolves.toBe("file text");
-    expect(system.readFile).toHaveBeenCalledWith("notes.md", "utf8");
+    expect(system.readFile).toHaveBeenCalledWith("notes.md", "utf-8");
   });
 
   it("lists only the plain files in a directory", async () => {
@@ -94,7 +94,7 @@ describe("createPorts", () => {
   it("reads standard input through the injected synchronous reader", async () => {
     const system = fakeSystem();
     await expect(createPorts(system).readStdin()).resolves.toBe("stdin text");
-    expect(system.readFileSync).toHaveBeenCalledWith(0, "utf8");
+    expect(system.readFileSync).toHaveBeenCalledWith(0, "utf-8");
   });
 
   it("resolves a ref to its full commit identifier", async () => {
@@ -103,7 +103,7 @@ describe("createPorts", () => {
     expect(system.execFileSync).toHaveBeenCalledWith(
       "git",
       ["rev-parse", "--verify", "--quiet", "main^{commit}"],
-      expect.objectContaining({ encoding: "utf8" }),
+      expect.objectContaining({ encoding: "utf-8" }),
     );
   });
 

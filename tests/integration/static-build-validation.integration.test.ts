@@ -49,7 +49,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
       });
 
       When("the static build check runs", () => {
-        result = spawnSync(tsx, [validator, build], { cwd: workspaceRoot, encoding: "utf8" });
+        result = spawnSync(tsx, [validator, build], { cwd: workspaceRoot, encoding: "utf-8" });
       });
 
       Then("the check fails", () => {

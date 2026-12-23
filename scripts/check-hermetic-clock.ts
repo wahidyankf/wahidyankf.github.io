@@ -81,14 +81,14 @@ export function main(listTracked: () => readonly string[], read: (path: string) 
   return findings.length === 0 ? 0 : 1;
 }
 
-type TrackedLister = (file: string, args: readonly string[], options: { readonly encoding: "utf8" }) => string;
+type TrackedLister = (file: string, args: readonly string[], options: { readonly encoding: "utf-8" }) => string;
 
 // The tracked paths, from Git's NUL-separated listing. The runner is a parameter so a test can supply a listing.
 export function listTrackedFiles(run: TrackedLister = execFileSync): string[] {
-  const listing = run("git", ["ls-files", "-z"], { encoding: "utf8" });
+  const listing = run("git", ["ls-files", "-z"], { encoding: "utf-8" });
   return listing.split("\u{0}").filter((name) => name !== "");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  process.exitCode = main(listTrackedFiles, (path) => readFileSync(path, "utf8"));
+  process.exitCode = main(listTrackedFiles, (path) => readFileSync(path, "utf-8"));
 }
