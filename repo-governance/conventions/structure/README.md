@@ -11,6 +11,7 @@ when_to_use: >-
 - [Command-Line Interface](command-line-interface.md)
 - [Document Word Budget](document-word-budget.md)
 - [Local Agent Context](local-agent-context.md)
+- [JavaScript Toolchain](javascript-toolchain.md)
 - [Local Configuration](local-configuration.md)
 - [Stack Packs](stack-packs.md)
 - [Temporary Files](temporary-files.md)
