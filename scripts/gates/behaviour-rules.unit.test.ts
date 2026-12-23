@@ -179,7 +179,7 @@ describe("alternative-proof references", () => {
 
   it("requires the ' / scenario' part after the target", () => {
     expect(check({ path: FILE, source: exempted("test:integration") }).findings).toEqual([
-      `${FILE}:3: alternative-proof must name an npm script and a scenario after ' / '.`,
+      `${FILE}:3: alternative-proof must name a pnpm script and a scenario after ' / '.`,
     ]);
   });
 

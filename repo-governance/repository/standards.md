@@ -39,7 +39,7 @@ configuration, the gate registry, or a document in this directory, this reposito
   [TypeScript Standards](../development/quality/stacks/typescript-standards.md) lists; changing that is the owner's
   decision.
 - The stacks in use are TypeScript and React.
-- A new checkout or worktree is set up with `npm ci` at its root.
+- A new checkout or worktree is set up with `pnpm install --frozen-lockfile` at its root.
 - Scratch files belong in the ignored `local-tmp/`.
 - This repository tracks no environment template and pins no compute guard.
 - A procedure that needs a plan, an agent, or a tool this repository did not adopt is not available here; say so instead

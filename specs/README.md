@@ -34,19 +34,19 @@ The comment above each command says what that target proves.
 
 ```sh
 # Unit, Integration, E2E rows, exemptions, and bindings are complete.
-npm run test:behaviour:coverage
+pnpm run test:behaviour:coverage
 
 # Unit and behaviour together reach the 99% line floor.
-npm run test:coverage:unit
+pnpm run test:coverage:unit
 
 # The integration adapter reaches the 99% line floor.
-npm run test:coverage:integration
+pnpm run test:coverage:integration
 
 # The integration level: Vitest integration, then the browser suite against the served static export.
-npm run test:integration
+pnpm run test:integration
 
 # The end-to-end level: the browser suite on the scheduled and main workflows.
-npm run test:e2e
+pnpm run test:e2e
 ```
 
 ## Directory Map

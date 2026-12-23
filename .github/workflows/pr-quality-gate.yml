@@ -370,9 +370,6 @@ jobs:
 
   commit-range-lint:
     runs-on: ubuntu-latest
-    env:
-      PUBLIC_SAFETY_BASE: ${{ github.event.pull_request.base.sha }}
-      PUBLIC_SAFETY_HEAD: ${{ github.event.pull_request.head.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -387,13 +384,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
+        env:
+          PUBLIC_SAFETY_BASE: ${{ github.event.pull_request.base.sha }}
+          PUBLIC_SAFETY_HEAD: ${{ github.event.pull_request.head.sha }}
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry commit-range-lint
 
   leak-scan-range:
     runs-on: ubuntu-latest
-    env:
-      PUBLIC_SAFETY_BASE: ${{ github.event.pull_request.base.sha }}
-      PUBLIC_SAFETY_HEAD: ${{ github.event.pull_request.head.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -408,6 +405,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
+        env:
+          PUBLIC_SAFETY_BASE: ${{ github.event.pull_request.base.sha }}
+          PUBLIC_SAFETY_HEAD: ${{ github.event.pull_request.head.sha }}
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry leak-scan-range
 
   leak-scan-tree:
@@ -428,11 +428,6 @@ jobs:
 
   leak-scan-messages:
     runs-on: ubuntu-latest
-    env:
-      PUBLIC_SAFETY_MESSAGE: |
-        ${{ github.event.pull_request.title }}
-
-        ${{ github.event.pull_request.body }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -445,6 +440,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run the pull-request gate
+        env:
+          PUBLIC_SAFETY_MESSAGE: |
+            ${{ github.event.pull_request.title }}
+
+            ${{ github.event.pull_request.body }}
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry leak-scan-messages
 
   quality-gate:

@@ -33,7 +33,7 @@ disagrees with this file or with a tracked configuration, this repository wins.
 - One person's models go in the ignored `repo-config.local.yml`, shaped like
   [repo-config.local.example.yml](repo-config.local.example.yml): see
   [Local Configuration](repo-governance/conventions/structure/local-configuration.md).
-- Git hooks, `npm install`, and harness session starts regenerate adapters. A `git pull --rebase` that replays local
+- Git hooks, `pnpm install`, and harness session starts regenerate adapters. A `git pull --rebase` that replays local
   commits skips `post-merge`: see
   [Adapter Generation Hooks](repo-governance/development/agents/harness-adapters/004-adapter-generation-hooks.md).
 

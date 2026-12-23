@@ -19,7 +19,7 @@ const FORBIDDEN_TAGS: ReadonlySet<string> = new Set([
 const SCENARIO_LINE = /^(?:Scenario(?: Outline| Template)?|Example):/iu;
 const SCENARIO_NAME = /^(?:Scenario(?: Outline| Template)?|Example):\s*(.+)$/iu;
 const EXEMPTION = /^# Exemption\((?:integration|e2e)\): (.+); alternative-proof: (.+)$/u;
-// The proof names an npm script, then a scenario after the required " / " separator.
+// The proof names a pnpm script, then a scenario after the required " / " separator.
 const PROOF = /^([a-z0-9-]+(?::[a-z0-9-]+)*)\s+\/\s+(\S.*)$/u;
 
 export interface DirEntry {
@@ -146,7 +146,7 @@ function inspectReferences(path: string, source: string): References {
     }
     const proof = PROOF.exec(exemption[2]);
     if (proof === null) {
-      findings.push(`${location}: alternative-proof must name an npm script and a scenario after ' / '.`);
+      findings.push(`${location}: alternative-proof must name a pnpm script and a scenario after ' / '.`);
       continue;
     }
     proofs.push({ path, line: index + 1, target: proof[1], scenario: proof[2] });
@@ -154,7 +154,7 @@ function inspectReferences(path: string, source: string): References {
   return { scenarios, proofs, findings };
 }
 
-// The reference rule: each proof names an npm script in package.json and a scenario some feature file declares.
+// The reference rule: each proof names a pnpm script in package.json and a scenario some feature file declares.
 function proofFindings(
   proofs: readonly Proof[],
   scripts: ReadonlySet<string>,

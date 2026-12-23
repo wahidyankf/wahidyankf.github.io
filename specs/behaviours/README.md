@@ -2,7 +2,7 @@
 
 The canonical Gherkin corpus for `wahidyankf-www`. Fifteen feature files carry 53 scenario declarations and 55 expanded
 scenarios. A scenario added here needs one unit binding, one integration binding or a valid `@integration-exempt`, and
-one end-to-end binding or a valid `@e2e-exempt`. `npm run test:behaviour:coverage` enforces that contract.
+one end-to-end binding or a valid `@e2e-exempt`. `pnpm run test:behaviour:coverage` enforces that contract.
 
 Each scenario carries a `# Behaviour: <ID>` comment above its `Scenario` line. Each test binds a scenario with a
 `// @scenario specs/behaviours/<feature>.feature: <name>` comment.
@@ -23,7 +23,7 @@ as-built boundaries these scenarios exercise live in [architecture.md](../archit
 
 The browser suite in `e2e/` consumes this corpus at the integration and end-to-end levels. RHINO checks the bindings and
 the exemption syntax, and Playwright generation rejects undefined, ambiguous, or unused browser bindings.
-`npm run check:behaviour-rules` checks each scenario's When and Then steps, each alternative proof's npm script and
+`pnpm run check:behaviour-rules` checks each scenario's When and Then steps, each alternative proof's pnpm script and
 scenario, and the forbidden tags.
 
 ## Directory Map

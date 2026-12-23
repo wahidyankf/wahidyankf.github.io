@@ -8,13 +8,13 @@ accessible TanStack Start application, and it holds the repository's single auth
 
 ```bash
 # Start at http://localhost:3201
-npm run dev
+pnpm run dev
 
 # Create a static production build in .output/public/
-npm run build
+pnpm run build
 
 # Serve the completed static build (default http://localhost:3000)
-npm run start
+pnpm run start
 ```
 
 The listener port comes from `WAHIDYANKF_WWW_PORT`, then the built-in default (`3201` for `dev`, `3000` for `start`). A
@@ -24,24 +24,25 @@ bare `PORT` never moves it.
 
 Run the target that matches your change. Each one runs from the repository root.
 
-- `npm run test:quick`: the ordered fast gate, `typecheck`, `lint`, `test:unit`, `test:bdd`, then
+- `pnpm run test:quick`: the ordered fast gate, `typecheck`, `lint`, `test:unit`, `test:bdd`, then
   `test:behaviour:coverage` and `check:behaviour-rules`. It does not build or open a browser, and it stops short of
   `test:coverage`, which would pull in the integration layer and write PDFs to the real filesystem.
-- `npm run test:unit`: the Vitest `unit` project, which is hermetic (jsdom and pure functions).
-- `npm run test:bdd`: the `behaviour-unit` project, which runs the Gherkin bindings under `tests/bdd/`.
-- `npm run test:coverage:unit`: the unit and behaviour projects together, with the 99% line floor.
-- `npm run test:behaviour:coverage`: `./rhino behaviour coverage validate`, which checks bindings and exemptions.
-- `npm run check:behaviour-rules`: checks each scenario's When and Then steps, each alternative proof's npm script and
+- `pnpm run test:unit`: the Vitest `unit` project, which is hermetic (jsdom and pure functions).
+- `pnpm run test:bdd`: the `behaviour-unit` project, which runs the Gherkin bindings under `tests/bdd/`.
+- `pnpm run test:coverage:unit`: the unit and behaviour projects together, with the 99% line floor.
+- `pnpm run test:behaviour:coverage`: `./rhino behaviour coverage validate`, which checks bindings and exemptions.
+- `pnpm run check:behaviour-rules`: checks each scenario's When and Then steps, each alternative proof's pnpm script and
   scenario, and the forbidden tags.
-- `npm run test:coverage`: the unit coverage, the integration PDF coverage, and `test:bdd` in one run.
-- `npm run test:integration`: the Vitest `integration` project, then the browser suite at the integration level against
-  the locally served export. It needs Chromium, which `npm run install:e2e` installs.
-- `npm run test:e2e`: the browser suite at the end-to-end level. It needs the same Chromium.
-- `npm run lint`: Biome lint over the repository. Any warning fails the run.
-- `npm run format:check`: Prettier in check mode. `npm run format` writes the fixes.
-- `npm run check:wiring`: confirms that every hook and workflow dispatches registry entries by id and copies no command.
+- `pnpm run test:coverage`: the unit coverage, the integration PDF coverage, and `test:bdd` in one run.
+- `pnpm run test:integration`: the Vitest `integration` project, then the browser suite at the integration level against
+  the locally served export. It needs Chromium, which `pnpm run install:e2e` installs.
+- `pnpm run test:e2e`: the browser suite at the end-to-end level. It needs the same Chromium.
+- `pnpm run lint`: Biome lint over the repository. Any warning fails the run.
+- `pnpm run format:check`: oxfmt in check mode. `pnpm run format` writes the fixes.
+- `pnpm run check:wiring`: confirms that every hook and workflow dispatches registry entries by id and copies no
+  command.
 
-The static build check reads the prerendered output. `npm run build && npm run validate:static-routes` prerenders the
+The static build check reads the prerendered output. `pnpm run build && pnpm run validate:static-routes` prerenders the
 site and confirms that every public route is present with its content.
 
 ## Gates
@@ -49,7 +50,7 @@ site and confirms that every public route is present with its content.
 `scripts/gates/registry.ts` declares every check once. Hooks and workflows dispatch an entry by id through
 `scripts/gate.ts`, and none of them copies a command.
 
-- **pre-commit** formats the staged files (`lint-staged` runs Prettier on them), then refuses a secret, environment, or
+- **pre-commit** formats the staged files (`lint-staged` runs oxfmt on them), then refuses a secret, environment, or
   machine-local path in the Git index (`staged-environment`).
 - **commit-msg** runs message lint only: `commitlint` checks the commit message.
 - **pre-push** runs the deterministic leak scan only, over the pushed range.
@@ -66,26 +67,26 @@ checks limited to the files a commit or push range changes, and `global` for che
 declarations or the whole Git index, such as the wiring check, which reads the registry, the hook files, and the
 workflow files.
 
-The table header is a checked literal, see the gate inventory check, so the table is excluded from Prettier alignment.
+The table header is a checked literal, see the gate inventory check, so the table is excluded from oxfmt alignment.
 
 <!-- prettier-ignore -->
 | Check | Surface | Scope | Command | Test layer |
 | --- | --- | --- | --- | --- |
-| format-staged | pre-commit | changed-files | `npx --no lint-staged` | static |
-| commit-message | commit-msg | changed-files | `npx --no -- commitlint --edit ${MESSAGE_FILE}` | n/a |
-| typecheck | pull-request | project | `npm run typecheck` | static |
-| lint | pull-request | project | `npm run lint` | static |
-| verify-clean | pull-request | project | `npm run format:check` | static |
-| test-unit | pull-request | project | `npm run test:unit` | unit |
-| test-bdd-unit | pull-request | project | `npm run test:bdd` | unit |
-| coverage-unit | pull-request | project | `npm run test:coverage:unit` | unit |
-| test-behaviour-coverage | pull-request | project | `npm run test:behaviour:coverage` | static |
-| behaviour-rules | pull-request | project | `npm run check:behaviour-rules` | static |
+| format-staged | pre-commit | changed-files | `pnpm exec lint-staged` | static |
+| commit-message | commit-msg | changed-files | `pnpm exec commitlint --edit ${MESSAGE_FILE}` | n/a |
+| typecheck | pull-request | project | `pnpm run typecheck` | static |
+| lint | pull-request | project | `pnpm run lint` | static |
+| verify-clean | pull-request | project | `pnpm run format:check` | static |
+| test-unit | pull-request | project | `pnpm run test:unit` | unit |
+| test-bdd-unit | pull-request | project | `pnpm run test:bdd` | unit |
+| coverage-unit | pull-request | project | `pnpm run test:coverage:unit` | unit |
+| test-behaviour-coverage | pull-request | project | `pnpm run test:behaviour:coverage` | static |
+| behaviour-rules | pull-request | project | `pnpm run check:behaviour-rules` | static |
 | md-mermaid | pull-request | project | `./rhino md mermaid validate` | static |
-| test-integration | pull-request | project | `npm run test:integration` | integration |
-| build | pull-request | project | `npm run build` | n/a |
-| validate-static-routes | pull-request | project | `npm run validate:static-routes` | static |
-| wiring | pull-request | global | `npm run check:wiring` | static |
+| test-integration | pull-request | project | `pnpm run test:integration` | integration |
+| build | pull-request | project | `pnpm run build` | n/a |
+| validate-static-routes | pull-request | project | `pnpm run validate:static-routes` | static |
+| wiring | pull-request | global | `pnpm run check:wiring` | static |
 | staged-environment | pre-commit, pull-request | global | `bash scripts/check-tracked-paths.sh` | static |
 | repo-config | pull-request | global | `./rhino repo-config validate` | static |
 | word-budget | pull-request | project | `./rhino governance word-budget validate` | static |
@@ -95,11 +96,11 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 | pi-agent-policy-tests | pull-request | project | `bash scripts/pi-agent-policy.test.sh` | integration |
 | remote-dispatch-refusal | pull-request | global | `bash scripts/check-remote-dispatch-refusal.sh` | static |
 | remote-dispatch-tests | pull-request | project | `bash scripts/check-remote-dispatch-refusal.test.sh` | integration |
-| commit-range-lint | pull-request | changed-files | `npx --no -- commitlint --from ${PUBLIC_SAFETY_BASE} --to ${PUBLIC_SAFETY_HEAD}` | n/a |
+| commit-range-lint | pull-request | changed-files | `pnpm exec commitlint --from ${PUBLIC_SAFETY_BASE} --to ${PUBLIC_SAFETY_HEAD}` | n/a |
 | leak-scan-range | pre-push, pull-request | changed-files | `scripts/public-safety/check.sh` | n/a |
 | leak-scan-tree | pull-request | project | `scripts/public-safety/check.sh` | n/a |
 | leak-scan-messages | pull-request | changed-files | `scripts/public-safety/check.sh` | n/a |
-| test-e2e | main, scheduled | project | `npm run test:e2e` | e2e |
+| test-e2e | main, scheduled | project | `pnpm run test:e2e` | e2e |
 
 **Exempt layers** (not run under network denial):
 
@@ -121,9 +122,9 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 their skills in [.agents/skills/](.agents/skills/README.md), and the rules they cite under
 [repo-governance/](repo-governance/README.md).
 
-Agent adapters are not committed. `npm ci`, the `post-merge` and `post-checkout` Git hooks, and harness session starts
-generate them with `./rhino harness adapters generate --local`; run that command by hand when one is missing. A new
-worktree gets them from its first `npm ci`. See
+Agent adapters are not committed. `pnpm install --frozen-lockfile`, the `post-merge` and `post-checkout` Git hooks, and
+harness session starts generate them with `./rhino harness adapters generate --local`; run that command by hand when one
+is missing. A new worktree gets them from its first `pnpm install --frozen-lockfile`. See
 [Adapter Generation Hooks](repo-governance/development/agents/harness-adapters/004-adapter-generation-hooks.md).
 
 To choose your own models, copy [repo-config.local.example.yml](repo-config.local.example.yml) to
@@ -159,9 +160,9 @@ Scenarios whose concern cannot be observed at the browser boundary carry a scena
 immediately preceding structured comment naming their alternative proof. Both tags may annotate one scenario when each
 omitted boundary is independently justified and Unit supplies substantive proof.
 
-No skip baseline exists. `npm run test:behaviour:coverage` rejects malformed and stale exemptions and bindings that name
-no scenario. `npm run test:e2e` fails on an unconditional Playwright skip or focus marker, and Playwright generation
-rejects undefined or unused bindings.
+No skip baseline exists. `pnpm run test:behaviour:coverage` rejects malformed and stale exemptions and bindings that
+name no scenario. `pnpm run test:e2e` fails on an unconditional Playwright skip or focus marker, and Playwright
+generation rejects undefined or unused bindings.
 
 ## Coverage
 
