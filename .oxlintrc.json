@@ -213,6 +213,7 @@
         "src/test/**"
       ],
       "rules": {
+        // (c) it bans the platform the code runs on: hermetic unit tests run without Node's file, network, or OS access.
         // The Node modules are banned by path below, so the other Node modules stay usable in these files.
         "import/no-nodejs-modules": "off",
         "no-restricted-imports": [

@@ -41,6 +41,9 @@ export default defineConfig({
         // Category: declarative configuration (contract C15). Stylesheets hold no executable statements, so v8 cannot
         // measure them, and the stack's own build verifies them.
         "**/*.css",
+        // Category: vendored checker (contract C15). The JavaScript toolchain checker and its test have their own gate.
+        "scripts/check-js-toolchain.mjs",
+        "scripts/check-js-toolchain.test.mjs",
       ],
       reporter: ["text", "json-summary", "lcov"],
       // The 99% floor for unit scope, for lines and statements (`test:coverage:unit` runs the `unit` and
