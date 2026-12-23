@@ -51,6 +51,7 @@ describe("registry", () => {
       "tracked-paths-tests",
       "local-adapters-tests",
       "pi-agent-policy-tests",
+      "ci-node-npm-retirement-tests",
       "remote-dispatch-refusal",
       "remote-dispatch-tests",
       "commit-range-lint",

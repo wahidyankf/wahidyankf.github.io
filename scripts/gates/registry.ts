@@ -100,6 +100,13 @@ export const registry: Registry = {
     entry("tracked-paths-tests", "test", ["pull-request"], bash("check-tracked-paths.test.sh"), "project"),
     entry("local-adapters-tests", "test", ["pull-request"], bash("generate-local-adapters.test.sh"), "project"),
     entry("pi-agent-policy-tests", "test", ["pull-request"], bash("pi-agent-policy.test.sh"), "project"),
+    entry(
+      "ci-node-npm-retirement-tests",
+      "test",
+      ["pull-request"],
+      ["python3", "-I", "-B", "scripts/test-ci-node-npm.py"],
+      "project",
+    ),
     entry("remote-dispatch-refusal", "check", ["pull-request"], bash("check-remote-dispatch-refusal.sh"), "global"),
     entry("remote-dispatch-tests", "test", ["pull-request"], bash("check-remote-dispatch-refusal.test.sh"), "project"),
     entry(
