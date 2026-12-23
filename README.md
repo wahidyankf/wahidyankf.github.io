@@ -37,7 +37,7 @@ Run the target that matches your change. Each one runs from the repository root.
 - `pnpm run test:integration`: the Vitest `integration` project, then the browser suite at the integration level against
   the locally served export. It needs Chromium, which `pnpm run install:e2e` installs.
 - `pnpm run test:e2e`: the browser suite at the end-to-end level. It needs the same Chromium.
-- `pnpm run lint`: Biome lint over the repository. Any warning fails the run.
+- `pnpm run lint`: oxlint with type-aware rules over the repository. Any finding or warning fails the run.
 - `pnpm run format:check`: oxfmt in check mode. `pnpm run format` writes the fixes.
 - `pnpm run check:wiring`: confirms that every hook and workflow dispatches registry entries by id and copies no
   command.

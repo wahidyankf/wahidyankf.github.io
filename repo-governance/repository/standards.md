@@ -34,8 +34,8 @@ deploy target here, so the releaser agent's Deploy mode refuses, and its other m
 Where an adopted document disagrees with [AGENTS.md](../../AGENTS.md), [README.md](../../README.md), a tracked
 configuration, the gate registry, or a document in this directory, this repository wins. In particular:
 
-- The compiler, lint, test, and coverage settings are those of `tsconfig.json`, `biome.json`, and `vitest.config.ts`.
-  `tsconfig.json` does not enable every option that
+- The compiler, lint, test, and coverage settings are those of `tsconfig.json`, `.oxlintrc.json`, and
+  `vitest.config.ts`. `tsconfig.json` does not enable every option that
   [TypeScript Standards](../development/quality/stacks/typescript-standards.md) lists; changing that is the owner's
   decision.
 - The stacks in use are TypeScript and React.
