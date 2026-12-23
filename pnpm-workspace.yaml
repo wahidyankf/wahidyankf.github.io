@@ -13,3 +13,6 @@ verifyDepsBeforeRun: error
 # A dependency install or build script runs only when allowBuilds names it. esbuild runs its platform binary step.
 allowBuilds:
   esbuild: true
+# Transitive security fix. Version 1.8.2 was released 2026-09-11, before the 60-day soak cutoff.
+overrides:
+  "compression@<1.8.2": 1.8.2
