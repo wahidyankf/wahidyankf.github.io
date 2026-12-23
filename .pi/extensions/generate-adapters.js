@@ -5,6 +5,11 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../../scripts/generate-local-adapters.sh", import.meta.url));
 
+/**
+ * Registers the adapter generation on Pi's session start.
+ *
+ * @param {{ on: (name: string, handler: (event: unknown, ctx: { readonly hasUI: boolean, readonly ui: { notify: (message: string, level: string) => void } }) => Promise<void>) => void }} pi - Pi's extension API.
+ */
 function generateAdapters(pi) {
   pi.on("session_start", async (_event, ctx) => {
     const warning = await new Promise((resolve) => {

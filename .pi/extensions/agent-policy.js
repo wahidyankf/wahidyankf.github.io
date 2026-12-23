@@ -4,7 +4,7 @@
 // (commit `3fc68b4`), whose extension asks a policy endpoint this repository does not have.
 import { readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import path from "node:path";
+import nodePath from "node:path";
 import { fileURLToPath } from "node:url";
 
 const guard = new URL("../lib/agent-secret-guard.mjs", import.meta.url);
@@ -12,10 +12,16 @@ const guard = new URL("../lib/agent-secret-guard.mjs", import.meta.url);
 const spaces = /[\u{A0}\u{2000}-\u{200A}\u{202F}\u{205F}\u{3000}]/gu;
 
 // Opened rewrites a path as Pi's tools do before they open it, so the classification judges the same file.
+/**
+ * Rewrites a path as Pi's tools do before they open it, so the classification judges the same file.
+ *
+ * @param {string} path - The path as the tool names it.
+ * @returns {string} The path the tool opens.
+ */
 function opened(path) {
   const plain = path.replaceAll(spaces, " ").replace(/^@/u, "");
   if (plain === "~" || plain.startsWith("~/")) {
-    return path.join(homedir(), plain.slice("~/".length));
+    return nodePath.join(homedir(), plain.slice("~/".length));
   }
   return plain.startsWith("file://") ? fileURLToPath(plain) : plain;
 }
@@ -35,6 +41,13 @@ const declared = new Map([
 
 // Refusal is why the extension itself refuses a call, or "". grep runs only without an including glob; a glob that
 // starts with ! only excludes.
+/**
+ * Refusal is why the extension itself refuses a call, or "".
+ *
+ * @param {string} tool - The tool name.
+ * @param {Readonly<Record<string, unknown>>} input - The tool arguments.
+ * @returns {string} The reason, or "" when the call may run.
+ */
 function refusal(tool, input) {
   const known = declared.get(tool);
   const extra = known ? Object.keys(input).filter((name) => !known.includes(name)) : [];
@@ -54,6 +67,14 @@ function refusal(tool, input) {
 
 // Judge resolves with why the repository classification refuses the call, or "" when it may run. The classification is
 // loaded for each call, so that a missing or broken file refuses instead of leaving Pi without a guard.
+/**
+ * Judges a call against the repository classification.
+ *
+ * @param {string} cwd - The working directory of the call.
+ * @param {string} tool - The tool name.
+ * @param {Readonly<Record<string, unknown>>} input - The tool arguments.
+ * @returns {Promise<string>} The reason it is refused, or "" when it may run.
+ */
 async function judge(cwd, tool, input) {
   try {
     const { decide } = await import(guard.href);
@@ -61,7 +82,7 @@ async function judge(cwd, tool, input) {
     const policy = JSON.parse(readFileSync(new URL("../../.agents/agent-policy.json", guard), "utf8"));
     const judged = { ...input };
     if (typeof judged.path === "string") {
-      judged.path = path.resolve(cwd, opened(judged.path));
+      judged.path = nodePath.resolve(cwd, opened(judged.path));
     }
     const name = tool === "bash" || tool === "powershell" ? "Bash" : tool;
     const result = decide({ tool_name: name, tool_input: judged }, policy, root);
@@ -71,6 +92,11 @@ async function judge(cwd, tool, input) {
   }
 }
 
+/**
+ * Registers the policy on Pi's tool-call event.
+ *
+ * @param {{ on: (name: string, handler: (event: { readonly toolName: string, readonly input: Readonly<Record<string, unknown>> }, ctx: { readonly cwd: string }) => Promise<{ block: boolean, reason: string } | undefined>) => void }} pi - Pi's extension API.
+ */
 function agentPolicy(pi) {
   pi.on("tool_call", async (event, ctx) => {
     const reason = refusal(event.toolName, event.input) || (await judge(ctx.cwd, event.toolName, event.input));
