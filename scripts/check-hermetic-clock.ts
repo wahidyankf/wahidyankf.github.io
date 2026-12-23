@@ -1,0 +1,86 @@
+// Hermetic unit tests (contract C21): new Date() with no arguments reads the real clock. Oxlint 1.89 has no rule for an
+// argument count, so this check carries the rule that Biome's GritQL plugin carried. It reads tracked unit-level files
+// only, and it skips whole-line comments.
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+// The unit-level files, the same set the oxlint hermetic overrides name in .oxlintrc.json.
+export const UNIT_LEVEL_GLOBS: readonly string[] = [
+  "src/**/*.unit.test.ts",
+  "src/**/*.unit.test.tsx",
+  "scripts/**/*.unit.test.ts",
+  "tests/bdd/**/*.ts",
+  "tests/bdd/**/*.tsx",
+  "src/test/**",
+];
+
+const CLOCK_READ = /\bnew\s+Date\s*\(\s*\)/u;
+const COMMENT_LINE = /^(?:\/\/|\/\*|\*)/u;
+const DOUBLE_STAR_SLASH = "\x00";
+const DOUBLE_STAR = "\x01";
+export const MESSAGE = "Hermetic unit test: new Date() with no arguments reads the real clock. Pass a fixed time.";
+
+/**
+ * @param glob - A path glob with ** and * segments.
+ * @returns A regular expression that matches the whole path.
+ */
+export function globToRegExp(glob: string): RegExp {
+  const escaped = glob
+    .replaceAll(/[.+^$(){}|[\]\\]/gu, "\\$&")
+    .replaceAll("**/", DOUBLE_STAR_SLASH)
+    .replaceAll("**", DOUBLE_STAR)
+    .replaceAll("*", "[^/]*")
+    .replaceAll(DOUBLE_STAR_SLASH, "(?:.*/)?")
+    .replaceAll(DOUBLE_STAR, ".*");
+  return new RegExp(`^${escaped}$`, "u");
+}
+
+/**
+ * @param path - A tracked file path, relative to the repository root.
+ * @returns Whether the path is a unit-level file.
+ */
+export function isUnitLevel(path: string): boolean {
+  return UNIT_LEVEL_GLOBS.some((glob) => globToRegExp(glob).test(path));
+}
+
+/**
+ * @param path - The file path, used in each finding.
+ * @param text - The file contents.
+ * @returns One finding per line that reads the real clock.
+ */
+export function clockReads(path: string, text: string): string[] {
+  return text.split("\n").flatMap((line, index) => {
+    const code = line.trim();
+    if (COMMENT_LINE.test(code) || !CLOCK_READ.test(line)) {
+      return [];
+    }
+    return [`${path}:${index + 1}: ${MESSAGE}`];
+  });
+}
+
+/**
+ * @param files - The tracked file paths.
+ * @param read - Reads one file's contents.
+ * @returns The findings over the unit-level files.
+ */
+export function check(files: readonly string[], read: (path: string) => string): string[] {
+  return files.filter(isUnitLevel).flatMap((path) => clockReads(path, read(path)));
+}
+
+/**
+ * @returns The exit status: 0 when no unit-level file reads the clock, otherwise 1.
+ */
+export function main(): number {
+  const listing = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" });
+  const files = listing.split("\x00").filter((name) => name !== "");
+  const findings = check(files, (path) => readFileSync(path, "utf8"));
+  for (const finding of findings) {
+    console.error(finding);
+  }
+  return findings.length === 0 ? 0 : 1;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  process.exitCode = main();
+}
