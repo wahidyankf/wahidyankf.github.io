@@ -3,6 +3,9 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { HighlightText, highlightText } from "./highlight-text";
 
+// Named values that the checks below compare against.
+const NUMBER_3 = 3;
+
 describe("HighlightText", () => {
   it("renders text without highlighting when no search term is provided", () => {
     render(<HighlightText text="Hello, world!" searchTerm="" />);
@@ -33,7 +36,7 @@ describe("HighlightText", () => {
     const highlightedTexts = screen.getAllByText(
       (content, element) => element?.tagName.toLowerCase() === "mark" && content.toLowerCase() === "hello",
     );
-    expect(highlightedTexts).toHaveLength(3);
+    expect(highlightedTexts).toHaveLength(NUMBER_3);
   });
 
   it("accepts custom highlightClassName override", () => {

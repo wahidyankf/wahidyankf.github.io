@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { buildRobots, buildSitemap, routeMetadata, serializeRobots, serializeSitemap, siteMetadata } from "./seo";
 
+// Named values that the checks below compare against.
+const NUMBER_0_8 = 0.8;
+
 describe("robots", () => {
   it("allows every crawler to reach every path", () => {
     expect(buildRobots().rules).toEqual([{ userAgent: "*", allow: "/" }]);
@@ -29,7 +32,7 @@ describe("sitemap", () => {
   it("ranks the root above the two sections", () => {
     const [root, ...sections] = buildSitemap();
     expect(root.priority).toBe(1);
-    expect(sections.map((entry) => entry.priority)).toEqual([0.8, 0.8]);
+    expect(sections.map((entry) => entry.priority)).toEqual([NUMBER_0_8, NUMBER_0_8]);
   });
 
   it("declares every route as monthly", () => {

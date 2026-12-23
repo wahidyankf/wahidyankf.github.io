@@ -2,6 +2,9 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CvContent } from "@/features/cv/shell/cv-content";
 
+// Named values that the checks below compare against.
+const NUMBER_12 = 12;
+
 // Mock declarations
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
@@ -79,8 +82,8 @@ vi.mock("@/features/cv/core/data", () => ({
   getTopAISkillsLastFiveYears: () => [{ name: "AI-Agent Orchestration", duration: 10 }],
   formatDuration: (duration: number) => `${duration} months`,
   parseDate: vi.fn((dateStr: string) => new Date(dateStr)),
-  calculateDuration: vi.fn(() => 12),
-  calculateTotalDuration: vi.fn(() => 12),
+  calculateDuration: vi.fn(() => NUMBER_12),
+  calculateTotalDuration: vi.fn(() => NUMBER_12),
 }));
 
 describe("CV component", () => {

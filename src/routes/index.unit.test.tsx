@@ -3,6 +3,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { HomeContent } from "@/features/home/shell/home-content";
 import { filterItems } from "@/features/search/core/search";
 
+// Named values that the checks below compare against.
+const NUMBER_2 = 2;
+
 // Mock the router module. The real `Link` needs a router context.
 const mockPush = vi.fn();
 vi.mock("@tanstack/react-router", async (importOriginal) => {
@@ -124,7 +127,7 @@ describe("Home component", () => {
     render(<HomeContent />);
     expect(screen.getByText("Software Engineering")).toBeInTheDocument();
     expect(screen.getByText("JavaScript")).toBeInTheDocument();
-    expect(screen.getAllByText("React")).toHaveLength(2);
+    expect(screen.getAllByText("React")).toHaveLength(NUMBER_2);
   });
 
   it("renders quick links", () => {

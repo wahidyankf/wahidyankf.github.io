@@ -4,6 +4,9 @@ import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/rea
 import { routeTree } from "../routeTree.gen";
 import { NotFound, Route } from "./__root";
 
+// Named values that the checks below compare against.
+const NUMBER_4 = 4;
+
 type HeadFn = NonNullable<typeof Route.options.head>;
 type HeadResult = Awaited<ReturnType<HeadFn>>;
 type HeadContext = HeadFn extends (context: infer Context) => unknown ? Context : never;
@@ -71,7 +74,7 @@ describe("Root route head scripts", () => {
   it("loads the theme script and the analytics tags from the head, in that order", async () => {
     const scripts = (await headResult()).scripts ?? [];
     const [theme, gtagLoader, gtagConfig, gtm] = scripts;
-    expect(scripts).toHaveLength(4);
+    expect(scripts).toHaveLength(NUMBER_4);
     expect(scriptBody(theme)).toContain("light-theme");
     expect(gtagLoader).toMatchObject({
       src: "https://www.googletagmanager.com/gtag/js?id=G-0F62KPYGM3",
