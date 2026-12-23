@@ -64,6 +64,8 @@ describe("registry", () => {
       "js-toolchain",
       "js-typecheck",
       "js-audit",
+      "hermetic-clock",
+      "js-toolchain-tests",
     ]);
   });
 

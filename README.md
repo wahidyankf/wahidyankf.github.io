@@ -94,6 +94,7 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 | tracked-paths-tests | pull-request | project | `bash scripts/check-tracked-paths.test.sh` | integration |
 | local-adapters-tests | pull-request | project | `bash scripts/generate-local-adapters.test.sh` | integration |
 | pi-agent-policy-tests | pull-request | project | `bash scripts/pi-agent-policy.test.sh` | integration |
+| ci-node-npm-retirement-tests | pull-request | project | `python3 -I -B scripts/test-ci-node-npm.py` | integration |
 | remote-dispatch-refusal | pull-request | global | `bash scripts/check-remote-dispatch-refusal.sh` | static |
 | remote-dispatch-tests | pull-request | project | `bash scripts/check-remote-dispatch-refusal.test.sh` | integration |
 | commit-range-lint | pull-request | changed-files | `pnpm exec commitlint --from ${PUBLIC_SAFETY_BASE} --to ${PUBLIC_SAFETY_HEAD}` | n/a |
@@ -101,10 +102,15 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 | leak-scan-tree | pull-request | project | `scripts/public-safety/check.sh` | n/a |
 | leak-scan-messages | pull-request | changed-files | `scripts/public-safety/check.sh` | n/a |
 | test-e2e | main, scheduled | project | `pnpm run test:e2e` | e2e |
+| js-toolchain | pull-request | global | `pnpm run js-toolchain` | static |
+| js-typecheck | pull-request | project | `pnpm run js-typecheck` | static |
+| js-audit | pull-request | global | `pnpm run js-audit` | static |
+| hermetic-clock | pull-request | global | `pnpm run check:hermetic-clock` | static |
+| js-toolchain-tests | pull-request | project | `node --test scripts/check-js-toolchain.test.mjs` | unit |
 
 **Exempt layers** (not run under network denial):
 
-- **Unit**: no exemption is needed. Unit tests are hermetic by rule: Biome denies network, file, process, clock, and
+- **Unit**: no exemption is needed. Unit tests are hermetic by rule: oxlint denies network, file, process, clock, and
   randomness access in them.
 - **Integration**: runs a local browser against the locally served export, so it needs loopback networking.
 - **End-to-end**: the same browser suite against the served export, run only on main and scheduled. It needs loopback

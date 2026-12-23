@@ -126,6 +126,14 @@ export const registry: Registry = {
     entry("js-toolchain", "check", ["pull-request"], pnpm("js-toolchain"), "global"),
     entry("js-typecheck", "check", ["pull-request"], pnpm("js-typecheck"), "project"),
     entry("js-audit", "check", ["pull-request"], pnpm("js-audit"), "global"),
+    entry("hermetic-clock", "check", ["pull-request"], pnpm("check:hermetic-clock"), "global"),
+    entry(
+      "js-toolchain-tests",
+      "test",
+      ["pull-request"],
+      ["node", "--test", "scripts/check-js-toolchain.test.mjs"],
+      "project",
+    ),
   ],
   surfaces: SURFACES,
 };
