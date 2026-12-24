@@ -1,19 +1,30 @@
 import { describe, expect, it, vi } from "vitest";
-import { describeStaticRouteFailure, publicRoutes, validateStaticRoutes, type BuildOutput } from "./static-routes.ts";
+import type { Mock } from "vitest";
+import { describeStaticRouteFailure, publicRoutes, validateStaticRoutes } from "./static-routes.ts";
+import type { BuildOutput } from "./static-routes.ts";
 
-// A build output over a map of relative paths to contents; reads of files it does not hold are recorded and fail.
-function buildOutput(files: Record<string, string>): BuildOutput & { read: ReturnType<typeof vi.fn> } {
+// A build output with its reads recorded; a read of a file it does not hold fails.
+interface RecordedOutput extends BuildOutput {
+  readonly read: Mock<(path: string) => string>;
+}
+
+// A build output over a map of relative paths to contents.
+function buildOutput(files: Readonly<Record<string, string>>): RecordedOutput {
+  const contents = new Map(Object.entries(files));
   return {
-    exists: (path) => path in files,
-    read: vi.fn((path: string) => {
-      const text = files[path];
-      if (text === undefined) throw new Error(`read of a missing file: ${path}`);
+    exists: (path) => contents.has(path),
+    read: vi.fn<(path: string) => string>((path) => {
+      const text = contents.get(path);
+      if (text === undefined) {
+        throw new Error(`read of a missing file: ${path}`);
+      }
       return text;
     }),
   };
 }
 
-const complete = () => Object.fromEntries(publicRoutes.map((route) => [route.path, route.marker]));
+const complete = (): Record<string, string> =>
+  Object.fromEntries(publicRoutes.map((route) => [route.path, route.marker]));
 
 describe("publicRoutes", () => {
   it("names the six public files the build must write", () => {
@@ -30,7 +41,7 @@ describe("publicRoutes", () => {
 
 describe("validateStaticRoutes", () => {
   it("passes when every route exists and carries its marker", () => {
-    expect(validateStaticRoutes(buildOutput(complete()))).toEqual({ ok: true, missing: [], withoutContent: [] });
+    expect(validateStaticRoutes(buildOutput(complete()))).toEqual({ missing: [], ok: true, withoutContent: [] });
   });
 
   it("reports a missing route without reading it", () => {
@@ -38,7 +49,7 @@ describe("validateStaticRoutes", () => {
     delete files["robots.txt"];
     const output = buildOutput(files);
     const report = validateStaticRoutes(output);
-    expect(report).toEqual({ ok: false, missing: ["robots.txt"], withoutContent: [] });
+    expect(report).toEqual({ missing: ["robots.txt"], ok: false, withoutContent: [] });
     expect(output.read).not.toHaveBeenCalledWith("robots.txt");
   });
 
@@ -46,8 +57,8 @@ describe("validateStaticRoutes", () => {
     const files = complete();
     files["sitemap.xml"] = "<urlset />";
     expect(validateStaticRoutes(buildOutput(files))).toEqual({
-      ok: false,
       missing: [],
+      ok: false,
       withoutContent: ["sitemap.xml"],
     });
   });
@@ -63,18 +74,18 @@ describe("validateStaticRoutes", () => {
   });
 
   it("checks a caller's own route table when one is given", () => {
-    const routes = [{ path: "only.html", marker: "only" }];
+    const routes = [{ marker: "only", path: "only.html" }];
     expect(validateStaticRoutes(buildOutput({ "only.html": "only" }), routes).ok).toBe(true);
   });
 });
 
 describe("describeStaticRouteFailure", () => {
   it("names nothing for a passing report", () => {
-    expect(describeStaticRouteFailure({ ok: true, missing: [], withoutContent: [] })).toBe("");
+    expect(describeStaticRouteFailure({ missing: [], ok: true, withoutContent: [] })).toBe("");
   });
 
   it("names the missing routes and the routes without content on their own lines", () => {
-    expect(describeStaticRouteFailure({ ok: false, missing: ["a.html"], withoutContent: ["b.html"] })).toBe(
+    expect(describeStaticRouteFailure({ missing: ["a.html"], ok: false, withoutContent: ["b.html"] })).toBe(
       "static build output is missing static route(s): a.html\nstatic route(s) rendered without their expected content: b.html",
     );
   });

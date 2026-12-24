@@ -2,13 +2,54 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { File, Folder } from "lucide-react";
 import type React from "react";
 
+// Helper components
+const NavLink: React.FC<
+  Readonly<{
+    to: string;
+    isActive: boolean;
+    label: string;
+  }>
+> = ({ to, isActive, label }) => (
+  <Link
+    to={to}
+    className={`flex flex-col items-center ${
+      isActive ? "light-theme:text-light-accent text-yellow-400" : "light-theme:text-light-primary text-green-400"
+    } transition-colors duration-200 hover:text-yellow-400`}
+  >
+    <File className="h-6 w-6" />
+    <span className="text-xs">{label}</span>
+  </Link>
+);
+
+const NavItem: React.FC<
+  Readonly<{
+    to: string;
+    isActive: boolean;
+    label: string;
+  }>
+> = ({ to, isActive, label }) => (
+  <li className="mb-2">
+    <Link
+      to={to}
+      className={`flex items-center ${
+        isActive
+          ? "light-theme:text-light-accent active-nav-item text-yellow-400"
+          : "light-theme:text-light-primary text-green-400"
+      } transition-colors duration-200 hover:text-yellow-400`}
+    >
+      <File className="mr-2 inline-block" />
+      {label}
+    </Link>
+  </li>
+);
+
 export const Navigation: React.FC = () => {
   const pathname = useLocation({ select: (location) => location.pathname });
 
   const navItems = [
-    { to: "/", label: "Home" },
-    { to: "/cv", label: "CV" },
-    { to: "/personal-projects", label: "Independent Projects" },
+    { label: "Home", to: "/" },
+    { label: "CV", to: "/cv" },
+    { label: "Independent Projects", to: "/personal-projects" },
   ];
 
   return (
@@ -45,40 +86,3 @@ export const Navigation: React.FC = () => {
     </>
   );
 };
-
-// Helper components
-const NavLink: React.FC<{
-  to: string;
-  isActive: boolean;
-  label: string;
-}> = ({ to, isActive, label }) => (
-  <Link
-    to={to}
-    className={`flex flex-col items-center ${
-      isActive ? "light-theme:text-light-accent text-yellow-400" : "light-theme:text-light-primary text-green-400"
-    } transition-colors duration-200 hover:text-yellow-400`}
-  >
-    <File className="h-6 w-6" />
-    <span className="text-xs">{label}</span>
-  </Link>
-);
-
-const NavItem: React.FC<{
-  to: string;
-  isActive: boolean;
-  label: string;
-}> = ({ to, isActive, label }) => (
-  <li className="mb-2">
-    <Link
-      to={to}
-      className={`flex items-center ${
-        isActive
-          ? "light-theme:text-light-accent active-nav-item text-yellow-400"
-          : "light-theme:text-light-primary text-green-400"
-      } transition-colors duration-200 hover:text-yellow-400`}
-    >
-      <File className="mr-2 inline-block" />
-      {label}
-    </Link>
-  </li>
-);

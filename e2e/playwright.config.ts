@@ -10,6 +10,12 @@ import { defineBddConfig } from "playwright-bdd";
 // in specs/behaviours/tier-env-loading.feature.
 process.env.APP_ENV = "test";
 
+// The highest port number a TCP socket can bind.
+const MAX_TCP_PORT = 65_535;
+
+// Whether this run is a CI run, which changes the retries, the reporter, and the test-only checks.
+const isCi = Boolean(process.env.CI);
+
 async function allocateRunPort(): Promise<number> {
   const server = createServer();
   await new Promise<void>((resolve, reject) => {
@@ -22,18 +28,24 @@ async function allocateRunPort(): Promise<number> {
     throw new Error("Playwright could not allocate an isolated IPv4 port");
   }
   await new Promise<void>((resolve, reject) => {
-    server.close((error) => (error ? reject(error) : resolve()));
+    server.close((error) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve();
+      }
+    });
   });
   return address.port;
 }
 
 const inheritedRunPort = process.env.WAHIDYANKF_WWW_E2E_RUN_PORT;
 const isPlaywrightWorker = process.env.TEST_WORKER_INDEX !== undefined;
-if (isPlaywrightWorker && (inheritedRunPort === undefined || !/^\d+$/.test(inheritedRunPort))) {
+if (isPlaywrightWorker && (inheritedRunPort === undefined || !/^\d+$/u.test(inheritedRunPort))) {
   throw new Error("Playwright worker did not inherit its controller run port");
 }
 const e2ePort = isPlaywrightWorker ? Number(inheritedRunPort) : await allocateRunPort();
-if (!Number.isInteger(e2ePort) || e2ePort < 1 || e2ePort > 65_535) {
+if (!Number.isInteger(e2ePort) || e2ePort < 1 || e2ePort > MAX_TCP_PORT) {
   throw new Error("Playwright received an invalid inherited E2E run port");
 }
 const e2eOrigin = `http://127.0.0.1:${e2ePort}`;
@@ -51,26 +63,31 @@ const levelTags = testLevel === "integration" ? "not @integration-exempt and not
 
 const testDir = defineBddConfig({
   featuresRoot: "../specs/behaviours",
+  outputDir: `.features-gen/${testLevel}`,
   steps: "./tests/steps/**/*.ts",
   tags: levelTags,
-  outputDir: `.features-gen/${testLevel}`,
 });
 
 export default defineConfig({
-  testDir,
-  timeout: 60000,
+  forbidOnly: isCi,
   fullyParallel: false,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  workers: 1,
-  reporter: process.env.CI ? [["list"], ["html"]] : "list",
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+    },
+  ],
+  reporter: isCi ? [["list"], ["html"]] : "list",
+  retries: isCi ? 1 : 0,
+  testDir,
+  timeout: 60_000,
   use: {
     baseURL: e2eOrigin,
-    trace: "on-first-retry",
     screenshot: "only-on-failure",
+    trace: "on-first-retry",
   },
   // The suite drives the static prerender (`vite build` writes
-  // `.output/public`, and `npm run start` serves it) because there is no
+  // `.output/public`, and `pnpm run start` serves it) because there is no
   // application server to start for a fully static site. The port is
   // allocated per run and passed through the application's prefixed port
   // contract. This owned process builds before serving so the forced test
@@ -81,17 +98,12 @@ export default defineConfig({
   // unverified external state, so Playwright must fail closed instead of treating it as this run's
   // freshly built application.
   webServer: {
-    command: "npm run build && npm run start",
-    url: e2eOrigin,
+    command: "pnpm run build && pnpm run start",
     cwd: "..",
+    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
     reuseExistingServer: false,
-    timeout: 120000,
-    gracefulShutdown: { signal: "SIGTERM", timeout: 10000 },
+    timeout: 120_000,
+    url: e2eOrigin,
   },
-  projects: [
-    {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
-    },
-  ],
+  workers: 1,
 });

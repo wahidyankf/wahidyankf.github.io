@@ -1,16 +1,20 @@
+import { present } from "@/test/narrow";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CvContent } from "@/features/cv/shell/cv-content";
 
+// Named values that the checks below compare against.
+const NUMBER_12 = 12;
+
 // Mock declarations
-const mockPush = vi.fn();
-const mockReplace = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
+const mockReplace = vi.fn<(path: string) => void>();
 
 // Add this mock for window.scrollTo
 vi.stubGlobal("scrollTo", vi.fn());
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
     useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
@@ -22,70 +26,73 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
+  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
   SearchComponent: ({
     searchTerm,
     setSearchTerm,
     placeholder,
-  }: {
+  }: Readonly<{
     searchTerm: string;
     setSearchTerm: (term: string) => void;
     placeholder: string;
-  }) => (
+  }>) => (
     <input
       data-testid="search-component"
       value={searchTerm}
-      onChange={(e) => setSearchTerm(e.target.value)}
+      onChange={(e) => {
+        setSearchTerm(e.target.value);
+      }}
       placeholder={placeholder}
     />
   ),
-  HighlightText: ({ text }: { text: string }) => <span>{text}</span>,
 }));
 
 vi.mock("@/features/cv/core/data", () => ({
+  calculateDuration: vi.fn<() => number>(() => NUMBER_12),
+  calculateTotalDuration: vi.fn<() => number>(() => NUMBER_12),
+  contactLinkEntries: (links: Readonly<Record<string, string>>): [string, string][] => Object.entries(links),
   cvData: [
     {
-      type: "about",
-      title: "About Me",
       details: ["Test about me"],
       links: {
+        email: "test@example.com",
         github: "https://github.com",
         linkedin: "https://linkedin.com",
-        email: "test@example.com",
       },
+      title: "About Me",
+      type: "about",
     },
     {
-      type: "work",
-      title: "Software Engineer",
+      details: ["Worked on various projects"],
+      frameworks: ["Next.js"],
       organization: "Tech Company",
       period: "Jan 2020 - Present",
-      details: ["Worked on various projects"],
-      skills: ["React", "TypeScript"],
       programmingLanguages: ["JavaScript"],
-      frameworks: ["Next.js"],
+      skills: ["React", "TypeScript"],
+      title: "Software Engineer",
+      type: "work",
     },
     {
-      type: "education",
-      title: "Bachelor of Science in Computer Science",
+      details: ["Graduated with honors"],
       organization: "University of Example",
       period: "2015 - 2019",
-      details: ["Graduated with honors"],
+      title: "Bachelor of Science in Computer Science",
+      type: "education",
     },
   ],
-  getTopSkillsLastFiveYears: () => [{ name: "React", duration: 60 }],
-  getTopLanguagesLastFiveYears: () => [{ name: "JavaScript", duration: 60 }],
-  getTopFrameworksLastFiveYears: () => [{ name: "Next.js", duration: 60 }],
-  getTopAISkillsLastFiveYears: () => [{ name: "AI-Agent Orchestration", duration: 10 }],
   formatDuration: (duration: number) => `${duration} months`,
-  parseDate: vi.fn((dateStr: string) => new Date(dateStr)),
-  calculateDuration: vi.fn(() => 12),
-  calculateTotalDuration: vi.fn(() => 12),
+  getTopAISkillsLastFiveYears: () => [{ duration: 10, name: "AI-Agent Orchestration" }],
+  getTopFrameworksLastFiveYears: () => [{ duration: 60, name: "Next.js" }],
+  getTopLanguagesLastFiveYears: () => [{ duration: 60, name: "JavaScript" }],
+  getTopSkillsLastFiveYears: () => [{ duration: 60, name: "React" }],
+  parseDate: vi.fn<(dateStr: string) => Date>((dateStr: string) => new Date(dateStr)),
 }));
 
 describe("CV component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(window.scrollTo).mockReset();
-    window.history.replaceState({}, "", "/cv");
+    globalThis.history.replaceState({}, "", "/cv");
   });
 
   it("renders the main sections", () => {
@@ -107,14 +114,14 @@ describe("CV component", () => {
   it("renders a Download CV (PDF) link pointing at the generated PDF", () => {
     render(<CvContent />);
     const downloadLink = screen.getByRole("link", {
-      name: /Download CV \(PDF\)/,
+      name: /Download CV \(PDF\)/u,
     });
     expect(downloadLink).toHaveAttribute("href", "/wahidyankf-kresna-fridayoka-cv.pdf");
     expect(downloadLink).toHaveAttribute("download");
   });
 
   it("prefills and filters from a shared search URL", () => {
-    window.history.replaceState({}, "", "/cv?search=Software");
+    globalThis.history.replaceState({}, "", "/cv?search=Software");
     render(<CvContent />);
 
     expect(screen.getByTestId("search-component")).toHaveValue("Software");
@@ -125,30 +132,30 @@ describe("CV component", () => {
   it("renders the about section", () => {
     render(<CvContent />);
     expect(screen.getByText("About Me")).toBeInTheDocument();
-    expect(screen.getByText(/Test about me/)).toBeInTheDocument();
+    expect(screen.getByText(/Test about me/u)).toBeInTheDocument();
   });
 
   it("renders work experience", () => {
     render(<CvContent />);
     expect(screen.getByText("Work Experience")).toBeInTheDocument();
-    const softwareElements = screen.getAllByText(/Software/);
+    const softwareElements = screen.getAllByText(/Software/u);
     expect(softwareElements.length).toBeGreaterThan(0);
 
     const workExperienceSection = screen.getByText("Work Experience").closest("div");
     expect(workExperienceSection).toBeInTheDocument();
-    expect(workExperienceSection?.textContent).toMatch(/\w+/);
+    expect(workExperienceSection?.textContent).toMatch(/\w+/u);
   });
 
   it("renders skills, languages, and frameworks", () => {
     render(<CvContent />);
     expect(screen.getByText("Top Skills Used in The Last 5 Years")).toBeInTheDocument();
-    const reactElements = screen.getAllByText(/React/);
+    const reactElements = screen.getAllByText(/React/u);
     expect(reactElements.length).toBeGreaterThan(0);
   });
 
   it("updates search term when typing in the search component", () => {
     render(<CvContent />);
-    const searchInput = screen.getByTestId("search-component") as HTMLInputElement;
+    const searchInput = screen.getByTestId<HTMLInputElement>("search-component");
     fireEvent.change(searchInput, { target: { value: "React" } });
     expect(searchInput.value).toBe("React");
   });
@@ -158,16 +165,15 @@ describe("CV component", () => {
     const searchInput = screen.getByTestId("search-component");
     fireEvent.change(searchInput, { target: { value: "Software" } });
     await waitFor(() => {
-      expect(screen.getAllByText(/Software/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/Software/u).length).toBeGreaterThan(0);
     });
   });
 
   it("handles item click and updates search", () => {
     render(<CvContent />);
     const skillButtons = screen.getAllByText("React");
-    fireEvent.click(skillButtons[0]);
-    expect(mockPush).toHaveBeenCalled();
-    expect(mockPush.mock.calls[0][0]).toMatch(/^\/cv\?search=React/);
+    fireEvent.click(present(skillButtons.at(0), "the page renders a React skill button"));
+    expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/cv\?search=React/u));
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
@@ -182,13 +188,13 @@ describe("CV component", () => {
   });
 
   it("scrolls to top when scrollTop prop is true", () => {
-    window.history.replaceState({}, "", "/cv?scrollTop=true");
+    globalThis.history.replaceState({}, "", "/cv?scrollTop=true");
     render(<CvContent />);
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   it("cleans the scrollTop query with a relative history target", () => {
-    window.history.replaceState({}, "", "/cv?search=TypeScript&scrollTop=true");
+    globalThis.history.replaceState({}, "", "/cv?search=TypeScript&scrollTop=true");
     render(<CvContent />);
     // An absolute URL here would navigate the router away from the page
     // instead of replacing the query on it.
@@ -200,10 +206,10 @@ describe("CV page metadata", () => {
   it("titles the tab and describes the page for search results", async () => {
     const { Route } = await import("./cv");
     const { routeMetadata } = await import("@/features/seo/core/seo");
-    const head = await Route.options.head?.({} as never);
-    expect(head?.meta).toEqual([
-      { title: routeMetadata["/cv"].title },
-      { name: "description", content: routeMetadata["/cv"].description },
-    ]);
+    const headFn = present(Route.options.head, "the CV route declares no head");
+    const head: unknown = await Reflect.apply(headFn, undefined, [{}]);
+    expect(head).toEqual({
+      meta: [{ title: routeMetadata["/cv"].title }, { content: routeMetadata["/cv"].description, name: "description" }],
+    });
   });
 });

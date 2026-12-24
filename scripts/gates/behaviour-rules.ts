@@ -17,15 +17,15 @@ const FORBIDDEN_TAGS: ReadonlySet<string> = new Set([
 ]);
 
 const SCENARIO_LINE = /^(?:Scenario(?: Outline| Template)?|Example):/iu;
-const SCENARIO_NAME = /^(?:Scenario(?: Outline| Template)?|Example):\s*(.+)$/iu;
-const EXEMPTION = /^# Exemption\((?:integration|e2e)\): (.+); alternative-proof: (.+)$/u;
-// The proof names an npm script, then a scenario after the required " / " separator.
-const PROOF = /^([a-z0-9-]+(?::[a-z0-9-]+)*)\s+\/\s+(\S.*)$/u;
+const SCENARIO_NAME = /^(?:Scenario(?: Outline| Template)?|Example):\s*(?<name>.+)$/iu;
+const EXEMPTION = /^# Exemption\((?:integration|e2e)\): (?<summary>.+); alternative-proof: (?<proof>.+)$/u;
+// The proof names a pnpm script, then a scenario after the required " / " separator.
+const PROOF = /^(?<target>[a-z0-9-]+(?::[a-z0-9-]+)*)\s+\/\s+(?<scenario>\S.*)$/u;
 
 export interface DirEntry {
   readonly name: string;
-  isDirectory(): boolean;
-  isFile(): boolean;
+  readonly isDirectory: () => boolean;
+  readonly isFile: () => boolean;
 }
 
 // The reads the rules make, relative to the root the caller chose.
@@ -70,15 +70,11 @@ interface References {
   readonly findings: readonly string[];
 }
 
-interface Manifest {
-  readonly scripts?: Readonly<Record<string, string>>;
-}
-
 function linesOf(source: string): string[] {
   return source.split(/\r\n|\r|\n/u);
 }
 
-function missingStepFindings(path: string, scenario: Scenario): string[] {
+function missingStepFindings(path: string, scenario: Readonly<Scenario>): string[] {
   return [
     ...(scenario.hasWhen ? [] : [`${path}: ${scenario.declaration} requires a When step.`]),
     ...(scenario.hasThen ? [] : [`${path}: ${scenario.declaration} requires a Then step.`]),
@@ -97,22 +93,30 @@ function validateFeatureShape(path: string, source: string): string[] {
     if (trimmed.startsWith('"""') || trimmed.startsWith("```")) {
       insideDocString = !insideDocString;
     } else if (insideDocString || trimmed.startsWith("#")) {
-      continue;
+      // A doc string body or a comment line carries no step.
     } else if (/^feature:/iu.test(trimmed)) {
       hasFeature = true;
     } else if (SCENARIO_LINE.test(trimmed)) {
-      if (current !== undefined) findings.push(...missingStepFindings(path, current));
+      if (current !== undefined) {
+        findings.push(...missingStepFindings(path, current));
+      }
       scenarios += 1;
-      current = { declaration: trimmed, hasWhen: false, hasThen: false };
+      current = { declaration: trimmed, hasThen: false, hasWhen: false };
     } else if (current !== undefined && /^when /iu.test(trimmed)) {
       current.hasWhen = true;
     } else if (current !== undefined && /^then /iu.test(trimmed)) {
       current.hasThen = true;
     }
   }
-  if (current !== undefined) findings.push(...missingStepFindings(path, current));
-  if (!hasFeature) findings.push(`${path}: missing Feature: declaration.`);
-  if (scenarios === 0) findings.push(`${path}: feature must contain at least one scenario.`);
+  if (current !== undefined) {
+    findings.push(...missingStepFindings(path, current));
+  }
+  if (!hasFeature) {
+    findings.push(`${path}: missing Feature: declaration.`);
+  }
+  if (scenarios === 0) {
+    findings.push(`${path}: feature must contain at least one scenario.`);
+  }
   return findings;
 }
 
@@ -120,7 +124,9 @@ function validateFeatureShape(path: string, source: string): string[] {
 function forbiddenTagFindings(path: string, source: string): string[] {
   return linesOf(source).flatMap((line, index) => {
     const trimmed = line.trim();
-    if (!trimmed.startsWith("@")) return [];
+    if (!trimmed.startsWith("@")) {
+      return [];
+    }
     return trimmed
       .split(/\s+/u)
       .filter((part) => part.startsWith("@") && FORBIDDEN_TAGS.has(part.slice(1)))
@@ -136,37 +142,42 @@ function inspectReferences(path: string, source: string): References {
   for (const [index, line] of linesOf(source).entries()) {
     const trimmed = line.trim();
     const declared = SCENARIO_NAME.exec(trimmed);
-    if (declared !== null) scenarios.push(declared[1]);
-    if (!trimmed.startsWith("# Exemption(")) continue;
+    if (declared !== null) {
+      scenarios.push(declared.groups?.name ?? "");
+    }
+    if (!trimmed.startsWith("# Exemption(")) {
+      continue;
+    }
     const location = `${path}:${index + 1}`;
     const exemption = EXEMPTION.exec(trimmed);
     if (exemption === null) {
       findings.push(`${location}: exemption comment must end with '; alternative-proof: <npm script> / <scenario>'.`);
       continue;
     }
-    const proof = PROOF.exec(exemption[2]);
+    const proof = PROOF.exec(exemption.groups?.proof ?? "");
     if (proof === null) {
-      findings.push(`${location}: alternative-proof must name an npm script and a scenario after ' / '.`);
+      findings.push(`${location}: alternative-proof must name a pnpm script and a scenario after ' / '.`);
       continue;
     }
-    proofs.push({ path, line: index + 1, target: proof[1], scenario: proof[2] });
+    proofs.push({
+      line: index + 1,
+      path,
+      scenario: proof.groups?.scenario ?? "",
+      target: proof.groups?.target ?? "",
+    });
   }
-  return { scenarios, proofs, findings };
+  return { findings, proofs, scenarios };
 }
 
-// The reference rule: each proof names an npm script in package.json and a scenario some feature file declares.
-function proofFindings(
-  proofs: readonly Proof[],
-  scripts: ReadonlySet<string>,
-  scenarios: ReadonlySet<string>,
-): string[] {
+// The reference rule: each proof names a pnpm script in package.json and a scenario some feature file declares.
+function proofFindings(proofs: readonly Proof[], scripts: readonly string[], scenarios: readonly string[]): string[] {
   return proofs.flatMap((proof) => {
     const location = `${proof.path}:${proof.line}`;
     const findings: string[] = [];
-    if (!scripts.has(proof.target)) {
+    if (!scripts.includes(proof.target)) {
       findings.push(`${location}: alternative-proof target ${proof.target} does not exist.`);
     }
-    if (!scenarios.has(proof.scenario)) {
+    if (!scenarios.includes(proof.scenario)) {
       findings.push(`${location}: alternative-proof scenario ${proof.scenario} does not exist.`);
     }
     return findings;
@@ -184,33 +195,44 @@ export function checkBehaviourRules(corpus: Corpus): Report {
       ...forbiddenTagFindings(feature.path, feature.source),
     ]),
     ...references.flatMap((reference) => reference.findings),
-    ...proofFindings(proofs, new Set(corpus.scripts), scenarioNames),
+    ...proofFindings(proofs, corpus.scripts, [...scenarioNames]),
   ];
   return {
-    findings,
     features: corpus.features.length,
-    scenarios: references.reduce((total, reference) => total + reference.scenarios.length, 0),
+    findings,
     proofs: proofs.length,
+    scenarios: references.reduce((total, reference) => total + reference.scenarios.length, 0),
   };
+}
+
+// The script names that package.json declares; a file without a scripts object declares none.
+function scriptNames(source: string): string[] {
+  const manifest: unknown = JSON.parse(source);
+  if (typeof manifest !== "object" || manifest === null || !("scripts" in manifest)) {
+    return [];
+  }
+  const { scripts } = manifest;
+  return typeof scripts === "object" && scripts !== null ? Object.keys(scripts) : [];
 }
 
 // Every .feature file below the directory, at any depth, in path order.
 async function listFeatures(io: CorpusIO, dir: string): Promise<string[]> {
-  const found: string[] = [];
-  for (const entry of await io.readdir(dir)) {
-    const path = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) {
-      found.push(...(await listFeatures(io, path)));
-    } else if (entry.isFile() && entry.name.endsWith(".feature")) {
-      found.push(path);
-    }
-  }
-  return found.toSorted();
+  const entries = await io.readdir(dir);
+  const found = await Promise.all(
+    entries.map(async (entry): Promise<string[]> => {
+      const path = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) {
+        return listFeatures(io, path);
+      }
+      return entry.isFile() && entry.name.endsWith(".feature") ? [path] : [];
+    }),
+  );
+  return found.flat().toSorted();
 }
 
 export async function loadCorpus(io: CorpusIO): Promise<Corpus> {
-  const manifest = JSON.parse(await io.readText("package.json")) as Manifest;
+  const scripts = scriptNames(await io.readText("package.json"));
   const paths = await listFeatures(io, FEATURE_DIR);
   const features = await Promise.all(paths.map(async (path) => ({ path, source: await io.readText(path) })));
-  return { scripts: Object.keys(manifest.scripts ?? {}), features };
+  return { features, scripts };
 }

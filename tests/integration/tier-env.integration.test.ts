@@ -21,14 +21,17 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
-import { loadTierEnv, type EnvRecord } from "@/features/env/core/tier-env";
+import { loadTierEnv } from "@/features/env/core/tier-env";
+import type { EnvRecord } from "@/features/env/core/tier-env";
+
+// The message of an error the loader raised, or an empty string for anything else.
+const messageOf = (value: unknown): string => (value instanceof Error ? value.message : "");
 
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/tier-env-loading.feature"));
 
-const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const workspaceRoot = path.resolve(import.meta.dirname, "../..");
 const tmpDirs: string[] = [];
 
 // Integration proves the app wiring the loader sits in: a real `vite build` of a fixture whose config calls
@@ -44,7 +47,7 @@ function runViteBuildFixture(appDir: string): string {
   writeFileSync(
     path.join(appDir, "vite.config.ts"),
     'import { loadTierEnv } from "./lib/tier-env.ts";\n' +
-      "loadTierEnv();\n" +
+      "Object.assign(process.env, loadTierEnv());\n" +
       'import { defineConfig } from "vite";\n' +
       "export default defineConfig({\n" +
       "  define: {\n" +
@@ -74,7 +77,7 @@ function runViteBuildFixture(appDir: string): string {
     timeout: 60_000,
   });
   const assetFiles = readdirSync(path.join(appDir, "dist", "assets"));
-  return assetFiles.map((file) => readFileSync(path.join(appDir, "dist", "assets", file), "utf8")).join("\n");
+  return assetFiles.map((file) => readFileSync(path.join(appDir, "dist", "assets", file), "utf-8")).join("\n");
 }
 
 function makeTmpAppDir(): string {
@@ -86,7 +89,7 @@ function makeTmpAppDir(): string {
 describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
   AfterEachScenario(() => {
     for (const dir of tmpDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { force: true, recursive: true });
     }
   });
 
@@ -102,7 +105,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     When('the loader runs with APP_ENV set to "stag"', () => {
       env = { APP_ENV: "stag" };
-      loadTierEnv({ appDir, env });
+      Object.assign(env, loadTierEnv({ appDir, env }));
       buildOutput = runViteBuildFixture(appDir);
     });
 
@@ -125,7 +128,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     When('the process already has that variable set at tier "local"', () => {
       env = { APP_ENV: "local", SOME_VAR: "process-value" };
-      loadTierEnv({ appDir, env });
+      Object.assign(env, loadTierEnv({ appDir, env }));
     });
 
     Then("the process value is used", () => {
@@ -151,7 +154,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
     When('the loader runs with APP_ENV set to "stag"', () => {
       env = { APP_ENV: "stag", EXISTING_VAR: "already-set" };
       try {
-        loadTierEnv({ appDir, env });
+        Object.assign(env, loadTierEnv({ appDir, env }));
       } catch (error) {
         thrown = error;
       }
@@ -189,8 +192,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
     // @scenario specs/behaviours/tier-env-loading.feature: Fails loudly on a stray auto-loaded env file
     Then('the loader throws, naming "<file>" and the correct ".env.<tier>" replacement', () => {
       expect(thrown).toBeInstanceOf(Error);
-      expect((thrown as Error).message).toContain(file);
-      expect((thrown as Error).message).toContain(".env.stag");
+      expect(messageOf(thrown)).toContain(file);
+      expect(messageOf(thrown)).toContain(".env.stag");
     });
   });
 

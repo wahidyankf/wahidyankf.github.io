@@ -1,21 +1,25 @@
+import { present } from "@/test/narrow";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { HomeContent } from "@/features/home/shell/home-content";
 import { filterItems } from "@/features/search/core/search";
 
+// Named values that the checks below compare against.
+const NUMBER_2 = 2;
+
 // Mock the router module. The real `Link` needs a router context.
-const mockPush = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
-    useLocation: () => ({ pathname: "/" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
+    Link: ({ to, children, className }: Readonly<{ to: string; children: string; className?: string }>) => (
       <a href={to} className={className}>
         {children}
       </a>
     ),
+    useLocation: () => ({ pathname: "/" }),
+    useRouter: () => ({ history: { push: mockPush, replace: vi.fn<(path: string) => void>() } }),
   };
 });
 
@@ -25,17 +29,18 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
+  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
   SearchComponent: ({
     searchTerm,
     setSearchTerm,
     updateURL,
     placeholder,
-  }: {
+  }: Readonly<{
     searchTerm: string;
     setSearchTerm: (term: string) => void;
     updateURL: (term: string) => void;
     placeholder: string;
-  }) => (
+  }>) => (
     <input
       data-testid="search-component"
       value={searchTerm}
@@ -46,48 +51,48 @@ vi.mock("@/features/ui/shell", () => ({
       placeholder={placeholder}
     />
   ),
-  HighlightText: ({ text }: { text: string }) => <span>{text}</span>,
 }));
 
 // Mock the filterItems function
 vi.mock("@/features/search/core/search", () => ({
-  filterItems: vi.fn((items) => items),
+  filterItems: vi.fn<(items: readonly unknown[]) => readonly unknown[]>((items: readonly unknown[]) => items),
 }));
 
 // Mock the data and utility functions
 vi.mock("@/features/cv/core/data", () => ({
+  contactLinkEntries: (links: Readonly<Record<string, string>>): [string, string][] => Object.entries(links),
   cvData: [
     {
-      type: "about",
       details: ["Test about me"],
       links: {
+        email: "test@example.com",
         github: "https://github.com",
         linkedin: "https://linkedin.com",
-        email: "test@example.com",
       },
+      type: "about",
     },
   ],
-  getTopSkillsLastFiveYears: () => [
-    { name: "Software Engineering", duration: 60 },
-    { name: "Web Development", duration: 55 },
-    { name: "React", duration: 50 },
+  formatDuration: (duration: number) => `${duration} months`,
+  getTopAISkillsLastFiveYears: () => [{ duration: 10, name: "AI-Agent Orchestration" }],
+  getTopFrameworksLastFiveYears: () => [
+    { duration: 60, name: "React" },
+    { duration: 45, name: "Next.js" },
   ],
   getTopLanguagesLastFiveYears: () => [
-    { name: "JavaScript", duration: 60 },
-    { name: "TypeScript", duration: 50 },
+    { duration: 60, name: "JavaScript" },
+    { duration: 50, name: "TypeScript" },
   ],
-  getTopFrameworksLastFiveYears: () => [
-    { name: "React", duration: 60 },
-    { name: "Next.js", duration: 45 },
+  getTopSkillsLastFiveYears: () => [
+    { duration: 60, name: "Software Engineering" },
+    { duration: 55, name: "Web Development" },
+    { duration: 50, name: "React" },
   ],
-  getTopAISkillsLastFiveYears: () => [{ name: "AI-Agent Orchestration", duration: 10 }],
-  formatDuration: (duration: number) => `${duration} months`,
 }));
 
 describe("Home component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState({}, "", "/");
+    globalThis.history.replaceState({}, "", "/");
   });
 
   it("renders the main sections", () => {
@@ -110,7 +115,7 @@ describe("Home component", () => {
   });
 
   it("initializes search from the URL", () => {
-    window.history.replaceState({}, "", "/?search=React");
+    globalThis.history.replaceState({}, "", "/?search=React");
     render(<HomeContent />);
     expect(screen.getByTestId("search-component")).toHaveValue("React");
   });
@@ -124,7 +129,7 @@ describe("Home component", () => {
     render(<HomeContent />);
     expect(screen.getByText("Software Engineering")).toBeInTheDocument();
     expect(screen.getByText("JavaScript")).toBeInTheDocument();
-    expect(screen.getAllByText("React")).toHaveLength(2);
+    expect(screen.getAllByText("React")).toHaveLength(NUMBER_2);
   });
 
   it("renders quick links", () => {
@@ -142,9 +147,9 @@ describe("Home component", () => {
 
   it("updates search term when typing in the search component", () => {
     render(<HomeContent />);
-    const searchInput = screen.getByTestId("search-component") as HTMLInputElement;
+    const searchInput = screen.getByTestId("search-component");
     fireEvent.change(searchInput, { target: { value: "React" } });
-    expect(searchInput.value).toBe("React");
+    expect(searchInput).toHaveValue("React");
   });
 
   it("filters content based on search term", () => {
@@ -152,13 +157,13 @@ describe("Home component", () => {
     const searchInput = screen.getByTestId("search-component");
     fireEvent.change(searchInput, { target: { value: "React" } });
 
-    expect(filterItems).toHaveBeenCalled();
+    expect(filterItems).toHaveBeenCalledWith(expect.any(Array), "React", expect.any(Array));
   });
 
   it("handles item click and navigates to CV page", () => {
     render(<HomeContent />);
     const skillButtons = screen.getAllByText("React");
-    fireEvent.click(skillButtons[0]);
+    fireEvent.click(present(skillButtons.at(0), "the page renders a React skill button"));
     expect(mockPush).toHaveBeenCalledWith("/cv?search=React&scrollTop=true");
   });
 
@@ -178,7 +183,7 @@ describe("Home component", () => {
 
   it("updates URL when typing in search", () => {
     render(<HomeContent />);
-    const searchInput = screen.getByTestId("search-component") as HTMLInputElement;
+    const searchInput = screen.getByTestId("search-component");
     fireEvent.change(searchInput, { target: { value: "TypeScript" } });
     expect(mockPush).toHaveBeenCalledWith("/?search=TypeScript");
   });

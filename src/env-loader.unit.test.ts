@@ -7,12 +7,12 @@ import { describe, it, expect, vi } from "vitest";
 // three names `next.config.ts` reaches for. The mock is what makes the first
 // assertion possible, since the call happens at import time and cannot be
 // observed after the fact.
-const loadTierEnv = vi.fn();
+const loadTierEnv = vi.fn<(options?: object) => Readonly<Record<string, string>>>();
 
-vi.mock("./features/env/core/tier-env", () => ({
+vi.mock(import("./features/env/core/tier-env"), () => ({
   loadTierEnv,
-  resolveTier: vi.fn(),
-  tierEnvFilePath: vi.fn(),
+  resolveTier: vi.fn<(env: Readonly<Record<string, string | undefined>>) => string>(),
+  tierEnvFilePath: vi.fn<(tier: string, appDir: string) => string>(),
 }));
 
 describe("env-loader", () => {
@@ -23,6 +23,6 @@ describe("env-loader", () => {
 
   it("re-exports the three names the config reaches for", async () => {
     const module = await import("./env-loader");
-    expect(Object.keys(module).sort()).toEqual(["loadTierEnv", "resolveTier", "tierEnvFilePath"]);
+    expect(Object.keys(module).toSorted()).toEqual(["loadTierEnv", "resolveTier", "tierEnvFilePath"]);
   });
 });

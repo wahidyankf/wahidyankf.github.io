@@ -8,7 +8,7 @@ record is `src/features/cv/core/data.ts`, not a document here: the site renders 
 `public/wahidyankf-kresna-fridayoka-cv.pdf`:
 
 ```sh
-npm run generate:cv-pdf
+pnpm run generate:cv-pdf
 ```
 
 Nothing in this directory is imported by a route, so editing one changes no rendered page.
@@ -26,7 +26,7 @@ Changing a fact means changing it in two places, and in this order: record the e
 `src/features/cv/core/data.ts`. Regenerate the PDF afterwards and inspect it before sharing.
 
 These three drafts are exempt from the repository's 120-column prose wrap, because their text is pasted into LinkedIn
-and a rewrap would carry its newlines along. `.prettierrc.json` holds that exemption; do not reflow them by hand. This
+and a rewrap would carry its newlines along. `.oxfmtrc.json` holds that exemption; do not reflow them by hand. This
 `README.md` is not exempt.
 
 ## Directory Map

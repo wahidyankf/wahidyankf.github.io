@@ -22,19 +22,19 @@ export default defineConfig({
     tsconfigPaths(),
     // The tanstackStart plugin MUST come before viteReact().
     tanstackStart({
-      // Unit tests live beside the routes they cover; the route scanner would
-      // otherwise warn that they export no Route.
-      router: { routeFileIgnorePattern: "\\.unit\\.test\\." },
       prerender: {
-        enabled: true,
-        crawlLinks: true,
         autoSubfolderIndex: true,
         concurrency: 14,
+        crawlLinks: true,
+        enabled: true,
         failOnError: true,
         // The CV page links the generated PDF with a plain anchor. It is a
         // static file, not a route, so crawling it only fails the build.
         filter: ({ path }) => !path.endsWith(".pdf"),
       },
+      // Unit tests live beside the routes they cover; the route scanner would
+      // otherwise warn that they export no Route.
+      router: { routeFileIgnorePattern: String.raw`\.unit\.test\.` },
       // No explicit `pages`: every content route is reachable through the
       // navigation links, so crawling from `/` discovers them all. The
       // non-HTML and fallback documents live in Nitro's `prerender.routes`
@@ -50,8 +50,8 @@ export default defineConfig({
     // not-found route as `404/index.html`; `postbuild` copies it to the
     // `404.html` fallback GitHub Pages serves for unknown paths.
     nitro({
-      preset: "github-pages",
       prerender: { routes: ["/robots.txt", "/sitemap.xml", "/404"] },
+      preset: "github-pages",
     }),
     viteReact(),
   ],

@@ -1,13 +1,13 @@
-import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
-import { publicRoutes } from "../../scripts/static-routes";
+import { publicRoutes } from "@scripts/static-routes";
 
-const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const workspaceRoot = path.resolve(import.meta.dirname, "../..");
 const tsx = path.join(workspaceRoot, "node_modules/.bin/tsx");
 const validator = path.join(workspaceRoot, "scripts/validate-static-routes.ts");
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/static-build-validation.feature"));
@@ -29,7 +29,7 @@ function makeBuildDirectory(): string {
 describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
   AfterEachScenario(() => {
     for (const dir of tmpDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { force: true, recursive: true });
     }
   });
 
@@ -49,7 +49,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
       });
 
       When("the static build check runs", () => {
-        result = spawnSync(tsx, [validator, build], { cwd: workspaceRoot, encoding: "utf8" });
+        result = spawnSync(tsx, [validator, build], { cwd: workspaceRoot, encoding: "utf-8" });
       });
 
       Then("the check fails", () => {

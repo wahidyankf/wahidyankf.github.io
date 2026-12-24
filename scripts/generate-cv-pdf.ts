@@ -1,10 +1,16 @@
 import fs from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { cvData } from "../src/features/cv/core/data";
-import { buildCvPdfDocument } from "../src/features/cv/core/pdf";
-import { renderCvPdf } from "../src/features/cv/shell/pdf";
+import { cvData } from "@/features/cv/core/data";
+import { buildCvPdfDocument } from "@/features/cv/core/pdf";
+import { renderCvPdf } from "@/features/cv/shell/pdf";
 
-/** Renders the CV and pipes it into the stream `createStream` opens at `outputPath`, then reports where it wrote it. */
+/**
+ * Renders the CV and pipes it into the stream `createStream` opens at `outputPath`, then reports where it wrote it.
+ *
+ * @param {string} outputPath - Where the PDF is written.
+ * @param {(path: string) => NodeJS.WritableStream} createStream - Opens the stream for the output path.
+ * @param {(line: string) => void} log - Receives the line that names the written file.
+ */
 export function generateCvPdf(
   outputPath: string,
   createStream: (path: string) => NodeJS.WritableStream,

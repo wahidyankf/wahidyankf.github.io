@@ -7,10 +7,12 @@ import {
   getTopFrameworksLastFiveYears,
   getTopAISkillsLastFiveYears,
   formatDuration,
+  contactLinkEntries,
 } from "@/features/cv/core/data";
 import { projects } from "@/features/personal-projects/core/projects";
 import { Navigation } from "@/features/app-shell/shell/navigation";
 import { useState, useEffect } from "react";
+import type { ReactElement } from "react";
 import { filterItems } from "@/features/search/core/search";
 import { SearchComponent, HighlightText } from "@/features/ui/shell";
 // Imported from the module rather than the `@/features/ui/shell` barrel: that
@@ -20,15 +22,15 @@ import { SearchComponent, HighlightText } from "@/features/ui/shell";
 import { GithubIcon, LinkedinIcon } from "@/features/ui/shell/brand-icons";
 import { parseMarkdownLinks } from "@/features/cv/shell/markdown";
 
-export type Portfolio = {
+export interface Portfolio {
   aboutMe: string[];
   links: Record<string, string>;
-};
+}
 
-export type FeaturedSkill = {
+export interface FeaturedSkill {
   name: string;
   duration: number;
-};
+}
 
 /**
  * Renders the landing page from the same CV record the CV page reads, reduced
@@ -36,8 +38,10 @@ export type FeaturedSkill = {
  * frameworks of the last five years. Work entries and personal projects are
  * both fed into that reduction, so a skill used only on a side project still
  * reaches this page.
+ *
+ * @returns {ReactElement} The landing page.
  */
-export function HomeContent() {
+export function HomeContent(): ReactElement {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -50,45 +54,47 @@ export function HomeContent() {
 
   const filteredAISkills = filterItems(
     topAISkills.map((item) => ({
-      ...item,
       duration: item.duration.toString(),
+      name: item.name,
     })),
     searchTerm,
     ["name"],
   );
   const filteredSkills = filterItems(
-    topSkills.map((item) => ({ ...item, duration: item.duration.toString() })),
+    topSkills.map((item) => ({ duration: item.duration.toString(), name: item.name })),
     searchTerm,
     ["name"],
   );
   const filteredLanguages = filterItems(
     topLanguages.map((item) => ({
-      ...item,
       duration: item.duration.toString(),
+      name: item.name,
     })),
     searchTerm,
     ["name"],
   );
   const filteredFrameworks = filterItems(
     topFrameworks.map((item) => ({
-      ...item,
       duration: item.duration.toString(),
+      name: item.name,
     })),
     searchTerm,
     ["name"],
   );
 
   useEffect(() => {
-    const syncSearchTerm = () => {
-      setSearchTerm(new URLSearchParams(window.location.search).get("search") ?? "");
+    const syncSearchTerm = (): void => {
+      setSearchTerm(new URLSearchParams(globalThis.location.search).get("search") ?? "");
     };
 
     syncSearchTerm();
-    window.addEventListener("popstate", syncSearchTerm);
-    return () => window.removeEventListener("popstate", syncSearchTerm);
+    globalThis.addEventListener("popstate", syncSearchTerm);
+    return () => {
+      globalThis.removeEventListener("popstate", syncSearchTerm);
+    };
   }, []);
 
-  const updateURL = (term: string) => {
+  const updateURL = (term: string): void => {
     const newURL = term ? `/?search=${encodeURIComponent(term)}` : "/";
     router.history.push(newURL);
   };
@@ -97,11 +103,11 @@ export function HomeContent() {
     ? {
         ...aboutMe,
         details:
-          filterItems([{ details: aboutMe.details.join("\n") }], searchTerm, ["details"])[0]?.details.split("\n") || [],
+          filterItems([{ details: aboutMe.details.join("\n") }], searchTerm, ["details"])[0]?.details.split("\n") ?? [],
       }
     : null;
 
-  const handleItemClick = (item: string) => {
+  const handleItemClick = (item: string): void => {
     router.history.push(`/cv?search=${encodeURIComponent(item)}&scrollTop=true`);
   };
 
@@ -123,7 +129,7 @@ export function HomeContent() {
         {/* About Me section */}
         <section className="mb-8 border border-green-400 p-4">
           <h2 className="mb-4 text-xl text-yellow-400 sm:text-2xl md:text-3xl">About Me</h2>
-          {filteredAboutMe && filteredAboutMe.details.length > 0 ? (
+          {filteredAboutMe !== null && filteredAboutMe.details.length > 0 ? (
             filteredAboutMe.details.map((detail: string) => (
               <p key={detail} className="mb-4 text-green-300">
                 {parseMarkdownLinks(detail, searchTerm)}
@@ -149,7 +155,9 @@ export function HomeContent() {
                     <button
                       type="button"
                       key={name}
-                      onClick={() => handleItemClick(name)}
+                      onClick={() => {
+                        handleItemClick(name);
+                      }}
                       className="group flex items-center bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
                     >
                       <Sparkles className="mr-2 h-4 w-4 text-yellow-400" />
@@ -172,7 +180,9 @@ export function HomeContent() {
                   <button
                     type="button"
                     key={name}
-                    onClick={() => handleItemClick(name)}
+                    onClick={() => {
+                      handleItemClick(name);
+                    }}
                     className="group flex items-center bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
                   >
                     <Star className="mr-2 h-4 w-4 text-yellow-400" />
@@ -196,7 +206,9 @@ export function HomeContent() {
                   <button
                     type="button"
                     key={name}
-                    onClick={() => handleItemClick(name)}
+                    onClick={() => {
+                      handleItemClick(name);
+                    }}
                     className="group flex items-center bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
                   >
                     <Code className="mr-2 h-4 w-4 text-yellow-400" />
@@ -217,7 +229,9 @@ export function HomeContent() {
                   <button
                     type="button"
                     key={name}
-                    onClick={() => handleItemClick(name)}
+                    onClick={() => {
+                      handleItemClick(name);
+                    }}
                     className="group flex items-center bg-gray-800 px-2 py-1 text-sm text-green-400 transition-colors duration-200 hover:bg-gray-700"
                   >
                     <Package className="mr-2 h-4 w-4 text-yellow-400" />
@@ -256,8 +270,8 @@ export function HomeContent() {
         <section className="mb-8 border border-green-400 p-4">
           <h2 className="mb-4 text-xl text-yellow-400 sm:text-2xl md:text-3xl">Connect With Me</h2>
           <div className="flex flex-wrap gap-4">
-            {aboutMe?.links &&
-              Object.entries(aboutMe.links).map(([key, value]) => (
+            {aboutMe?.links !== undefined &&
+              contactLinkEntries(aboutMe.links).map(([key, value]) => (
                 <a
                   key={key}
                   href={value}

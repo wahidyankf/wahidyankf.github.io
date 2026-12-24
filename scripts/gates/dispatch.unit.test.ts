@@ -1,9 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { expandArgv, parsePushUpdates, pushRanges } from "./dispatch.ts";
+import type { PushUpdate } from "./dispatch.ts";
 
-const SHA_A = "a".repeat(40);
-const SHA_B = "b".repeat(40);
-const ZERO = "0".repeat(40);
+// Vitest's asymmetric matchers are typed any. Holding them as unknown keeps the assertions typed.
+const containing = (text: string): unknown => expect.stringContaining(text);
+
+const SHA_LENGTH = 40;
+const SHA_A = "a".repeat(SHA_LENGTH);
+const SHA_B = "b".repeat(SHA_LENGTH);
+const ZERO = "0".repeat(SHA_LENGTH);
+
+// A lookup with no entry yields no fallback base, as a push to a new ref has none to start from.
+const noFallback = new Map<string, string>().get("origin/main");
+
+const update = (localSha: string, remoteSha: string): PushUpdate => ({
+  localRef: "refs/heads/main",
+  localSha,
+  remoteRef: "refs/heads/main",
+  remoteSha,
+});
 
 describe("parsePushUpdates", () => {
   it("reads each ref-update line of standard input", () => {
@@ -20,22 +35,15 @@ describe("parsePushUpdates", () => {
 
   it("refuses a line that is not four fields", () => {
     expect(parsePushUpdates("refs/heads/main abc\n")).toEqual({
+      error: containing("malformed"),
       ok: false,
-      error: expect.stringContaining("malformed"),
     });
   });
 });
 
 describe("pushRanges", () => {
-  const update = (localSha: string, remoteSha: string) => ({
-    localRef: "refs/heads/main",
-    localSha,
-    remoteRef: "refs/heads/main",
-    remoteSha,
-  });
-
   it("screens each pushed range from the remote tip to the local tip", () => {
-    expect(pushRanges([update(SHA_B, SHA_A)], undefined)).toEqual({ ok: true, value: [{ base: SHA_A, head: SHA_B }] });
+    expect(pushRanges([update(SHA_B, SHA_A)], noFallback)).toEqual({ ok: true, value: [{ base: SHA_A, head: SHA_B }] });
   });
 
   it("uses the fallback base for a ref the remote does not have yet", () => {
@@ -43,14 +51,14 @@ describe("pushRanges", () => {
   });
 
   it("refuses a new ref when no fallback base resolves", () => {
-    expect(pushRanges([update(SHA_B, ZERO)], undefined)).toEqual({
+    expect(pushRanges([update(SHA_B, ZERO)], noFallback)).toEqual({
+      error: containing("refs/remotes/origin/main"),
       ok: false,
-      error: expect.stringContaining("refs/remotes/origin/main"),
     });
   });
 
   it("sends no commits for a deleted ref", () => {
-    expect(pushRanges([update(ZERO, SHA_A)], undefined)).toEqual({ ok: true, value: [] });
+    expect(pushRanges([update(ZERO, SHA_A)], noFallback)).toEqual({ ok: true, value: [] });
   });
 });
 
@@ -67,6 +75,6 @@ describe("expandArgv", () => {
   });
 
   it("refuses a token whose variable is unset or empty, naming each one once", () => {
-    expect(expandArgv([`\${A}`, `\${A}`, `\${B}`], { B: "" })).toEqual({ ok: false, error: "A, B not set" });
+    expect(expandArgv([`\${A}`, `\${A}`, `\${B}`], { B: "" })).toEqual({ error: "A, B not set", ok: false });
   });
 });

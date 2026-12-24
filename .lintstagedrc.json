@@ -1,4 +1,4 @@
 {
   "$schema": "https://json.schemastore.org/lint-staged",
-  "*": ["prettier --write --ignore-unknown"]
+  "*": ["oxfmt --write --no-error-on-unmatched-pattern"]
 }

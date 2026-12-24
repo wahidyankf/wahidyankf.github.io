@@ -7,9 +7,16 @@ export type SearchResult<T> = T[];
  * which is what lets one search box cover both a project title and its list of
  * skills. An empty term returns the input untouched rather than nothing, so
  * clearing the box restores the full list instead of emptying it.
+ *
+ * @param {readonly T[]} items - The items to search.
+ * @param {string} searchTerm - The text to look for.
+ * @param {readonly (keyof T)[]} keys - The fields to search in.
+ * @returns {T[]} The items that match, or every item when the term is empty.
  */
-export function filterItems<T>(items: T[], searchTerm: string, keys: (keyof T)[]): T[] {
-  if (!searchTerm) return items;
+export function filterItems<T>(items: readonly T[], searchTerm: string, keys: readonly (keyof T)[]): readonly T[] {
+  if (!searchTerm) {
+    return items;
+  }
 
   const lowercasedTerm = searchTerm.toLowerCase();
 

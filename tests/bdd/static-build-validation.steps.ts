@@ -1,12 +1,8 @@
 import path from "node:path";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
-import {
-  describeStaticRouteFailure,
-  publicRoutes,
-  validateStaticRoutes,
-  type StaticRouteReport,
-} from "../../scripts/static-routes";
+import { describeStaticRouteFailure, publicRoutes, validateStaticRoutes } from "@scripts/static-routes";
+import type { StaticRouteReport } from "@scripts/static-routes";
 
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/static-build-validation.feature"));
 
@@ -15,7 +11,7 @@ describeFeature(feature, ({ Scenario }) => {
     "The static build check names every missing route and every route rendered without its content",
     ({ Given, And, When, Then }) => {
       const files = new Map<string, string>();
-      let report: StaticRouteReport = { ok: true, missing: [], withoutContent: [] };
+      let report: StaticRouteReport = { missing: [], ok: true, withoutContent: [] };
 
       Given("a static build is missing the /cv route", () => {
         for (const route of publicRoutes) {

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { entriesOn, isLocalSurface, LOCAL_SURFACES, registry, SURFACES } from "./registry.ts";
 
+// The argument list of the named entry, or undefined when no entry has that id.
+const argvOf = (id: string): readonly string[] | undefined => registry.entries.find((entry) => entry.id === id)?.argv;
+
 describe("registry", () => {
   it("gives every entry its own id", () => {
     const ids = registry.entries.map((entry) => entry.id);
@@ -51,24 +54,29 @@ describe("registry", () => {
       "tracked-paths-tests",
       "local-adapters-tests",
       "pi-agent-policy-tests",
+      "ci-node-npm-retirement-tests",
       "remote-dispatch-refusal",
       "remote-dispatch-tests",
       "commit-range-lint",
       "leak-scan-range",
       "leak-scan-tree",
       "leak-scan-messages",
+      "js-toolchain",
+      "js-typecheck",
+      "js-audit",
+      "hermetic-clock",
+      "js-toolchain-tests",
     ]);
   });
 
   it("replays the formatter through format:check and the behaviour coverage through its own target", () => {
-    const argvOf = (id: string) => registry.entries.find((entry) => entry.id === id)?.argv;
-    expect(argvOf("verify-clean")).toEqual(["npm", "run", "format:check"]);
-    expect(argvOf("test-behaviour-coverage")).toEqual(["npm", "run", "test:behaviour:coverage"]);
+    expect(argvOf("verify-clean")).toEqual(["pnpm", "run", "format:check"]);
+    expect(argvOf("test-behaviour-coverage")).toEqual(["pnpm", "run", "test:behaviour:coverage"]);
   });
 
   it("runs the behaviour rules through their own target", () => {
     const entry = registry.entries.find((candidate) => candidate.id === "behaviour-rules");
-    expect(entry?.argv).toEqual(["npm", "run", "check:behaviour-rules"]);
+    expect(entry?.argv).toEqual(["pnpm", "run", "check:behaviour-rules"]);
   });
 
   it("guards the index after formatting, before a commit and again on the pull request", () => {
@@ -81,14 +89,14 @@ describe("registry", () => {
 
   it("runs each agent-surface check on the pull request only", () => {
     const argv: Record<string, readonly string[]> = {
-      "repo-config": ["./rhino", "repo-config", "validate"],
-      "word-budget": ["./rhino", "governance", "word-budget", "validate"],
       "harness-adapters": ["./rhino", "harness", "adapters", "validate"],
-      "tracked-paths-tests": ["bash", "scripts/check-tracked-paths.test.sh"],
       "local-adapters-tests": ["bash", "scripts/generate-local-adapters.test.sh"],
       "pi-agent-policy-tests": ["bash", "scripts/pi-agent-policy.test.sh"],
       "remote-dispatch-refusal": ["bash", "scripts/check-remote-dispatch-refusal.sh"],
       "remote-dispatch-tests": ["bash", "scripts/check-remote-dispatch-refusal.test.sh"],
+      "repo-config": ["./rhino", "repo-config", "validate"],
+      "tracked-paths-tests": ["bash", "scripts/check-tracked-paths.test.sh"],
+      "word-budget": ["./rhino", "governance", "word-budget", "validate"],
     };
     for (const [id, command] of Object.entries(argv)) {
       const found = registry.entries.find((entry) => entry.id === id);

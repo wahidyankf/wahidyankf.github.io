@@ -10,9 +10,13 @@
 import path from "node:path";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { describe, expect, it } from "vitest";
-import { loadTierEnv, resolveTier, type EnvRecord } from "@/features/env/core/tier-env";
+import { loadTierEnv, resolveTier } from "@/features/env/core/tier-env";
+import type { EnvRecord } from "@/features/env/core/tier-env";
 
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/tier-env-loading.feature"));
+
+// The message of an error the loader raised, or an empty string for anything else.
+const messageOf = (value: unknown): string => (value instanceof Error ? value.message : "");
 
 const virtualFiles = new Map<string, string>();
 let virtualDirectorySequence = 0;
@@ -30,21 +34,25 @@ function fileExists(filePath: string): boolean {
   return virtualFiles.has(filePath);
 }
 
-function loadFromMemory(appDir: string, env: EnvRecord): void {
-  loadTierEnv({
+// Parses one in-memory tier file into the values it defines; the first definition of a key wins, as in the file.
+function parseMemoryFile(filePath: string): Record<string, string> {
+  const values: Record<string, string> = {};
+  for (const line of (virtualFiles.get(filePath) ?? "").split("\n")) {
+    const separator = line.indexOf("=");
+    if (separator < 1) {
+      continue;
+    }
+    values[line.slice(0, separator)] ??= line.slice(separator + 1);
+  }
+  return values;
+}
+
+function loadFromMemory(appDir: string, env: Readonly<EnvRecord>): Readonly<Record<string, string>> {
+  return loadTierEnv({
     appDir,
     env,
     fileExists,
-    loadFile: (filePath, targetEnv) => {
-      for (const line of (virtualFiles.get(filePath) ?? "").split("\n")) {
-        const separator = line.indexOf("=");
-        if (separator < 1) continue;
-        const key = line.slice(0, separator);
-        if (targetEnv[key] === undefined) {
-          targetEnv[key] = line.slice(separator + 1);
-        }
-      }
-    },
+    loadFile: (filePath) => parseMemoryFile(filePath),
   });
 }
 
@@ -64,7 +72,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     When('the loader runs with APP_ENV set to "stag"', () => {
       env = { APP_ENV: "stag" };
-      loadFromMemory(appDir, env);
+      Object.assign(env, loadFromMemory(appDir, env));
     });
 
     // @scenario specs/behaviours/tier-env-loading.feature: Loads the selected tier's file
@@ -85,7 +93,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
 
     When('the process already has that variable set at tier "local"', () => {
       env = { APP_ENV: "local", SOME_VAR: "process-value" };
-      loadFromMemory(appDir, env);
+      Object.assign(env, loadFromMemory(appDir, env));
     });
 
     Then("the process value is used", () => {
@@ -111,7 +119,7 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
     When('the loader runs with APP_ENV set to "stag"', () => {
       env = { APP_ENV: "stag", EXISTING_VAR: "already-set" };
       try {
-        loadFromMemory(appDir, env);
+        Object.assign(env, loadFromMemory(appDir, env));
       } catch (error) {
         thrown = error;
       }
@@ -149,8 +157,8 @@ describeFeature(feature, ({ Scenario, ScenarioOutline, AfterEachScenario }) => {
     // @scenario specs/behaviours/tier-env-loading.feature: Fails loudly on a stray auto-loaded env file
     Then('the loader throws, naming "<file>" and the correct ".env.<tier>" replacement', () => {
       expect(thrown).toBeInstanceOf(Error);
-      expect((thrown as Error).message).toContain(file);
-      expect((thrown as Error).message).toContain(".env.stag");
+      expect(messageOf(thrown)).toContain(file);
+      expect(messageOf(thrown)).toContain(".env.stag");
     });
   });
 

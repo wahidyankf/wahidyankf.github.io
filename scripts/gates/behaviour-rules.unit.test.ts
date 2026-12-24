@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type CorpusIO, checkBehaviourRules, FEATURE_DIR, loadCorpus } from "./behaviour-rules.ts";
+import { checkBehaviourRules, FEATURE_DIR, loadCorpus } from "./behaviour-rules.ts";
+import type { CorpusIO } from "./behaviour-rules.ts";
 
 const SCRIPTS = ["test:integration", "check:wiring"];
 const FILE = "specs/behaviours/sample.feature";
@@ -9,7 +10,7 @@ const VALID = ["  Scenario: Shows the page", "    When the reader opens it", "  
 const LOADS = ["  Scenario: Loads the file", "    When the file is read", "    Then its text is kept"];
 
 // A feature file: its Feature line, a blank line, then the given lines.
-function sample(...lines: string[]): string {
+function sample(...lines: readonly string[]): string {
   return ["Feature: Sample", "", ...lines].join("\n");
 }
 
@@ -18,31 +19,39 @@ function exempted(proof: string): string {
   return sample(`  # Exemption(e2e): Local only; alternative-proof: ${proof}`, "  @e2e-exempt", ...LOADS);
 }
 
-function check(...features: { readonly path: string; readonly source: string }[]) {
-  return checkBehaviourRules({ scripts: SCRIPTS, features });
+function check(
+  ...features: readonly { readonly path: string; readonly source: string }[]
+): ReturnType<typeof checkBehaviourRules> {
+  return checkBehaviourRules({ features, scripts: SCRIPTS });
 }
 
 // Files keyed by relative path, read the way the shell reads the real checkout.
-function fakeIo(files: Record<string, string>): CorpusIO {
+function fakeIo(files: Readonly<Record<string, string>>): CorpusIO {
   return {
     readText: async (path) => {
-      const text = files[path];
-      if (text === undefined) throw new Error(`ENOENT: ${path}`);
+      const text = new Map(Object.entries(files)).get(path);
+      if (text === undefined) {
+        throw new Error(`ENOENT: ${path}`);
+      }
       return text;
     },
     readdir: async (dir) => {
       const prefix = `${dir}/`;
       const children = new Map<string, boolean>();
       for (const path of Object.keys(files)) {
-        if (!path.startsWith(prefix)) continue;
+        if (!path.startsWith(prefix)) {
+          continue;
+        }
         const [name, ...rest] = path.slice(prefix.length).split("/");
-        children.set(name, rest.length > 0);
+        children.set(name ?? "", rest.length > 0);
       }
-      if (children.size === 0) throw new Error(`ENOENT: ${dir}`);
+      if (children.size === 0) {
+        throw new Error(`ENOENT: ${dir}`);
+      }
       return [...children].map(([name, directory]) => ({
-        name,
         isDirectory: () => directory,
         isFile: () => !directory,
+        name,
       }));
     },
   };
@@ -179,7 +188,7 @@ describe("alternative-proof references", () => {
 
   it("requires the ' / scenario' part after the target", () => {
     expect(check({ path: FILE, source: exempted("test:integration") }).findings).toEqual([
-      `${FILE}:3: alternative-proof must name an npm script and a scenario after ' / '.`,
+      `${FILE}:3: alternative-proof must name a pnpm script and a scenario after ' / '.`,
     ]);
   });
 
@@ -197,14 +206,14 @@ describe("alternative-proof references", () => {
 
 describe("corpus", () => {
   it("names an empty corpus", () => {
-    expect(checkBehaviourRules({ scripts: SCRIPTS, features: [] }).findings).toEqual([
+    expect(checkBehaviourRules({ features: [], scripts: SCRIPTS }).findings).toEqual([
       `${FEATURE_DIR}: no feature files found.`,
     ]);
   });
 
   it("counts the features, scenarios, and alternative proofs of a clean corpus", () => {
     const report = check({ path: FILE, source: exempted("test:integration / Loads the file") });
-    expect(report).toEqual({ findings: [], features: 1, scenarios: 1, proofs: 1 });
+    expect(report).toEqual({ features: 1, findings: [], proofs: 1, scenarios: 1 });
   });
 });
 
@@ -212,14 +221,14 @@ describe("loadCorpus", () => {
   it("reads the script names and every feature file below the corpus directory", async () => {
     const corpus = await loadCorpus(
       fakeIo({
-        "package.json": JSON.stringify({ scripts: { "test:integration": "x", "check:wiring": "y" } }),
+        "package.json": JSON.stringify({ scripts: { "check:wiring": "y", "test:integration": "x" } }),
+        "specs/behaviours/README.md": "# Not a feature",
         "specs/behaviours/b.feature": "Feature: B",
         "specs/behaviours/nested/a.feature": "Feature: A",
-        "specs/behaviours/README.md": "# Not a feature",
         "specs/other/c.feature": "Feature: C",
       }),
     );
-    expect(corpus.scripts).toEqual(["test:integration", "check:wiring"]);
+    expect(corpus.scripts).toEqual(["check:wiring", "test:integration"]);
     expect(corpus.features).toEqual([
       { path: "specs/behaviours/b.feature", source: "Feature: B" },
       { path: "specs/behaviours/nested/a.feature", source: "Feature: A" },

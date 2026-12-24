@@ -1,15 +1,16 @@
+import { present } from "@/test/narrow";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { PersonalProjectsContent } from "@/features/personal-projects/shell/personal-projects-content";
 
 // Mock declarations
-const mockPush = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
+    useRouter: () => ({ history: { push: mockPush, replace: vi.fn<(path: string) => void>() } }),
   };
 });
 
@@ -18,17 +19,18 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
+  HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
   SearchComponent: ({
     searchTerm,
     setSearchTerm,
     updateURL,
     placeholder,
-  }: {
+  }: Readonly<{
     searchTerm: string;
     setSearchTerm: (term: string) => void;
     updateURL: (term: string) => void;
     placeholder: string;
-  }) => (
+  }>) => (
     <input
       data-testid="search-component"
       value={searchTerm}
@@ -39,27 +41,27 @@ vi.mock("@/features/ui/shell", () => ({
       placeholder={placeholder}
     />
   ),
-  HighlightText: ({ text }: { text: string }) => <span>{text}</span>,
 }));
 
 // Define a type for the project items
-type ProjectItem = {
-  title: string;
-  description: string;
-  details: string[];
-  links: Record<string, string>;
-};
+interface ProjectItem {
+  readonly title: string;
+  readonly description: string;
+  readonly details: readonly string[];
+  readonly links: Readonly<Record<string, string>>;
+}
 
 vi.mock("@/features/search/core/search", () => ({
-  filterItems: vi.fn((items: ProjectItem[], searchTerm: string) =>
-    items.filter((item) => item.title.toLowerCase().includes(searchTerm.toLowerCase())),
+  filterItems: vi.fn<(items: readonly ProjectItem[], searchTerm: string) => ProjectItem[]>(
+    (items: readonly ProjectItem[], searchTerm: string) =>
+      items.filter((item) => item.title.toLowerCase().includes(searchTerm.toLowerCase())),
   ),
 }));
 
 describe("Personal Projects component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState({}, "", "/personal-projects");
+    globalThis.history.replaceState({}, "", "/personal-projects");
   });
 
   it("renders the main sections", () => {
@@ -78,7 +80,7 @@ describe("Personal Projects component", () => {
   });
 
   it("initializes search from the URL", () => {
-    window.history.replaceState({}, "", "/personal-projects?search=AyoKoding");
+    globalThis.history.replaceState({}, "", "/personal-projects?search=AyoKoding");
     render(<PersonalProjectsContent />);
     expect(screen.getByTestId("search-component")).toHaveValue("AyoKoding");
     expect(screen.getByText("AyoKoding")).toBeInTheDocument();
@@ -120,17 +122,17 @@ describe("Personal Projects component", () => {
     render(<PersonalProjectsContent />);
 
     const repositoryLinks = screen.getAllByRole("link", {
-      name: /Repository/i,
+      name: /Repository/iu,
     });
     expect(repositoryLinks[0]).toHaveAttribute("href", "https://github.com/wahidyankf/ose-public");
     expect(repositoryLinks[1]).toHaveAttribute("href", "https://github.com/wahidyankf/beaver-nest");
     expect(repositoryLinks[2]).toHaveAttribute("href", "https://github.com/organiclever/ayokoding");
 
-    const websiteLinks = screen.getAllByRole("link", { name: /Website/i });
+    const websiteLinks = screen.getAllByRole("link", { name: /Website/iu });
     expect(websiteLinks[0]).toHaveAttribute("href", "https://oseplatform.com/");
     expect(websiteLinks[1]).toHaveAttribute("href", "https://ayokoding.com/");
 
-    const youtubeLink = screen.getByRole("link", { name: /YouTube/i });
+    const youtubeLink = screen.getByRole("link", { name: /YouTube/iu });
     expect(youtubeLink).toHaveAttribute("href", "https://www.youtube.com/@AyoKoding");
   });
 });
@@ -139,10 +141,13 @@ describe("Independent Projects page metadata", () => {
   it("titles the tab and describes the page for search results", async () => {
     const { Route } = await import("./personal-projects");
     const { routeMetadata } = await import("@/features/seo/core/seo");
-    const head = await Route.options.head?.({} as never);
-    expect(head?.meta).toEqual([
-      { title: routeMetadata["/personal-projects"].title },
-      { name: "description", content: routeMetadata["/personal-projects"].description },
-    ]);
+    const headFn = present(Route.options.head, "the projects route declares no head");
+    const head: unknown = await Reflect.apply(headFn, undefined, [{}]);
+    expect(head).toEqual({
+      meta: [
+        { title: routeMetadata["/personal-projects"].title },
+        { content: routeMetadata["/personal-projects"].description, name: "description" },
+      ],
+    });
   });
 });

@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { rawHookCommands, runnerCalls, workflowSteps } from "./scan.ts";
+import { rawHookCommands, runnerCalls, workflowJobs, workflowSteps } from "./scan.ts";
+
+// The position of the lint step in the workflow's step list.
+const LINT_STEP_INDEX = 2;
 
 describe("runnerCalls", () => {
   it("reads the surface and the entry of a runner call", () => {
     const text = "exec npx --no tsx scripts/gate.ts run --surface pull-request --entry lint\n";
-    expect(runnerCalls(text)).toEqual([{ surface: "pull-request", entry: "lint" }]);
+    expect(runnerCalls(text)).toEqual([{ entry: "lint", surface: "pull-request" }]);
   });
 
   it("reads a call that names no entry", () => {
     expect(runnerCalls("exec npx --no tsx scripts/gate.ts run --surface pre-push")).toEqual([
-      { surface: "pre-push", entry: undefined },
+      { entry: undefined, surface: "pre-push" },
     ]);
   });
 
@@ -20,7 +23,7 @@ describe("runnerCalls", () => {
 
   it("accepts Windows line endings", () => {
     expect(runnerCalls("set -e\r\nnpx tsx scripts/gate.ts run --surface main\r\n")).toEqual([
-      { surface: "main", entry: undefined },
+      { entry: undefined, surface: "main" },
     ]);
   });
 });
@@ -75,17 +78,28 @@ describe("workflowSteps", () => {
     ].join("\n");
     const steps = workflowSteps(workflow);
     expect(steps.map((step) => step.job)).toEqual(["typecheck", "typecheck", "lint"]);
-    expect(steps[1].text).toBe(
+    expect(steps.at(1)?.text).toBe(
       "      - name: Typecheck\n        run: npm run typecheck\n        continue-on-error: false",
     );
-    expect(steps[2].text).toContain("npm run lint");
-    expect(steps[2].text).toContain("echo done");
+    const lintStep = steps.at(LINT_STEP_INDEX)?.text;
+    expect(lintStep).toContain("npm run lint");
+    expect(lintStep).toContain("echo done");
   });
 
   it("ignores comments, documents without jobs, and top-level keys", () => {
     expect(workflowSteps("# just a comment\non: push\n")).toEqual([]);
     expect(workflowSteps("jobs:\n# comment at column zero\n  a:\n    steps:\n      - run: x\n")).toEqual([
       { job: "a", text: "      - run: x" },
+    ]);
+  });
+});
+
+describe("workflowJobs", () => {
+  it("skips comments, lines outside the jobs section, and lines before the first job", () => {
+    const text = "name: ci\n  ignored: x\njobs:\n    stray: y\n# note\n  a:\n    needs: b\n  c:\n";
+    expect(workflowJobs(text)).toEqual([
+      { name: "a", needs: ["b"] },
+      { name: "c", needs: [] },
     ]);
   });
 });

@@ -1,14 +1,15 @@
+import { instanceOf } from "@/test/narrow";
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
 import { SearchComponent } from "./search-component";
 
 describe("SearchComponent", () => {
-  const mockSetSearchTerm = vi.fn();
-  const mockUpdateURL = vi.fn();
+  const mockSetSearchTerm = vi.fn<(term: string) => void>();
+  const mockUpdateURL = vi.fn<(term: string) => void>();
   const placeholder = "Search...";
 
-  const renderComponent = (searchTerm = "") => {
-    return render(
+  const renderComponent = (searchTerm = ""): ReturnType<typeof render> =>
+    render(
       <SearchComponent
         searchTerm={searchTerm}
         setSearchTerm={mockSetSearchTerm}
@@ -16,7 +17,6 @@ describe("SearchComponent", () => {
         placeholder={placeholder}
       />,
     );
-  };
 
   it("renders with correct placeholder", () => {
     renderComponent();
@@ -65,7 +65,7 @@ describe("SearchComponent", () => {
         className="custom-container"
       />,
     );
-    const firstChild = container.firstChild as HTMLElement;
-    expect(Array.from(firstChild.classList)).toContain("custom-container");
+    const root = instanceOf(container.firstChild, HTMLElement, "the search component renders no container element");
+    expect([...root.classList]).toContain("custom-container");
   });
 });

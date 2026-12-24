@@ -1,4 +1,3 @@
-import path from "node:path";
 import React from "react";
 import axe from "axe-core";
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
@@ -15,31 +14,38 @@ import { NotFound } from "@/routes/__root";
 // jsdom has no TanStack Router context. The real `Link` needs that context too,
 // so it is rendered as a plain anchor with the same destination.
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: vi.fn(), replace: vi.fn() } }),
+    Link: ({
+      to,
+      children,
+      className,
+    }: {
+      readonly to: string;
+      readonly children: string;
+      readonly className?: string;
+    }) => React.createElement("a", { className, href: to }, children),
     useLocation: () => ({ pathname: "/" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) =>
-      React.createElement("a", { href: to, className }, children),
+    useRouter: () => ({ history: { push: vi.fn<(path: string) => void>(), replace: vi.fn<(path: string) => void>() } }),
   };
 });
 
 // DOM cleanup runs after each scenario, so Then observes the accessibility
 // evidence produced by the page render in When.
-const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/accessibility.feature"));
+const feature = await loadFeature(`${process.cwd()}/specs/behaviours/accessibility.feature`);
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
   Background(({ Given }) => {
     Given("the app is running", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
   });
 
   Scenario("Home page has zero axe-core WCAG 2.1 AA violations", ({ When, Then }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(React.createElement(HomeContent));
     });
 
@@ -54,7 +60,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("CV page has zero axe-core WCAG 2.1 AA violations", ({ When, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
@@ -75,7 +81,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
         ["/cv", CvContent],
         ["/personal-projects", PersonalProjectsContent],
       ] as const) {
-        window.history.replaceState({}, "", route);
+        globalThis.history.replaceState({}, "", route);
         render(React.createElement(Component));
         headingCounts.push(screen.getAllByRole("heading", { level: 1 }).length);
         cleanup();
@@ -90,7 +96,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Interactive controls expose accessible names", ({ When, Then, And }) => {
     When("a visitor opens the home page", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(
         React.createElement(React.Fragment, null, React.createElement(ThemeToggle), React.createElement(HomeContent)),
       );
@@ -98,7 +104,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     Then("the theme toggle button exposes an aria-label", () => {
       const toggle = screen.getByRole("button", {
-        name: /Switch to (light|dark) theme/,
+        name: /Switch to (?:light|dark) theme/u,
       });
       expect(toggle).toBeInTheDocument();
     });
@@ -114,7 +120,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("An unknown page says in its title that it was not found", ({ When, Then }) => {
     When("a visitor opens an address the site does not have", () => {
-      window.history.replaceState({}, "", "/no-such-page");
+      globalThis.history.replaceState({}, "", "/no-such-page");
       render(React.createElement(NotFound));
     });
 
@@ -122,7 +128,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
     // read here is the one a browser tab and a screen reader announce.
     // @scenario specs/behaviours/accessibility.feature: An unknown page says in its title that it was not found
     Then("the page title says the page was not found", () => {
-      expect(document.title).toMatch(/^Page not found \| /);
+      expect(document.title).toMatch(/^Page not found \| /u);
     });
   });
 });

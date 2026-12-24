@@ -5,17 +5,24 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
 import { CvContent } from "@/features/cv/shell/cv-content";
 
-const mockPush = vi.fn();
-const mockReplace = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
+const mockReplace = vi.fn<(path: string) => void>();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
+    Link: ({
+      to,
+      children,
+      className,
+    }: {
+      readonly to: string;
+      readonly children: string;
+      readonly className?: string;
+    }) => React.createElement("a", { className, href: to }, children),
     useLocation: () => ({ pathname: "/cv" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) =>
-      React.createElement("a", { href: to, className }, children),
+    useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
   };
 });
 
@@ -34,13 +41,13 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   Background(({ Given }) => {
     Given("the app is running", () => {
       vi.mocked(window.scrollTo).mockClear();
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
     });
   });
 
   Scenario("CV renders the Curriculum Vitae heading", ({ When, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
@@ -52,7 +59,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("CV renders a search input", ({ When, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
@@ -64,7 +71,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("CV renders the Highlights section header", ({ When, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
@@ -76,7 +83,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("CV cross-linked via scrollTop query scrolls into the entries", ({ When, Then }) => {
     When('a visitor opens the CV page with search term "TypeScript" and scrollTop true', () => {
-      window.history.replaceState({}, "", "/cv?search=TypeScript&scrollTop=true");
+      globalThis.history.replaceState({}, "", "/cv?search=TypeScript&scrollTop=true");
       render(React.createElement(CvContent));
     });
 
@@ -90,14 +97,14 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("CV offers a downloadable PDF", ({ When, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
     // @scenario specs/behaviours/cv.feature: CV offers a downloadable PDF
     Then('a "Download CV (PDF)" link pointing at the generated PDF is visible', () => {
       const downloadLink = screen.getByRole("link", {
-        name: /Download CV \(PDF\)/,
+        name: /Download CV \(PDF\)/u,
       });
       expect(downloadLink).toHaveAttribute("href", "/wahidyankf-kresna-fridayoka-cv.pdf");
       expect(downloadLink).toHaveAttribute("download");
@@ -105,7 +112,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   });
   Scenario("Typing in the CV search box shows the matching entries and hides the rest", ({ When, And, Then }) => {
     When("a visitor opens the CV page", () => {
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
       render(React.createElement(CvContent));
     });
 
@@ -119,7 +126,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     // @scenario specs/behaviours/cv.feature: Typing in the CV search box shows the matching entries and hides the rest
     And('the CV entries for "Hijra" are hidden', () => {
-      expect(screen.queryAllByText(/Hijra/)).toHaveLength(0);
+      expect(screen.queryAllByText(/Hijra/u)).toHaveLength(0);
     });
   });
 });

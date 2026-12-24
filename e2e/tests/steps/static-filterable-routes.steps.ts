@@ -2,14 +2,14 @@ import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 
 const { When, Then } = createBdd();
+const OK_STATUS = 200;
 const publicPortfolioPages = ["/", "/cv", "/personal-projects"];
-const publicPortfolioRoutes = [...publicPortfolioPages, "/robots.txt", "/sitemap.xml"];
 
-let publicPortfolioPageResponses: Array<{
+let publicPortfolioPageResponses: {
   contentType: string | null;
   pathname: string;
   status: number;
-}> = [];
+}[] = [];
 let robotsText = "";
 let sitemapText = "";
 
@@ -52,7 +52,7 @@ Then("each public portfolio page responds with a successful HTML document", asyn
       expect.objectContaining({
         contentType: expect.stringContaining("text/html"),
         pathname,
-        status: 200,
+        status: OK_STATUS,
       }),
     ),
   );
@@ -64,8 +64,8 @@ When("a crawler requests the robots and sitemap routes", async ({ page }) => {
     page.request.get("/sitemap.xml"),
   ]);
 
-  expect(robotsResponse.status()).toBe(200);
-  expect(sitemapResponse.status()).toBe(200);
+  expect(robotsResponse.status()).toBe(OK_STATUS);
+  expect(sitemapResponse.status()).toBe(OK_STATUS);
   [robotsText, sitemapText] = await Promise.all([robotsResponse.text(), sitemapResponse.text()]);
 });
 
@@ -77,7 +77,7 @@ Then("robots permits crawling and names the canonical sitemap", async () => {
 
 // @scenario specs/behaviours/static-filterable-routes.feature: Crawlers receive discovery directives for every public route
 Then("the sitemap lists every public portfolio route", async () => {
-  for (const route of publicPortfolioRoutes.slice(0, 3)) {
+  for (const route of publicPortfolioPages) {
     expect(sitemapText).toContain(`https://wahidyankf.com${route === "/" ? "" : route}`);
   }
 });

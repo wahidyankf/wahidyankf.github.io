@@ -6,13 +6,13 @@ import { PersonalProjectsContent } from "./personal-projects-content";
 // The personal-projects scenarios cover the card list, its skill tags, and the
 // filtering a tag click performs. What they never do is clear the search box,
 // so the branch that routes back to the unfiltered URL went unexercised.
-const mockPush = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
+    useRouter: () => ({ history: { push: mockPush, replace: vi.fn<(path: string) => void>() } }),
   };
 });
 
@@ -20,7 +20,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
   Navigation: () => React.createElement("div", { "data-testid": "navigation" }, "Navigation"),
 }));
 
-const searchBox = () => screen.getByPlaceholderText("Search projects...");
+const searchBox = (): HTMLElement => screen.getByPlaceholderText("Search projects...");
 
 describe("PersonalProjectsContent search URL", () => {
   beforeEach(() => {
@@ -55,6 +55,6 @@ describe("PersonalProjectsContent search URL", () => {
     fireEvent.change(searchBox(), {
       target: { value: "zzz-no-such-project-zzz" },
     });
-    expect(document.querySelectorAll('[id^="project-"]').length).toBe(0);
+    expect(document.querySelectorAll('[id^="project-"]')).toHaveLength(0);
   });
 });

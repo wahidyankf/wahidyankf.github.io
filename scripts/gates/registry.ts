@@ -10,7 +10,14 @@ export const LOCAL_SURFACES = ["pre-commit", "commit-msg", "pre-push"] as const;
 export type LocalSurface = (typeof LOCAL_SURFACES)[number];
 
 export type EntryKind =
-  "staged-format" | "staged-guard" | "message-lint" | "leak-scan" | "check" | "test" | "build" | "e2e";
+  | "staged-format"
+  | "staged-guard"
+  | "message-lint"
+  | "leak-scan"
+  | "check"
+  | "test"
+  | "build"
+  | "e2e";
 export type EntryScope = "project" | "changed-files" | "global";
 
 export interface GateEntry {
@@ -29,11 +36,15 @@ export interface Registry {
 }
 
 export function entriesOn(registry: Registry, surface: string): GateEntry[] {
-  return registry.entries.filter((entry) => (entry.surfaces as readonly string[]).includes(surface));
+  return registry.entries.filter((entry) => {
+    const surfaces: readonly string[] = entry.surfaces;
+    return surfaces.includes(surface);
+  });
 }
 
 export function isLocalSurface(surface: string): surface is LocalSurface {
-  return (LOCAL_SURFACES as readonly string[]).includes(surface);
+  const names: readonly string[] = LOCAL_SURFACES;
+  return names.includes(surface);
 }
 
 const entry = (
@@ -42,24 +53,23 @@ const entry = (
   surfaces: readonly Surface[],
   argv: readonly string[],
   scope: EntryScope,
-): GateEntry => ({ id, kind, surfaces, argv, scope });
+): GateEntry => ({ argv, id, kind, scope, surfaces });
 
-const COMMITLINT = ["npx", "--no", "--", "commitlint"];
+const COMMITLINT = ["pnpm", "exec", "commitlint"];
 const LEAK_SCAN = ["scripts/public-safety/check.sh"];
-const npm = (script: string): string[] => ["npm", "run", script];
+const pnpm = (script: string): string[] => ["pnpm", "run", script];
 const bash = (script: string): string[] => ["bash", `scripts/${script}`];
 
 export const registry: Registry = {
-  surfaces: SURFACES,
   allowedKinds: {
+    "commit-msg": ["message-lint"],
     // The guard is the one check allowed beside formatting, which runs first: only the index can refuse a force-added
     // secret or machine-local file before it enters history.
     "pre-commit": ["staged-format", "staged-guard"],
-    "commit-msg": ["message-lint"],
     "pre-push": ["leak-scan"],
   },
   entries: [
-    entry("format-staged", "staged-format", ["pre-commit"], ["npx", "--no", "lint-staged"], "changed-files"),
+    entry("format-staged", "staged-format", ["pre-commit"], ["pnpm", "exec", "lint-staged"], "changed-files"),
     entry(
       "commit-message",
       "message-lint",
@@ -67,19 +77,19 @@ export const registry: Registry = {
       [...COMMITLINT, "--edit", `\${MESSAGE_FILE}`],
       "changed-files",
     ),
-    entry("typecheck", "check", ["pull-request"], npm("typecheck"), "project"),
-    entry("lint", "check", ["pull-request"], npm("lint"), "project"),
-    entry("verify-clean", "check", ["pull-request"], npm("format:check"), "project"),
-    entry("test-unit", "test", ["pull-request"], npm("test:unit"), "project"),
-    entry("test-bdd-unit", "test", ["pull-request"], npm("test:bdd"), "project"),
-    entry("coverage-unit", "test", ["pull-request"], npm("test:coverage:unit"), "project"),
-    entry("test-behaviour-coverage", "test", ["pull-request"], npm("test:behaviour:coverage"), "project"),
-    entry("behaviour-rules", "check", ["pull-request"], npm("check:behaviour-rules"), "project"),
+    entry("typecheck", "check", ["pull-request"], pnpm("typecheck"), "project"),
+    entry("lint", "check", ["pull-request"], pnpm("lint"), "project"),
+    entry("verify-clean", "check", ["pull-request"], pnpm("format:check"), "project"),
+    entry("test-unit", "test", ["pull-request"], pnpm("test:unit"), "project"),
+    entry("test-bdd-unit", "test", ["pull-request"], pnpm("test:bdd"), "project"),
+    entry("coverage-unit", "test", ["pull-request"], pnpm("test:coverage:unit"), "project"),
+    entry("test-behaviour-coverage", "test", ["pull-request"], pnpm("test:behaviour:coverage"), "project"),
+    entry("behaviour-rules", "check", ["pull-request"], pnpm("check:behaviour-rules"), "project"),
     entry("md-mermaid", "check", ["pull-request"], ["./rhino", "md", "mermaid", "validate"], "project"),
-    entry("test-integration", "test", ["pull-request"], npm("test:integration"), "project"),
-    entry("build", "build", ["pull-request"], npm("build"), "project"),
-    entry("validate-static-routes", "check", ["pull-request"], npm("validate:static-routes"), "project"),
-    entry("wiring", "check", ["pull-request"], npm("check:wiring"), "global"),
+    entry("test-integration", "test", ["pull-request"], pnpm("test:integration"), "project"),
+    entry("build", "build", ["pull-request"], pnpm("build"), "project"),
+    entry("validate-static-routes", "check", ["pull-request"], pnpm("validate:static-routes"), "project"),
+    entry("wiring", "check", ["pull-request"], pnpm("check:wiring"), "global"),
     entry(
       "staged-environment",
       "staged-guard",
@@ -93,6 +103,13 @@ export const registry: Registry = {
     entry("tracked-paths-tests", "test", ["pull-request"], bash("check-tracked-paths.test.sh"), "project"),
     entry("local-adapters-tests", "test", ["pull-request"], bash("generate-local-adapters.test.sh"), "project"),
     entry("pi-agent-policy-tests", "test", ["pull-request"], bash("pi-agent-policy.test.sh"), "project"),
+    entry(
+      "ci-node-npm-retirement-tests",
+      "test",
+      ["pull-request"],
+      ["python3", "-I", "-B", "scripts/test-ci-node-npm.py"],
+      "project",
+    ),
     entry("remote-dispatch-refusal", "check", ["pull-request"], bash("check-remote-dispatch-refusal.sh"), "global"),
     entry("remote-dispatch-tests", "test", ["pull-request"], bash("check-remote-dispatch-refusal.test.sh"), "project"),
     entry(
@@ -105,6 +122,18 @@ export const registry: Registry = {
     entry("leak-scan-range", "leak-scan", ["pre-push", "pull-request"], LEAK_SCAN, "changed-files"),
     entry("leak-scan-tree", "leak-scan", ["pull-request"], LEAK_SCAN, "project"),
     entry("leak-scan-messages", "leak-scan", ["pull-request"], LEAK_SCAN, "changed-files"),
-    entry("test-e2e", "e2e", ["main", "scheduled"], npm("test:e2e"), "project"),
+    entry("test-e2e", "e2e", ["main", "scheduled"], pnpm("test:e2e"), "project"),
+    entry("js-toolchain", "check", ["pull-request"], pnpm("js-toolchain"), "global"),
+    entry("js-typecheck", "check", ["pull-request"], pnpm("js-typecheck"), "project"),
+    entry("js-audit", "check", ["pull-request"], pnpm("js-audit"), "global"),
+    entry("hermetic-clock", "check", ["pull-request"], pnpm("check:hermetic-clock"), "global"),
+    entry(
+      "js-toolchain-tests",
+      "test",
+      ["pull-request"],
+      ["node", "--test", "scripts/check-js-toolchain.test.mjs"],
+      "project",
+    ),
   ],
+  surfaces: SURFACES,
 };

@@ -20,11 +20,13 @@ Then('the theme toggle aria-label is "Switch to light theme"', async ({ page }) 
 });
 
 When("the visitor clicks the theme toggle", async ({ page }) => {
-  await page.getByRole("button", { name: /Switch to (light|dark) theme/ }).click();
+  await page.getByRole("button", { name: /Switch to (?:light|dark) theme/u }).click();
 });
 
 Then('the html element has the "light-theme" class', async ({ page }) => {
-  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("light-theme"))).toBe(true);
+  await expect
+    .poll(async () => page.evaluate(() => document.documentElement.classList.contains("light-theme")))
+    .toBe(true);
 });
 
 // @scenario specs/behaviours/theme.feature: Clicking the toggle switches to light theme
@@ -33,14 +35,16 @@ Then('the theme toggle aria-label is "Switch to dark theme"', async ({ page }) =
 });
 
 When("the visitor navigates to the CV page", async ({ page }) => {
-  await page.getByRole("link", { name: /^CV$/ }).first().click();
+  await page.getByRole("link", { name: /^CV$/u }).first().click();
   await page.waitForLoadState("load");
 });
 
 // @scenario specs/behaviours/theme.feature: Theme persists across navigation
 // @scenario specs/behaviours/theme.feature: Theme choice persists across reloads
 Then('the html element still has the "light-theme" class', async ({ page }) => {
-  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("light-theme"))).toBe(true);
+  await expect
+    .poll(async () => page.evaluate(() => document.documentElement.classList.contains("light-theme")))
+    .toBe(true);
 });
 
 When("the visitor reloads the page", async ({ page }) => {

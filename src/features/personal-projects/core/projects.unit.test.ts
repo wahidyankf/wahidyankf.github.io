@@ -1,20 +1,21 @@
 import { describe, it, expect } from "vitest";
-import { projects, filterProjects, type Project } from "./projects";
+import { projects, filterProjects } from "./projects";
+import type { Project } from "./projects";
 
 // `filterProjects` is a thin wrapper over the generic `filterItems`, and its
 // value is entirely in which fields it names as searchable. These tests assert
 // that list, field by field, so removing one from the wrapper fails here rather
 // than quietly narrowing what the projects page can find.
 const sample: Project = {
-  title: "Sample Project",
-  description: "A description mentioning cartography",
-  period: "January 2020 - Present",
-  details: ["A detail mentioning telemetry"],
-  skills: ["Facilitation"],
-  programmingLanguages: ["Elixir"],
-  frameworks: ["Phoenix"],
   aiSkills: ["Prompting"],
+  description: "A description mentioning cartography",
+  details: ["A detail mentioning telemetry"],
+  frameworks: ["Phoenix"],
   links: { repository: "https://example.test/repo" },
+  period: "January 2020 - Present",
+  programmingLanguages: ["Elixir"],
+  skills: ["Facilitation"],
+  title: "Sample Project",
 };
 
 describe("projects record", () => {

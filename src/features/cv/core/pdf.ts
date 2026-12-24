@@ -1,71 +1,74 @@
+import { contactLinkEntries } from "./data";
 import type { CVEntry } from "./data";
 
-export type CvPdfSection = {
-  title: string;
-  organization: string;
-  period: string;
-  details: string[];
-  meta: string[];
-};
+export interface CvPdfSection {
+  readonly title: string;
+  readonly organization: string;
+  readonly period: string;
+  readonly details: readonly string[];
+  readonly meta: readonly string[];
+}
 
-export type CvPdfLanguage = {
-  name: string;
-  proficiency: string;
-};
+export interface CvPdfLanguage {
+  readonly name: string;
+  readonly proficiency: string;
+}
 
-export type CvPdfDocumentModel = {
-  name: string;
-  tagline: string;
-  contactLine: string;
-  summary: string[];
-  experience: CvPdfSection[];
-  education: CvPdfSection[];
-  honors: CvPdfSection[];
-  languages: CvPdfLanguage[];
-};
+export interface CvPdfDocumentModel {
+  readonly name: string;
+  readonly tagline: string;
+  readonly contactLine: string;
+  readonly summary: readonly string[];
+  readonly experience: readonly CvPdfSection[];
+  readonly education: readonly CvPdfSection[];
+  readonly honors: readonly CvPdfSection[];
+  readonly languages: readonly CvPdfLanguage[];
+}
 
 const CONTACT_LABELS: Record<string, string> = {
   email: "Email",
+  github: "GitHub",
   linkedin: "LinkedIn",
   website: "Website",
-  github: "GitHub",
 };
 
 const toSection = (entry: CVEntry): CvPdfSection => ({
-  title: entry.title,
-  organization: entry.organization,
-  period: entry.period,
   details: entry.details,
   meta: [
-    entry.skills?.length ? `Skills: ${entry.skills.join(", ")}` : "",
-    entry.programmingLanguages?.length ? `Programming Languages: ${entry.programmingLanguages.join(", ")}` : "",
-    entry.frameworks?.length ? `Frameworks: ${entry.frameworks.join(", ")}` : "",
-    entry.aiSkills?.length ? `AI Skills: ${entry.aiSkills.join(", ")}` : "",
+    (entry.skills?.length ?? 0) > 0 ? `Skills: ${entry.skills?.join(", ")}` : "",
+    (entry.programmingLanguages?.length ?? 0) > 0
+      ? `Programming Languages: ${entry.programmingLanguages?.join(", ")}`
+      : "",
+    (entry.frameworks?.length ?? 0) > 0 ? `Frameworks: ${entry.frameworks?.join(", ")}` : "",
+    (entry.aiSkills?.length ?? 0) > 0 ? `AI Skills: ${entry.aiSkills?.join(", ")}` : "",
   ].filter((line): line is string => line.length > 0),
+  organization: entry.organization,
+  period: entry.period,
+  title: entry.title,
 });
 
 const toLanguage = (detail: string): CvPdfLanguage => {
-  const [name, proficiency] = detail.split("|");
-  return { name: name ?? detail, proficiency: proficiency ?? "" };
+  const parts = detail.split("|");
+  return { name: parts.at(0) ?? detail, proficiency: parts.at(1) ?? "" };
 };
 
-export const buildCvPdfDocument = (data: CVEntry[]): CvPdfDocumentModel => {
+export const buildCvPdfDocument = (data: readonly CVEntry[]): CvPdfDocumentModel => {
   const about = data.find((entry) => entry.type === "about");
   const languageEntry = data.find((entry) => entry.type === "language");
 
-  const contactLine = Object.entries(about?.links ?? {})
+  const contactLine = contactLinkEntries(about?.links ?? {})
     .filter(([key]) => key in CONTACT_LABELS)
     .map(([key, value]) => `${CONTACT_LABELS[key]}: ${value}`)
     .join("   |   ");
 
   return {
-    name: "Wahidyan Kresna Fridayoka",
-    tagline: "Engineering Leader — Digital Banking, Fintech & RegTech",
     contactLine,
+    education: data.filter((entry) => entry.type === "education").map((entry) => toSection(entry)),
+    experience: data.filter((entry) => entry.type === "work").map((entry) => toSection(entry)),
+    honors: data.filter((entry) => entry.type === "honor").map((entry) => toSection(entry)),
+    languages: (languageEntry?.details ?? []).map((detail) => toLanguage(detail)),
+    name: "Wahidyan Kresna Fridayoka",
     summary: about?.details ?? [],
-    experience: data.filter((entry) => entry.type === "work").map(toSection),
-    education: data.filter((entry) => entry.type === "education").map(toSection),
-    honors: data.filter((entry) => entry.type === "honor").map(toSection),
-    languages: (languageEntry?.details ?? []).map(toLanguage),
+    tagline: "Engineering Leader — Digital Banking, Fintech & RegTech",
   };
 };

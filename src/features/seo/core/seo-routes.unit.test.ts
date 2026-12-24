@@ -4,7 +4,7 @@ import { buildRobots, buildSitemap } from "./seo";
 describe("SEO metadata routes", () => {
   it("advertises the canonical sitemap to crawlers", () => {
     expect(buildRobots()).toEqual({
-      rules: [{ userAgent: "*", allow: "/" }],
+      rules: [{ allow: "/", userAgent: "*" }],
       sitemap: "https://wahidyankf.com/sitemap.xml",
     });
   });

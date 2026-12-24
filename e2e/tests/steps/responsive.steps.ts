@@ -3,28 +3,29 @@ import { expect } from "@playwright/test";
 
 const { When, Then } = createBdd();
 
+// The three portfolio links that the sidebar and the bottom tab bar both render.
+const PRIMARY_LINKS = [/^Home$/u, /^CV$/u, /^Independent Projects$/u];
+
 When("a visitor opens the home page at 1440 by 900 viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ height: 900, width: 1440 });
   await page.goto("/");
   await page.waitForLoadState("load");
 });
 
 When("a visitor opens the home page at 768 by 1024 viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.setViewportSize({ height: 1024, width: 768 });
   await page.goto("/");
   await page.waitForLoadState("load");
 });
 
 When("a visitor opens the home page at 375 by 812 viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ height: 812, width: 375 });
   await page.goto("/");
   await page.waitForLoadState("load");
 });
 
 Then("a left sidebar is visible with Home, CV, and Independent Projects links", async ({ page }) => {
-  for (const name of [/^Home$/, /^CV$/, /^Independent Projects$/]) {
-    await expect(page.getByRole("link", { name }).first()).toBeVisible();
-  }
+  await Promise.all(PRIMARY_LINKS.map(async (name) => expect(page.getByRole("link", { name }).first()).toBeVisible()));
 });
 
 // @scenario specs/behaviours/responsive.feature: Desktop viewport shows a fixed left sidebar
@@ -39,9 +40,7 @@ Then("no left sidebar is visible", async ({ page }) => {
 // @scenario specs/behaviours/responsive.feature: Tablet viewport hides the sidebar and renders a bottom tab bar
 // @scenario specs/behaviours/responsive.feature: Mobile viewport hides the sidebar and renders a bottom tab bar
 Then("a bottom tab bar is visible with Home, CV, and Independent Projects items", async ({ page }) => {
-  for (const name of [/^Home$/, /^CV$/, /^Independent Projects$/]) {
-    await expect(page.getByRole("link", { name }).first()).toBeVisible();
-  }
+  await Promise.all(PRIMARY_LINKS.map(async (name) => expect(page.getByRole("link", { name }).first()).toBeVisible()));
 });
 
 When("a visitor opens the home page at any viewport", async ({ page }) => {
@@ -52,14 +51,14 @@ When("a visitor opens the home page at any viewport", async ({ page }) => {
 // @scenario specs/behaviours/responsive.feature: The theme toggle is always reachable
 Then("the theme toggle button is present in the DOM and clickable", async ({ page }) => {
   const toggle = page.getByRole("button", {
-    name: /Switch to (light|dark) theme/,
+    name: /Switch to (?:light|dark) theme/u,
   });
   await expect(toggle).toBeVisible();
   await expect(toggle).toBeEnabled();
 });
 
 When("a visitor opens the CV page at 375 by 812 viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ height: 812, width: 375 });
   await page.goto("/cv");
   await page.waitForLoadState("load");
 });

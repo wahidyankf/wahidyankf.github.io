@@ -8,13 +8,20 @@ import { Navigation } from "@/features/app-shell/shell/navigation";
 import { CvContent } from "@/features/cv/shell/cv-content";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: vi.fn(), replace: vi.fn() } }),
+    Link: ({
+      to,
+      children,
+      className,
+    }: {
+      readonly to: string;
+      readonly children: string;
+      readonly className?: string;
+    }) => React.createElement("a", { className, href: to }, children),
     useLocation: () => ({ pathname: "/" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) =>
-      React.createElement("a", { href: to, className }, children),
+    useRouter: () => ({ history: { push: vi.fn<(path: string) => void>(), replace: vi.fn<(path: string) => void>() } }),
   };
 });
 
@@ -28,12 +35,12 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(cleanup);
   Background(({ Given }) => {
     Given("the app is running", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
     });
   });
 
   Scenario("Desktop viewport shows a fixed left sidebar", ({ When, Then, And }) => {
-    // jsdom does not evaluate CSS media queries, so viewport-conditional
+    // Jsdom does not evaluate CSS media queries, so viewport-conditional
     // visibility is approximated structurally: Navigation renders both the
     // desktop sidebar and the mobile tab bar unconditionally and relies on
     // Tailwind's `lg:` breakpoint classes to show/hide each at runtime. We
@@ -41,12 +48,12 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
     // i.e. "lg") viewport requires: the sidebar becomes visible and the tab
     // bar becomes hidden.
     When("a visitor opens the home page at 1440 by 900 viewport", () => {
-      window.history.replaceState({}, "", "/");
-      Object.defineProperty(window, "innerWidth", {
+      globalThis.history.replaceState({}, "", "/");
+      Object.defineProperty(globalThis, "innerWidth", {
         configurable: true,
         value: 1440,
       });
-      Object.defineProperty(window, "innerHeight", {
+      Object.defineProperty(globalThis, "innerHeight", {
         configurable: true,
         value: 900,
       });
@@ -70,12 +77,12 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Tablet viewport hides the sidebar and renders a bottom tab bar", ({ When, Then, And }) => {
     When("a visitor opens the home page at 768 by 1024 viewport", () => {
-      window.history.replaceState({}, "", "/");
-      Object.defineProperty(window, "innerWidth", {
+      globalThis.history.replaceState({}, "", "/");
+      Object.defineProperty(globalThis, "innerWidth", {
         configurable: true,
         value: 768,
       });
-      Object.defineProperty(window, "innerHeight", {
+      Object.defineProperty(globalThis, "innerHeight", {
         configurable: true,
         value: 1024,
       });
@@ -101,12 +108,12 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("Mobile viewport hides the sidebar and renders a bottom tab bar", ({ When, Then, And }) => {
     When("a visitor opens the home page at 375 by 812 viewport", () => {
-      window.history.replaceState({}, "", "/");
-      Object.defineProperty(window, "innerWidth", {
+      globalThis.history.replaceState({}, "", "/");
+      Object.defineProperty(globalThis, "innerWidth", {
         configurable: true,
         value: 375,
       });
-      Object.defineProperty(window, "innerHeight", {
+      Object.defineProperty(globalThis, "innerHeight", {
         configurable: true,
         value: 812,
       });
@@ -132,14 +139,14 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("The theme toggle is always reachable", ({ When, Then }) => {
     When("a visitor opens the home page at any viewport", () => {
-      window.history.replaceState({}, "", "/");
+      globalThis.history.replaceState({}, "", "/");
       render(React.createElement(ThemeToggle));
     });
 
     // @scenario specs/behaviours/responsive.feature: The theme toggle is always reachable
     Then("the theme toggle button is present in the DOM and clickable", () => {
       const toggle = screen.getByRole("button", {
-        name: /Switch to (light|dark) theme/,
+        name: /Switch to (?:light|dark) theme/u,
       });
       expect(toggle).toBeInTheDocument();
       expect(toggle).not.toBeDisabled();
@@ -148,15 +155,15 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
   Scenario("The CV page reflows without horizontal scrolling on a mobile viewport", ({ When, Then }) => {
     When("a visitor opens the CV page at 375 by 812 viewport", () => {
-      window.history.replaceState({}, "", "/cv");
-      Object.defineProperty(window, "innerWidth", {
+      globalThis.history.replaceState({}, "", "/cv");
+      Object.defineProperty(globalThis, "innerWidth", {
         configurable: true,
         value: 375,
       });
       render(React.createElement(CvContent));
     });
 
-    // jsdom lays nothing out, so the fit is approximated structurally: an
+    // Jsdom lays nothing out, so the fit is approximated structurally: an
     // unbroken string such as a credential ID can only stay inside a narrow
     // viewport when the CV's main region lets long words wrap.
     // @scenario specs/behaviours/responsive.feature: The CV page reflows without horizontal scrolling on a mobile viewport

@@ -11,8 +11,11 @@ export const highlightText = (
   searchTerm: string,
   highlightClassName = "bg-yellow-300 text-gray-900",
 ): React.ReactNode => {
-  if (!searchTerm) return text;
-  const regex = new RegExp(`(${searchTerm})`, "gi");
+  if (!searchTerm) {
+    return text;
+  }
+  // The term is matched literally, so a character with a regular-expression meaning is an ordinary character.
+  const regex = new RegExp(`(${searchTerm.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)})`, "giu");
   const parts = text.split(regex);
   // A highlight's key is its offset in the split output, not its array index. A repeated word is a legitimate
   // duplicate, and it starts at a different offset, so the offset is the identity.
@@ -30,6 +33,6 @@ export const highlightText = (
   });
 };
 
-export const HighlightText: React.FC<HighlightTextProps> = ({ text, searchTerm, highlightClassName }) => {
-  return <>{highlightText(text, searchTerm, highlightClassName)}</>;
-};
+export const HighlightText: React.FC<HighlightTextProps> = ({ text, searchTerm, highlightClassName }) => (
+  <>{highlightText(text, searchTerm, highlightClassName)}</>
+);

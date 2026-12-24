@@ -26,53 +26,58 @@ const TEST_TIMEOUT_MS = 20_000;
 export default defineConfig({
   plugins: sharedPlugins,
   test: {
-    passWithNoTests: true,
-    testTimeout: TEST_TIMEOUT_MS,
     coverage: {
-      provider: "v8",
-      // Vitest 4 reports only the files a test actually covered. Naming the
-      // denominator explicitly is what makes an untested module count against
-      // the 99% floor instead of vanishing from the report; without it the
-      // gate measures what happened to be imported.
-      include: ["src/**", "scripts/**/*.{ts,mjs}"],
       exclude: [
         // Category: non-production test support (contract C15). The Vitest setup files and doubles under src/test.
         "src/test/**",
         // Category: declarative configuration (contract C15). Stylesheets hold no executable statements, so v8 cannot
         // measure them, and the stack's own build verifies them.
         "**/*.css",
+        // Category: vendored checker (contract C15). The JavaScript toolchain checker and its test have their own gate.
+        "scripts/check-js-toolchain.mjs",
+        "scripts/check-js-toolchain.test.mjs",
       ],
+      // Vitest 4 reports only the files a test actually covered. Naming the
+      // denominator explicitly is what makes an untested module count against
+      // the 99% floor instead of vanishing from the report; without it the
+      // gate measures what happened to be imported.
+      include: ["src/**", "scripts/**/*.{ts,mjs}"],
+      provider: "v8",
       reporter: ["text", "json-summary", "lcov"],
       // The 99% floor for unit scope, for lines and statements (`test:coverage:unit` runs the `unit` and
       // `behaviour-unit` projects against this denominator). Kept here so every coverage run enforces it, not only the
-      // npm script that repeats the lines floor as a CLI flag. Functions and branches carry no floor: the contract sets
+      // package script that repeats the lines floor as a CLI flag. Functions and branches carry no floor: the contract sets
       // none for them.
       thresholds: {
         lines: 99,
         statements: 99,
       },
     },
+    passWithNoTests: true,
     projects: [
       {
         plugins: sharedPlugins,
         test: {
-          name: "unit",
-          testTimeout: TEST_TIMEOUT_MS,
-          include: ["src/**/*.unit.test.{ts,tsx}", "scripts/**/*.unit.test.ts"],
-          exclude: ["node_modules"],
           environment: "jsdom",
+          exclude: ["node_modules"],
+          // Every unit test asserts, so a test whose expect calls never run fails. Step files cannot take this: their
+          // Given and When steps assert nothing.
+          expect: { requireAssertions: true },
+          include: ["src/**/*.unit.test.{ts,tsx}", "scripts/**/*.unit.test.ts"],
+          name: "unit",
           setupFiles: ["./src/test/setup.ts"],
+          testTimeout: TEST_TIMEOUT_MS,
         },
       },
       {
         plugins: sharedPlugins,
         test: {
-          name: "behaviour-unit",
-          testTimeout: TEST_TIMEOUT_MS,
-          include: ["tests/bdd/**/*.{ts,tsx}"],
-          exclude: ["node_modules"],
           environment: "jsdom",
+          exclude: ["node_modules"],
+          include: ["tests/bdd/**/*.{ts,tsx}"],
+          name: "behaviour-unit",
           setupFiles: ["./src/test/behaviour-setup.ts"],
+          testTimeout: TEST_TIMEOUT_MS,
         },
       },
       {
@@ -81,13 +86,14 @@ export default defineConfig({
         // `node` against the real filesystem.
         plugins: sharedPlugins,
         test: {
+          environment: "node",
+          exclude: ["node_modules"],
+          include: ["tests/integration/**/*.{ts,tsx}"],
           name: "integration",
           testTimeout: TEST_TIMEOUT_MS,
-          include: ["tests/integration/**/*.{ts,tsx}"],
-          exclude: ["node_modules"],
-          environment: "node",
         },
       },
     ],
+    testTimeout: TEST_TIMEOUT_MS,
   },
 });

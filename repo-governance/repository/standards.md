@@ -34,12 +34,12 @@ deploy target here, so the releaser agent's Deploy mode refuses, and its other m
 Where an adopted document disagrees with [AGENTS.md](../../AGENTS.md), [README.md](../../README.md), a tracked
 configuration, the gate registry, or a document in this directory, this repository wins. In particular:
 
-- The compiler, lint, test, and coverage settings are those of `tsconfig.json`, `biome.json`, and `vitest.config.ts`.
-  `tsconfig.json` does not enable every option that
+- The compiler, lint, test, and coverage settings are those of `tsconfig.json`, `.oxlintrc.json`, and
+  `vitest.config.ts`. `tsconfig.json` does not enable every option that
   [TypeScript Standards](../development/quality/stacks/typescript-standards.md) lists; changing that is the owner's
   decision.
 - The stacks in use are TypeScript and React.
-- A new checkout or worktree is set up with `npm ci` at its root.
+- A new checkout or worktree is set up with `pnpm install --frozen-lockfile` at its root.
 - Scratch files belong in the ignored `local-tmp/`.
 - This repository tracks no environment template and pins no compute guard.
 - A procedure that needs a plan, an agent, or a tool this repository did not adopt is not available here; say so instead

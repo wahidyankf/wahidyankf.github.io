@@ -11,8 +11,8 @@ specifications, and the code map.
   request against `main`. Remove both after the merge. Whoever merges immediately removes what that delivery created —
   worktree, branch, build output and cache, and `local-tmp/` scratch — in the same session, then proves they are gone.
   Waiting until a session ends violates this rule; no deterministic check gates it, because only the delivering actor
-  can prove which artifacts the delivery created. When the owner says propagate, propagasi, adopt, or adopsi to
-  {{some projects}}, land it on `origin/main` where one exists, else local `main` (uncommitted is fine), and clean up
+  can prove which artifacts the delivery created. When the owner says propagate, propagasi, adopt, or adopsi
+  to {{some projects}}, land it on `origin/main` where one exists, else local `main` (uncommitted is fine), and clean up
   the delivery's artifacts, build cache, and worktrees.
 - Commit, push, and merge only when the owner asks. Skip a hook or force a Git operation only with the owner's
   authorization for that one operation.
@@ -33,7 +33,7 @@ disagrees with this file or with a tracked configuration, this repository wins.
 - One person's models go in the ignored `repo-config.local.yml`, shaped like
   [repo-config.local.example.yml](repo-config.local.example.yml): see
   [Local Configuration](repo-governance/conventions/structure/local-configuration.md).
-- Git hooks, `npm install`, and harness session starts regenerate adapters. A `git pull --rebase` that replays local
+- Git hooks, `pnpm install`, and harness session starts regenerate adapters. A `git pull --rebase` that replays local
   commits skips `post-merge`: see
   [Adapter Generation Hooks](repo-governance/development/agents/harness-adapters/004-adapter-generation-hooks.md).
 

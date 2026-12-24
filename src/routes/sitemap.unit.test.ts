@@ -1,22 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { serializeSitemap } from "@/features/seo/core/seo";
-import { Route } from "./sitemap[.]xml";
+import { Route, sitemapResponse } from "./sitemap[.]xml";
+
+// Named values that the checks below compare against.
+const NUMBER_200 = 200;
+
+// The GET handler a server route declares in its handlers map; a single handler function declares none.
+function getHandler(): unknown {
+  const handlers = Route.options.server?.handlers;
+  return typeof handlers === "function" ? undefined : handlers?.GET;
+}
 
 describe("sitemap.xml server route", () => {
+  it("routes GET /sitemap.xml to the route catalogue", () => {
+    const get = getHandler();
+    expect(get).toBe(sitemapResponse);
+  });
+
   it("serves the route catalogue as XML", async () => {
-    const handlers = Route.options.server?.handlers;
-    const get = typeof handlers === "function" ? undefined : handlers?.GET;
-    if (typeof get !== "function") {
-      throw new Error("Route /sitemap.xml exports no GET handler.");
-    }
-    const response = await get({
-      request: new Request("https://wahidyankf.com/sitemap.xml"),
-    } as never);
-    if (!(response instanceof Response)) {
-      throw new Error("Route /sitemap.xml did not return a response.");
-    }
-    expect(response.status).toBe(200);
+    const response = await sitemapResponse();
+    expect(response).toBeInstanceOf(Response);
+    expect(response.status).toBe(NUMBER_200);
     expect(response.headers.get("Content-Type")).toBe("application/xml; charset=utf-8");
-    expect(await response.text()).toBe(serializeSitemap());
+    await expect(response.text()).resolves.toBe(serializeSitemap());
   });
 });

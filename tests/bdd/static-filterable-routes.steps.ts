@@ -1,4 +1,3 @@
-import path from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { loadFeature, describeFeature } from "@amiceli/vitest-cucumber";
@@ -10,14 +9,22 @@ import { Route as CvRoute } from "@/routes/cv";
 import { Route as ProjectsRoute } from "@/routes/personal-projects";
 import { CvContent } from "@/features/cv/shell/cv-content";
 
-const mockPush = vi.fn();
-const mockReplace = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
+const mockReplace = vi.fn<(path: string) => void>();
 let renderedCv: HTMLElement | undefined;
-const publicPortfolioPages = [
-  { Component: IndexRoute.options.component, content: "Welcome to My Portfolio" },
-  { Component: CvRoute.options.component, content: "Curriculum Vitae" },
-  { Component: ProjectsRoute.options.component, content: "Independent Projects" },
-] as const;
+// The page component a route exports. A route without one fails the scenario that renders it.
+function componentOf<T extends React.ComponentType>(component: T | undefined, pathname: string): T {
+  if (!component) {
+    throw new Error(`Route ${pathname} exports no component.`);
+  }
+  return component;
+}
+
+const publicPortfolioPages: readonly { readonly Component: React.ComponentType; readonly content: string }[] = [
+  { Component: componentOf(IndexRoute.options.component, "/"), content: "Welcome to My Portfolio" },
+  { Component: componentOf(CvRoute.options.component, "/cv"), content: "Curriculum Vitae" },
+  { Component: componentOf(ProjectsRoute.options.component, "/personal-projects"), content: "Independent Projects" },
+];
 let renderedStaticPortfolioPages: string[] = [];
 let crawlerRobots: ReturnType<typeof buildRobots> | undefined;
 let crawlerSitemap: ReturnType<typeof buildSitemap> | undefined;
@@ -31,13 +38,20 @@ function getRenderedCv(): HTMLElement {
 }
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
+    Link: ({
+      to,
+      children,
+      className,
+    }: {
+      readonly to: string;
+      readonly children: string;
+      readonly className?: string;
+    }) => React.createElement("a", { className, href: to }, children),
     useLocation: () => ({ pathname: "/cv" }),
-    Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) =>
-      React.createElement("a", { href: to, className }, children),
+    useRouter: () => ({ history: { push: mockPush, replace: mockReplace } }),
   };
 });
 
@@ -46,47 +60,50 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 }));
 
 vi.mock("@/features/ui/shell", () => ({
-  SearchComponent: ({ searchTerm, placeholder }: { searchTerm: string; placeholder: string }) =>
+  HighlightText: ({ text }: Readonly<{ text: string }>) => React.createElement("span", null, text),
+  SearchComponent: ({ searchTerm, placeholder }: Readonly<{ searchTerm: string; placeholder: string }>) =>
     React.createElement("input", {
       "data-testid": "search-component",
-      value: searchTerm,
       placeholder,
       readOnly: true,
+      value: searchTerm,
     }),
-  HighlightText: ({ text }: { text: string }) => React.createElement("span", null, text),
 }));
+
+const { DURATION_MONTHS } = vi.hoisted(() => ({ DURATION_MONTHS: 12 }));
 
 vi.mock("@/features/cv/core/data", () => ({
+  calculateDuration: vi.fn<() => number>(() => DURATION_MONTHS),
+  calculateTotalDuration: vi.fn<() => number>(() => DURATION_MONTHS),
+  contactLinkEntries: (links: Readonly<Record<string, string>>): [string, string][] => Object.entries(links),
   cvData: [
     {
-      type: "work",
-      title: "Head of Engineering - Hijra Bank",
+      details: ["Leads the engineering organization."],
+      frameworks: ["Next.js"],
       organization: "Hijra",
       period: "March 2025 - Present",
-      details: ["Leads the engineering organization."],
-      skills: ["Software Engineering"],
       programmingLanguages: ["TypeScript"],
-      frameworks: ["Next.js"],
+      skills: ["Software Engineering"],
+      title: "Head of Engineering - Hijra Bank",
+      type: "work",
     },
     {
-      type: "certification",
-      title: "Database Design Fundamentals for Software Engineers",
+      details: ["Credential ID: database-design"],
       organization: "Educative, Inc.",
       period: "June 2021",
-      details: ["Credential ID: database-design"],
+      title: "Database Design Fundamentals for Software Engineers",
+      type: "certification",
     },
   ],
-  getTopSkillsLastFiveYears: () => [],
-  getTopLanguagesLastFiveYears: () => [],
-  getTopFrameworksLastFiveYears: () => [],
-  getTopAISkillsLastFiveYears: () => [],
   formatDuration: (duration: number) => `${duration} months`,
-  parseDate: vi.fn((date: string) => new Date(date)),
-  calculateDuration: vi.fn(() => 12),
-  calculateTotalDuration: vi.fn(() => 12),
+  getTopAISkillsLastFiveYears: () => [],
+  getTopFrameworksLastFiveYears: () => [],
+  getTopLanguagesLastFiveYears: () => [],
+  getTopSkillsLastFiveYears: () => [],
+  parseDate: vi.fn<(date: string) => Date>((date: string) => new Date(date)),
 }));
 
-const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/static-filterable-routes.feature"));
+const feature = await loadFeature(`${process.cwd()}/specs/behaviours/static-filterable-routes.feature`);
 
 describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   AfterEachScenario(() => {
@@ -96,19 +113,19 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   Background(({ Given }) => {
     Given("the app is running", () => {
       renderedCv = undefined;
-      window.history.replaceState({}, "", "/cv");
+      globalThis.history.replaceState({}, "", "/cv");
     });
   });
 
   Scenario("Search-filtered portfolio routes are static yet still filterable", ({ When, Then, And }) => {
     When('a visitor opens the shared CV search URL for "TypeScript"', () => {
-      window.history.replaceState({}, "", "/cv?search=TypeScript");
+      globalThis.history.replaceState({}, "", "/cv?search=TypeScript");
       const { container } = render(React.createElement(CvContent));
       renderedCv = container;
     });
 
     Then('the CV search input is prefilled with "TypeScript"', () => {
-      expect(new URLSearchParams(window.location.search).get("search")).toBe("TypeScript");
+      expect(new URLSearchParams(globalThis.location.search).get("search")).toBe("TypeScript");
       expect(within(getRenderedCv()).getByPlaceholderText("Search CV entries...")).toHaveValue("TypeScript");
     });
 
@@ -127,7 +144,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
   Scenario("Public portfolio routes are available from the production server", ({ When, Then }) => {
     When("a visitor requests every public portfolio page", () => {
       renderedStaticPortfolioPages = publicPortfolioPages.map(({ Component }) =>
-        renderToStaticMarkup(React.createElement(Component as React.ComponentType)),
+        renderToStaticMarkup(React.createElement(Component)),
       );
     });
 
@@ -135,7 +152,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
     Then("each public portfolio page responds with a successful HTML document", () => {
       expect(renderedStaticPortfolioPages).toHaveLength(publicPortfolioPages.length);
       for (const [index, page] of renderedStaticPortfolioPages.entries()) {
-        expect(page).toContain(publicPortfolioPages[index]?.content);
+        expect(page).toContain(publicPortfolioPages.at(index)?.content);
       }
     });
   });
@@ -148,7 +165,7 @@ describeFeature(feature, ({ Scenario, Background, AfterEachScenario }) => {
 
     Then("robots permits crawling and names the canonical sitemap", () => {
       expect(crawlerRobots).toEqual({
-        rules: [{ userAgent: "*", allow: "/" }],
+        rules: [{ allow: "/", userAgent: "*" }],
         sitemap: "https://wahidyankf.com/sitemap.xml",
       });
     });

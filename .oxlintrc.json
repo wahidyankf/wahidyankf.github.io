@@ -1,0 +1,757 @@
+{
+  // Canonical oxlint configuration for wkf projects. Every category runs at error; the rules below are the only
+  // exception catalog. A rule is off only under one of the class headings (a) to (e), each with a one-line reason.
+  // Run as: oxlint -c .oxlintrc.json --deny-warnings --type-aware <paths>
+  // Biome rules with no oxlint replacement (oxlint 1.89). Two are restored by a gate, the lint script runs
+  // scripts/check-lint-gaps.ts: noSvgWithoutTitle and noExportsInTest. Only recorded: noStringCaseMismatch,
+  // noThisInStatic, noUselessContinue, noUselessStringRaw, useSimpleNumberKeys, noSuspiciousSemicolonInJsx,
+  // useGoogleFontDisplay. Each was probed against oxlint and none fired.
+  // Port gap: oxlint 1.97 has no naming-convention rule for type-like names (PascalCase).
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc", "react", "jsx-a11y", "vitest"],
+  "env": { "builtin": true, "browser": true, "node": true, "es2024": true },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error",
+    "nursery": "error"
+  },
+  "rules": {
+    // Consecutive comment lines are one comment, so only its first line starts with a capital letter.
+    "capitalized-comments": ["error", "always", { "ignoreConsecutiveComments": true }],
+    // HTML requires utf-8 for meta charset, so this rule prefers the dashed spelling over utf8.
+    "unicorn/text-encoding-identifier-case": ["error", { "withDash": true }],
+    // Describe titles name the component or module under test, so they keep its casing; it and test titles stay lowercase.
+    "vitest/prefer-lowercase-title": ["error", { "ignore": ["describe"] }],
+    // (d) a per-test guard that adds no defect-prevention value beyond expect.requireAssertions in vitest.config.ts.
+    // The unit project fails any test whose expect calls never run, so the per-test form only repeats it.
+    "vitest/prefer-expect-assertions": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // With import/no-default-export on, a module that also loses its named exports could export nothing at all.
+    "import/no-named-export": "off",
+    // It asks for the default export that import/no-default-export forbids.
+    "import/prefer-default-export": "off",
+    // promise-function-async makes every promise-returning function async; this rule flags those that await nothing.
+    "require-await": "off",
+    // The same conflict as require-await, in the typed rule.
+    "typescript/require-await": "off",
+
+    // (b) it bans a language feature the code legitimately uses.
+    // ESM entrypoints use top-level await, which Node 24 runs.
+    "node/no-top-level-await": "off",
+    // async/await is the project's asynchronous style for Node I/O.
+    "oxc/no-async-await": "off",
+    // Ternary expressions choose between two values in expressions.
+    "no-ternary": "off",
+    // ++ and -- count loop positions and offsets.
+    "no-plusplus": "off",
+    // continue skips the rest of a loop body in validation loops.
+    "no-continue": "off",
+    // undefined marks a missing optional value in typed and JSON-shaped data.
+    "no-undefined": "off",
+    // null is the value Node APIs and JSON use for absence.
+    "unicorn/no-null": "off",
+    // ?. reads an optional property that the code checks for absence.
+    "oxc/no-optional-chaining": "off",
+    // Object spread copies and merges configuration objects.
+    "oxc/no-rest-spread-properties": "off",
+    // Wrapping a callback-based Node API in new Promise is how the code awaits it.
+    "promise/avoid-new": "off",
+
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // The autofix sorted the named members; the residual is the order of import statements, a layout choice.
+    "sort-imports": "off",
+    // Statement count per function is a size preference.
+    "max-statements": "off",
+    // Parameter count per function is a size preference.
+    "max-params": "off",
+    // File length is a size preference; the code is split where a file reads badly.
+    "max-lines": "off",
+    // Function length is a size preference.
+    "max-lines-per-function": "off",
+    // Nesting depth of call arguments is a size preference.
+    "unicorn/max-nested-calls": "off",
+    // Identifier length is a naming preference.
+    "id-length": "off",
+    // Export grouping is a layout order, not a defect.
+    "import/group-exports": "off",
+    // Export position is a layout order, not a defect.
+    "import/exports-last": "off",
+    // Description text for JSDoc tags is documentation style; the tags themselves stay required.
+    "jsdoc/require-param-description": "off",
+    // Description text for JSDoc tags is documentation style; the tags themselves stay required.
+    "jsdoc/require-returns-description": "off",
+    // Description text for JSDoc tags is documentation style; the tags themselves stay required.
+    "jsdoc/require-property-description": "off",
+    // The autofix combines declarations that sort-vars rejects and no-unsafe-argument flags, so it is not a safe fix.
+    "one-var": "off",
+    // Arrow and declaration forms are a contested style choice; oxlint has no autofix for it.
+    "func-style": "off",
+    // Where a variable takes its initializer is a contested style choice; oxlint has no autofix for it.
+    "init-declarations": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // It rewrites a mock implementation to mockReturnValue(undefined), which unicorn/no-useless-undefined then rejects.
+    "vitest/prefer-mock-return-shorthand": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // It contradicts vitest/valid-title, which requires string titles; this rule rewrites them to identifiers.
+    "vitest/prefer-describe-function-title": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // It contradicts prefer-called-times, which requires the times form this rule rewrites away.
+    "vitest/prefer-called-once": "off",
+    // (a) it contradicts another enabled rule: consistent-type-specifier-style requires top-level type imports.
+    // This rule reports those type-only imports as duplicates of the value import from the same module.
+    "eslint/no-duplicate-imports": "off",
+    // (b) it bans a call form that a library API uses: vitest-cucumber step functions are capitalized calls without new.
+    // The named keywords are the only exceptions; every other capitalized call keeps the rule.
+    "new-cap": [
+      "error",
+      {
+        "newIsCap": true,
+        "capIsNew": true,
+        "capIsNewExceptions": [
+          "Scenario",
+          "AfterEachScenario",
+          "BeforeEachScenario",
+          "Background",
+          "Given",
+          "When",
+          "Then",
+          "And",
+          "But",
+          "Rule",
+          "Examples",
+          "ScenarioOutline"
+        ]
+      }
+    ],
+    // (b) a library fixes some callback parameter types, which the author cannot make readonly.
+    // Only inferred parameter types are exempt; annotated ReactNode and clsx ClassValue parameters are allowed by name.
+    "typescript/prefer-readonly-parameter-types": [
+      "error",
+      {
+        "ignoreInferredTypes": true,
+        "allow": [
+          { "from": "package", "name": "ReactNode", "package": "react" },
+          { "from": "package", "name": "ClassValue", "package": "clsx" }
+        ]
+      }
+    ],
+    // Focused and skipped tests are forbidden on every file: a marker hides every other test from the run.
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "describe",
+        "property": "only",
+        "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+      },
+      {
+        "object": "describe",
+        "property": "skip",
+        "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+      },
+      {
+        "object": "it",
+        "property": "only",
+        "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+      },
+      {
+        "object": "it",
+        "property": "skip",
+        "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+      },
+      {
+        "object": "test",
+        "property": "only",
+        "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+      },
+      {
+        "object": "test",
+        "property": "skip",
+        "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      { "name": "fit", "message": "Focused tests are forbidden: a focus marker skips every other test in the run." },
+      {
+        "name": "fdescribe",
+        "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+      },
+      { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+      { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." }
+    ],
+    // (b) it bans a side-effect import the code legitimately uses: a stylesheet import is emitted by the bundler, not bound to a name.
+    // Only CSS specifiers are allowed; every other side-effect import keeps the rule.
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "eslint/no-magic-numbers": ["error", { "ignore": [-1, 0, 1], "ignoreArrayIndexes": true }],
+    "typescript/explicit-function-return-type": [
+      "error",
+      { "allowExpressions": true, "allowTypedFunctionExpressions": true, "allowHigherOrderFunctions": true }
+    ],
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+    // The vitest-cucumber step keywords are test bodies, so the expects they hold run inside a test.
+    "vitest/no-standalone-expect": [
+      "error",
+      { "additionalTestBlockFunctions": ["Given", "When", "Then", "And", "But"] }
+    ],
+    // (b) it bans a language feature the code legitimately uses.
+    // The automatic JSX runtime imports the JSX functions itself, so no React binding is needed in scope.
+    "react/react-in-jsx-scope": "off",
+    // (b) it bans a language feature the code legitimately uses.
+    // Lifecycle hooks such as beforeEach are the vitest feature the suites use to reset shared state.
+    "vitest/no-hooks": "off",
+    // (a) it contradicts another enabled rule or oxfmt.
+    // It contradicts prefer-importing-vitest-globals, which requires the very import this rule forbids.
+    "vitest/no-importing-vitest-globals": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // JSX nesting depth is a layout preference; page components nest by design.
+    "react/jsx-max-depth": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Which props a component may take is a contested API style, not a defect.
+    "react/forbid-component-props": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Text in JSX is page content; literal-text rules are an i18n style, not part of this stack.
+    "react/jsx-no-literals": "off",
+    // Components are .tsx files by repository convention; a .jsx or .ts file that renders JSX is a finding.
+    "react/jsx-filename-extension": ["error", { "extensions": [".tsx"] }],
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Component declaration form is a contested style; the repository uses function declarations.
+    "react/function-component-definition": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // One component per file is a size preference; a file is split where it reads badly.
+    "react/no-multi-comp": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Fast refresh is a development convenience; a route module exports its Route by TanStack convention.
+    "react/only-export-components": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Prop spreading is a contested composition style with no defect-prevention value here.
+    "react/jsx-props-no-spreading": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // The useState tuple naming is a contested style choice that the rule cannot fix.
+    "react/hook-use-state": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Per-test timeouts repeat the testTimeout set once in vitest.config.ts.
+    "vitest/require-test-timeout": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // ToEqual and toStrictEqual are both valid matchers; choosing between them is a contested style.
+    "vitest/prefer-strict-equal": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // Module-level fixtures in describe blocks are the repository test style; hooks are not required.
+    "vitest/require-hook": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // ToBeTruthy and toBe(true) are both valid matchers; the choice is a contested style.
+    "vitest/prefer-to-be-truthy": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // ToBeFalsy and toBe(false) are both valid matchers; the choice is a contested style.
+    "vitest/prefer-to-be-falsy": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // A top-level test outside a describe block is valid; the grouping is a layout preference.
+    "vitest/require-top-level-describe": "off",
+    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
+    // An assertion-count ceiling per test is a size preference; a long test reads as one scenario.
+    "vitest/max-expects": "off"
+  },
+  "overrides": [
+    {
+      // (a) it contradicts another enabled rule or oxfmt.
+      "files": [
+        "scripts/check-hermetic-clock.entry.unit.test.ts",
+        "scripts/copy-404.entry.unit.test.ts",
+        "scripts/gate.system.unit.test.ts",
+        "scripts/generate-cv-pdf.entry.unit.test.ts",
+        "scripts/validate-static-routes.entry.unit.test.ts"
+      ],
+      "rules": {
+        // (a) it contradicts another enabled rule or oxfmt.
+        // The hermetic unit-test rule bans import() of node:fs and node:child_process, so these mocks keep the path string.
+        "vitest/prefer-import-in-mock": "off"
+      }
+    },
+    {
+      // (a) it contradicts another enabled rule or oxfmt.
+      "files": [
+        "scripts/generate-route-tree.unit.test.ts",
+        "src/features/app-shell/shell/navigation.unit.test.tsx",
+        "src/features/cv/shell/cv-content.employment.unit.test.tsx",
+        "src/features/cv/shell/cv-content.unit.test.tsx",
+        "src/features/env/core/tier-env.unit.test.ts",
+        "src/features/home/shell/home-content.unit.test.tsx",
+        "src/features/personal-projects/shell/personal-projects-content.unit.test.tsx",
+        "src/routes/cv.unit.test.tsx",
+        "src/routes/index.unit.test.tsx",
+        "src/routes/personal-projects.unit.test.tsx",
+        "tests/bdd/accessibility.steps.ts",
+        "tests/bdd/cv.steps.ts",
+        "tests/bdd/home.steps.ts",
+        "tests/bdd/personal-projects.steps.ts",
+        "tests/bdd/responsive.steps.ts",
+        "tests/bdd/search.steps.ts",
+        "tests/bdd/static-filterable-routes.steps.ts",
+        "tests/integration/static-route-content.integration.test.tsx"
+      ],
+      "rules": {
+        // (a) it contradicts another enabled rule or oxfmt.
+        // import() types each factory against the full module; router Link and hook stubs then fail tsc, and casts are banned.
+        "vitest/prefer-import-in-mock": "off"
+      }
+    },
+    {
+      // (c) it bans a platform API: Playwright's test and expect belong to its runner, not to vitest.
+      "files": ["e2e/**"],
+      "rules": {
+        // Playwright's expect and test are the runner's globals; vitest's import rule does not apply to them.
+        "vitest/prefer-importing-vitest-globals": "off"
+      }
+    },
+    {
+      // (c) it bans a platform API: the js-toolchain gate runs this file with node --test.
+      "files": ["scripts/check-js-toolchain.test.mjs"],
+      "rules": {
+        // The gate runs this file under node:test, the Node runner, so the vitest import rule does not apply.
+        "vitest/no-import-node-test": "off",
+        // The file's test and expect are node:test's, so adding a vitest import would redeclare them.
+        "vitest/prefer-importing-vitest-globals": "off"
+      }
+    },
+    {
+      // (b) it bans a language feature the code legitimately uses.
+      // It bans a side-effect import that the code legitimately uses: the config loads its env modules in order, before Vite reads them.
+      "files": ["vite.config.ts"],
+      "rules": {
+        // The env loader must run before env.ts validates the environment, so the side-effect imports stay in that order.
+        "import/no-unassigned-import": "off",
+        // Vite loads its configuration through the default export, the shape its loader requires.
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      // (b) it bans a language feature the code legitimately uses.
+      // It bans a default export that the code's loader requires.
+      "files": ["vitest.config.ts"],
+      "rules": {
+        // Vitest loads its configuration through the default export, the shape its loader requires.
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      // (b) it bans a language feature the code legitimately uses.
+      // It bans a side-effect import that the code legitimately uses: the setup files register the jest-dom matchers.
+      "files": ["src/test/setup.ts", "src/test/behaviour-setup.ts"],
+      "rules": {
+        // Each setup file imports the jest-dom matchers for their side effect, which registers them with Vitest.
+        "import/no-unassigned-import": "off"
+      }
+    },
+    {
+      // (c) it bans the platform the code runs on: the env loader reads tier files and the process environment at config time.
+      "files": ["src/env-loader.ts", "src/features/env/core/tier-env.ts"],
+      "rules": {
+        // The loader reads tier files and the environment, which only Node provides at config time.
+        "import/no-nodejs-modules": "off",
+        // The loader reads APP_ENV and the process environment that the host passes in.
+        "node/no-process-env": "off"
+      }
+    },
+    {
+      // (c) it bans the platform the code runs on: the Playwright config is Node tooling that starts the servers it needs.
+      "files": ["e2e/playwright.config.ts"],
+      "rules": {
+        // The config reads the environment and allocates its port through node:net, which only Node provides.
+        "import/no-nodejs-modules": "off",
+        // The config reads CI and the worker variables that Playwright passes in the environment.
+        "node/no-process-env": "off"
+      }
+    },
+    {
+      // (b) it bans a language feature the code legitimately uses.
+      // It bans a language feature the code legitimately uses.
+      "files": ["e2e/playwright.config.ts"],
+      "rules": {
+        // Playwright loads its configuration through the default export, the shape its loader requires.
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      // (c) it bans the platform the code runs on: hermetic unit tests run without Node's file, network, or OS access.
+      "files": [
+        "src/**/*.unit.test.ts",
+        "src/**/*.unit.test.tsx",
+        "scripts/**/*.unit.test.ts",
+        "tests/bdd/**/*.ts",
+        "tests/bdd/**/*.tsx",
+        "src/test/**"
+      ],
+      "rules": {
+        // (c) it bans the platform the code runs on: hermetic unit tests run without Node's file, network, or OS access.
+        // The Node modules are banned by path below, so the other Node modules stay usable in these files.
+        "import/no-nodejs-modules": "off",
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fit",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "name": "fdescribe",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "fetch", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "XMLHttpRequest", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "WebSocket", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "setTimeout", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." },
+          { "name": "setInterval", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "describe",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "describe",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "it",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "it",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "test",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "test",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "performance",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          },
+          { "property": "randomUUID", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          { "property": "getRandomValues", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          {
+            "object": "process",
+            "message": "Hermetic unit test: no process state (env, cwd, argv, exit). Inject the value."
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node:fs",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:fs/promises",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:child_process",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:net",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:http",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:https",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "node:os",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "fs",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "fs/promises",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "child_process",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "net",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "http",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "https",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              },
+              {
+                "name": "os",
+                "message": "Hermetic unit test: no file, network, OS, or child-process access. Inject a seam."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // (c) it bans the platform the code runs on: the integration suite runs under Node against the real build output.
+      "files": ["tests/integration/**"],
+      "rules": {
+        // The suite reads the built files and runs the static server, which is Node standard-library work.
+        "import/no-nodejs-modules": "off",
+        // The suite reads the build output synchronously while it checks the output.
+        "node/no-sync": "off",
+        // The suite reads the environment that its host passes in.
+        "node/no-process-env": "off"
+      }
+    },
+    {
+      // Hermetic step definitions: process state and the real clock and randomness are banned in addition to focus markers.
+      "files": ["tests/bdd/**/*.steps.ts"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fit",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "name": "fdescribe",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "fetch", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "XMLHttpRequest", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "WebSocket", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "setTimeout", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." },
+          { "name": "setInterval", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "describe",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "describe",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "it",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "it",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "test",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "test",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "performance",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          },
+          { "property": "randomUUID", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          { "property": "getRandomValues", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          {
+            "object": "process",
+            "allowProperties": ["cwd"],
+            "message": "Hermetic step test: no process state beyond cwd. Inject the value."
+          }
+        ]
+      }
+    },
+    {
+      // (e) a typed rule beyond the recommended typed set, on untyped JavaScript, where tsc checkJs owns types.
+      "files": ["**/*.{js,mjs,cjs}"],
+      "rules": {
+        // Parameters of untyped JavaScript carry no readonly type; tsc checkJs owns the parameter types.
+        "typescript/prefer-readonly-parameter-types": "off",
+        // Truthiness checks are the JavaScript idiom; tsc checkJs owns the value types.
+        "typescript/strict-boolean-expressions": "off",
+        // A function returns a value on some paths and nothing on others, as the guard and loader code does.
+        "typescript/consistent-return": "off",
+        // A callback that returns a value is passed where a void callback is expected; Node ignores the value.
+        "typescript/strict-void-return": "off",
+        // A function that returns a promise without async is valid JavaScript; tsc checkJs owns the promise type.
+        "typescript/promise-function-async": "off",
+        // A void call as an arrow body is how the Promise callbacks are written; tsc checkJs owns void checks.
+        "typescript/no-confusing-void-expression": "off"
+      }
+    },
+    {
+      // (c) it bans the platform the code runs on, scoped here to the Node tooling paths.
+      "files": ["scripts/**", ".opencode/plugins/**", ".pi/extensions/**", ".pi/lib/**"],
+      "rules": {
+        // These paths are Node tooling, and Node tooling imports the Node standard library.
+        "import/no-nodejs-modules": "off",
+        // The tooling reads and writes files synchronously in its startup and gate paths.
+        "node/no-sync": "off",
+        // The tooling reads the environment that its host and the gates pass in.
+        "node/no-process-env": "off",
+        // The gate scripts are command-line tools, and they print their findings to the console.
+        "eslint/no-console": "off"
+      }
+    },
+    {
+      // (b) it bans a language feature the code legitimately uses.
+      // It bans a language feature the code legitimately uses.
+      "files": ["commitlint.config.mjs"],
+      "rules": {
+        // commitlint reads its configuration through the default export, the shape its loader requires.
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      // (c) it bans the platform the code runs on; OpenCode and Pi load these plugins by their default export.
+      "files": [".opencode/plugins/**", ".pi/extensions/**"],
+      "rules": {
+        // The host loader reads each plugin through its default export.
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      // (c) the seam that runs a script as its entry point must read process.argv and set the exit code.
+      "files": ["src/test/entry-point.ts"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fit",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "name": "fdescribe",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          { "name": "xit", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "xdescribe", "message": "Skipped tests are forbidden: a skip marker hides the test from the run." },
+          { "name": "fetch", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "XMLHttpRequest", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "WebSocket", "message": "Hermetic unit test: no network. Inject a seam." },
+          { "name": "setTimeout", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." },
+          { "name": "setInterval", "message": "Hermetic unit test: no real timers. Use vi.useFakeTimers()." }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "describe",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "describe",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "it",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "it",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "test",
+            "property": "only",
+            "message": "Focused tests are forbidden: a focus marker skips every other test in the run."
+          },
+          {
+            "object": "test",
+            "property": "skip",
+            "message": "Skipped tests are forbidden: a skip marker hides the test from the run."
+          },
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "performance",
+            "property": "now",
+            "message": "Hermetic unit test: no real clock. Use vi.setSystemTime."
+          },
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Hermetic unit test: no randomness. Pass a fixed value."
+          },
+          { "property": "randomUUID", "message": "Hermetic unit test: no randomness. Pass a fixed value." },
+          { "property": "getRandomValues", "message": "Hermetic unit test: no randomness. Pass a fixed value." }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "node_modules/**",
+    "worktrees/**",
+    "local-tmp/**",
+    "specs/fixtures/**",
+    ".output/**",
+    "coverage/**",
+    "dist/**",
+    "playwright-report/**",
+    "test-results/**",
+    ".features-gen/**",
+    "e2e/.features-gen/**",
+    "src/routeTree.gen.ts"
+  ]
+}

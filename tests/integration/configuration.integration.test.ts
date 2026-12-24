@@ -1,22 +1,31 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
 
-const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const workspaceRoot = path.resolve(import.meta.dirname, "../..");
 const tsx = path.join(workspaceRoot, "node_modules/.bin/tsx");
 const runOnPort = path.join(workspaceRoot, "scripts/run-on-port.ts");
 const localBinaries = path.join(workspaceRoot, "node_modules/.bin");
 const feature = await loadFeature(path.resolve(process.cwd(), "specs/behaviours/configuration.feature"));
 
-const tmpDirs: string[] = [];
-const servers: ChildProcess[] = [];
+// How long the server gets to start answering, and how often the check asks again.
+const START_DEADLINE_MS = 15_000;
+const POLL_INTERVAL_MS = 100;
 
-function freePort(): Promise<number> {
+// A static server the feature started. Stopping it signals its process group and waits for its exit.
+interface StaticServer {
+  readonly stop: () => Promise<void>;
+}
+
+const tmpDirs: string[] = [];
+const servers: StaticServer[] = [];
+
+async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const probe = createServer();
     probe.once("error", reject);
@@ -26,7 +35,9 @@ function freePort(): Promise<number> {
         reject(new Error("the probe did not receive a TCP port"));
         return;
       }
-      probe.close(() => resolve(address.port));
+      probe.close(() => {
+        resolve(address.port);
+      });
     });
   });
 }
@@ -41,15 +52,22 @@ async function answers(port: number): Promise<boolean> {
   }
 }
 
-async function waitUntilAnswers(port: number): Promise<boolean> {
-  const deadline = Date.now() + 15_000;
-  while (Date.now() < deadline) {
-    if (await answers(port)) {
-      return true;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
+async function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+// Asks again each poll interval until the server answers or the deadline passes.
+async function waitUntilAnswers(port: number, deadline: number): Promise<boolean> {
+  if (Date.now() >= deadline) {
+    return false;
   }
-  return false;
+  if (await answers(port)) {
+    return true;
+  }
+  await pause(POLL_INTERVAL_MS);
+  return waitUntilAnswers(port, deadline);
 }
 
 function makeSiteDirectory(): string {
@@ -61,32 +79,38 @@ function makeSiteDirectory(): string {
 }
 
 // The server runs in its own process group so that stopping it also stops the tsx, node, and serve processes beneath.
-function startStaticServer(cwd: string, env: NodeJS.ProcessEnv): void {
-  const server = spawn(tsx, [runOnPort, "3000", "serve", ".output/public", "--listen"], {
+function startStaticServer(cwd: string, env: Readonly<NodeJS.ProcessEnv>): void {
+  const server: ChildProcess = spawn(tsx, [runOnPort, "3000", "serve", ".output/public", "--listen"], {
     cwd,
-    env: { ...env, PATH: localBinaries + path.delimiter + (env.PATH ?? "") },
-    stdio: "ignore",
     detached: true,
+    env: {
+      ...env,
+      PATH: localBinaries + path.delimiter + (env.PATH ?? ""),
+      TSX_TSCONFIG_PATH: path.join(workspaceRoot, "tsconfig.json"),
+    },
+    stdio: "ignore",
   });
-  servers.push(server);
-}
-
-function stopStaticServer(server: ChildProcess): Promise<void> {
-  return new Promise((resolve) => {
-    if (server.pid === undefined || server.exitCode !== null || server.signalCode !== null) {
+  const exited = new Promise<void>((resolve) => {
+    server.once("exit", () => {
       resolve();
-      return;
-    }
-    server.once("exit", () => resolve());
-    process.kill(-server.pid, "SIGTERM");
+    });
+  });
+  servers.push({
+    stop: async () => {
+      if (server.pid === undefined || server.exitCode !== null || server.signalCode !== null) {
+        return;
+      }
+      process.kill(-server.pid, "SIGTERM");
+      await exited;
+    },
   });
 }
 
 describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
   AfterEachScenario(async () => {
-    await Promise.all(servers.splice(0).map(stopStaticServer));
+    await Promise.all(servers.splice(0).map(async (server) => server.stop()));
     for (const dir of tmpDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { force: true, recursive: true });
     }
   });
 
@@ -102,17 +126,17 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     });
 
     When("the static server starts", async () => {
-      startStaticServer(siteDir, { ...process.env, WAHIDYANKF_WWW_PORT: String(webPort), PORT: String(otherPort) });
-      expect(await waitUntilAnswers(webPort)).toBe(true);
+      startStaticServer(siteDir, { ...process.env, PORT: String(otherPort), WAHIDYANKF_WWW_PORT: String(webPort) });
+      await expect(waitUntilAnswers(webPort, Date.now() + START_DEADLINE_MS)).resolves.toBe(true);
     });
 
     Then("the server answers on the port named by WAHIDYANKF_WWW_PORT", async () => {
-      expect(await answers(webPort)).toBe(true);
+      await expect(answers(webPort)).resolves.toBe(true);
     });
 
     // @scenario specs/behaviours/configuration.feature: The local server listens on the port named by WAHIDYANKF_WWW_PORT
     And("the port named by PORT stays closed", async () => {
-      expect(await answers(otherPort)).toBe(false);
+      await expect(answers(otherPort)).resolves.toBe(false);
     });
   });
 });
