@@ -24,7 +24,13 @@ describe("gate runner shell", () => {
   });
 
   it("passes copies of the arguments to the synchronous reader", () => {
-    const run = vi.fn(
+    const run = vi.fn<
+      (
+        _file: string,
+        _args: readonly string[],
+        _options: Readonly<{ encoding: "utf-8"; stdio: readonly ("ignore" | "pipe")[] }>,
+      ) => string
+    >(
       (
         _file: string,
         _args: readonly string[],
@@ -37,8 +43,14 @@ describe("gate runner shell", () => {
   });
 
   it("starts a child with copies of the arguments and the environment", () => {
-    const child = { on: vi.fn() };
-    const start = vi.fn(
+    const child = { on: vi.fn<(event: string, listener: (...args: readonly never[]) => void) => unknown>() };
+    const start = vi.fn<
+      (
+        _command: string,
+        _args: readonly string[],
+        _options: Readonly<{ stdio: readonly ("ignore" | "inherit")[]; env: Readonly<Record<string, string>> }>,
+      ) => typeof child
+    >(
       (
         _command: string,
         _args: readonly string[],

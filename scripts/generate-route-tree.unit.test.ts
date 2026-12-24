@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => {
-  const close = vi.fn(async (): Promise<void> => undefined);
-  const createServer = vi.fn(async () => ({ close }));
+  const close = vi.fn<() => Promise<void>>(async (): Promise<void> => undefined);
+  const createServer = vi.fn<() => Promise<{ close: () => Promise<void> }>>(async () => ({ close }));
   return { close, createServer };
 });
 

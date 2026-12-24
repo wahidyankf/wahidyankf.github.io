@@ -2,6 +2,10 @@
   // Canonical oxlint configuration for wkf projects. Every category runs at error; the rules below are the only
   // exception catalog. A rule is off only under one of the class headings (a) to (e), each with a one-line reason.
   // Run as: oxlint -c .oxlintrc.json --deny-warnings --type-aware <paths>
+  // Biome rules with no oxlint replacement (oxlint 1.89). Two are restored by a gate, the lint script runs
+  // scripts/check-lint-gaps.ts: noSvgWithoutTitle and noExportsInTest. Only recorded: noStringCaseMismatch,
+  // noThisInStatic, noUselessContinue, noUselessStringRaw, useSimpleNumberKeys, noSuspiciousSemicolonInJsx,
+  // useGoogleFontDisplay. Each was probed against oxlint and none fired.
   // Port gap: oxlint 1.97 has no naming-convention rule for type-like names (PascalCase).
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc", "react", "jsx-a11y", "vitest"],
@@ -20,6 +24,11 @@
     "capitalized-comments": ["error", "always", { "ignoreConsecutiveComments": true }],
     // HTML requires utf-8 for meta charset, so this rule prefers the dashed spelling over utf8.
     "unicorn/text-encoding-identifier-case": ["error", { "withDash": true }],
+    // Describe titles name the component or module under test, so they keep its casing; it and test titles stay lowercase.
+    "vitest/prefer-lowercase-title": ["error", { "ignore": ["describe"] }],
+    // (d) a per-test guard that adds no defect-prevention value beyond expect.requireAssertions in vitest.config.ts.
+    // The unit project fails any test whose expect calls never run, so the per-test form only repeats it.
+    "vitest/prefer-expect-assertions": "off",
     // (a) it contradicts another enabled rule or oxfmt.
     // With import/no-default-export on, a module that also loses its named exports could export nothing at all.
     "import/no-named-export": "off",
@@ -83,15 +92,6 @@
     "func-style": "off",
     // Where a variable takes its initializer is a contested style choice; oxlint has no autofix for it.
     "init-declarations": "off",
-    // (a) it contradicts another enabled rule or oxfmt.
-    // It rewrites vi.mock module paths to import(), which the hermetic unit-test rule bans for node:fs and node:child_process.
-    "vitest/prefer-import-in-mock": "off",
-    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
-    // Its fix turns toHaveBeenCalled() into a zero-argument toHaveBeenCalledWith(), changing what the test asserts.
-    "vitest/prefer-called-with": "off",
-    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
-    // Its fix asserts toBe(true), which fails on the string values these tests check; toBeTruthy is the right form.
-    "vitest/prefer-strict-boolean-matchers": "off",
     // (a) it contradicts another enabled rule or oxfmt.
     // It rewrites a mock implementation to mockReturnValue(undefined), which unicorn/no-useless-undefined then rejects.
     "vitest/prefer-mock-return-shorthand": "off",
@@ -215,9 +215,8 @@
     // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
     // Text in JSX is page content; literal-text rules are an i18n style, not part of this stack.
     "react/jsx-no-literals": "off",
-    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
-    // JSX lives in .tsx files by repository convention; the extension is a file-naming style.
-    "react/jsx-filename-extension": "off",
+    // Components are .tsx files by repository convention; a .jsx or .ts file that renders JSX is a finding.
+    "react/jsx-filename-extension": ["error", { "extensions": [".tsx"] }],
     // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
     // Component declaration form is a contested style; the repository uses function declarations.
     "react/function-component-definition": "off",
@@ -237,17 +236,11 @@
     // Per-test timeouts repeat the testTimeout set once in vitest.config.ts.
     "vitest/require-test-timeout": "off",
     // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
-    // A per-test expect.hasAssertions guard repeats the assertions each test already makes.
-    "vitest/prefer-expect-assertions": "off",
-    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
     // ToEqual and toStrictEqual are both valid matchers; choosing between them is a contested style.
     "vitest/prefer-strict-equal": "off",
     // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
     // Module-level fixtures in describe blocks are the repository test style; hooks are not required.
     "vitest/require-hook": "off",
-    // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
-    // Inferred mock types are checked by the compiler; the explicit type parameter is a redundant form.
-    "vitest/require-mock-type-parameters": "off",
     // (d) a layout, declaration-form, ordering, length, or description style rule: a contested style choice (rule 13).
     // ToBeTruthy and toBe(true) are both valid matchers; the choice is a contested style.
     "vitest/prefer-to-be-truthy": "off",
@@ -262,6 +255,49 @@
     "vitest/max-expects": "off"
   },
   "overrides": [
+    {
+      // (a) it contradicts another enabled rule or oxfmt.
+      "files": [
+        "scripts/check-hermetic-clock.entry.unit.test.ts",
+        "scripts/copy-404.entry.unit.test.ts",
+        "scripts/gate.system.unit.test.ts",
+        "scripts/generate-cv-pdf.entry.unit.test.ts",
+        "scripts/validate-static-routes.entry.unit.test.ts"
+      ],
+      "rules": {
+        // (a) it contradicts another enabled rule or oxfmt.
+        // The hermetic unit-test rule bans import() of node:fs and node:child_process, so these mocks keep the path string.
+        "vitest/prefer-import-in-mock": "off"
+      }
+    },
+    {
+      // (a) it contradicts another enabled rule or oxfmt.
+      "files": [
+        "scripts/generate-route-tree.unit.test.ts",
+        "src/features/app-shell/shell/navigation.unit.test.tsx",
+        "src/features/cv/shell/cv-content.employment.unit.test.tsx",
+        "src/features/cv/shell/cv-content.unit.test.tsx",
+        "src/features/env/core/tier-env.unit.test.ts",
+        "src/features/home/shell/home-content.unit.test.tsx",
+        "src/features/personal-projects/shell/personal-projects-content.unit.test.tsx",
+        "src/routes/cv.unit.test.tsx",
+        "src/routes/index.unit.test.tsx",
+        "src/routes/personal-projects.unit.test.tsx",
+        "tests/bdd/accessibility.steps.ts",
+        "tests/bdd/cv.steps.ts",
+        "tests/bdd/home.steps.ts",
+        "tests/bdd/personal-projects.steps.ts",
+        "tests/bdd/responsive.steps.ts",
+        "tests/bdd/search.steps.ts",
+        "tests/bdd/static-filterable-routes.steps.ts",
+        "tests/integration/static-route-content.integration.test.tsx"
+      ],
+      "rules": {
+        // (a) it contradicts another enabled rule or oxfmt.
+        // import() types each factory against the full module; router Link and hook stubs then fail tsc, and casts are banned.
+        "vitest/prefer-import-in-mock": "off"
+      }
+    },
     {
       // (c) it bans a platform API: Playwright's test and expect belong to its runner, not to vitest.
       "files": ["e2e/**"],

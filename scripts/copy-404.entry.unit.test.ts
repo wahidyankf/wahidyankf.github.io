@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runScriptAsEntryPoint } from "@/test/entry-point";
 
-const copyFileSync = vi.hoisted(() => vi.fn((_from: string, _to: string): void => undefined));
+const copyFileSync = vi.hoisted(() =>
+  vi.fn<(_from: string, _to: string) => void>((_from: string, _to: string): void => undefined),
+);
 
 vi.mock("node:fs", () => ({ copyFileSync }));
 

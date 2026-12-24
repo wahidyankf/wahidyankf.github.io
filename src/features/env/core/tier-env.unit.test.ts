@@ -8,7 +8,9 @@ interface DotenvConfigOptions {
   readonly processEnv: Readonly<Record<string, string>>;
 }
 
-const dotenvConfig = vi.hoisted(() => vi.fn((_options: DotenvConfigOptions): void => undefined));
+const dotenvConfig = vi.hoisted(() =>
+  vi.fn<(_options: DotenvConfigOptions) => void>((_options: DotenvConfigOptions): void => undefined),
+);
 
 vi.mock("dotenv", () => ({ default: { config: dotenvConfig } }));
 

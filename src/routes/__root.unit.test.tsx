@@ -29,7 +29,7 @@ function namedContent(meta: readonly unknown[]): Map<string, string> {
   return byName;
 }
 
-describe("root route head", () => {
+describe("Root route head", () => {
   it("declares the shared head on the root route", () => {
     expect(Route.options.head).toBe(rootHead);
   });
@@ -72,7 +72,7 @@ function scriptBody(entry: unknown): string | undefined {
   return entryField(entry, "children");
 }
 
-describe("root route head scripts", () => {
+describe("Root route head scripts", () => {
   it("loads the theme script and the analytics tags from the head, in that order", async () => {
     const { scripts } = rootHead();
     const [theme, gtagLoader, gtagConfig, gtm] = scripts;
@@ -87,7 +87,7 @@ describe("root route head scripts", () => {
   });
 });
 
-describe("root route document", () => {
+describe("Root route document", () => {
   it("frames every page with the theme toggle and the page content", async () => {
     const router = createRouter({
       history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -103,7 +103,7 @@ describe("root route document", () => {
   });
 });
 
-describe("notFound", () => {
+describe("NotFound", () => {
   it("names itself so the tab never carries another page's title", () => {
     render(<NotFound />);
     expect(document.title).toBe("Page not found | Wahidyan Kresna Fridayoka");

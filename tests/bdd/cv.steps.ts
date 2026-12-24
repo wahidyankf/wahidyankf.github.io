@@ -5,8 +5,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
 import { CvContent } from "@/features/cv/shell/cv-content";
 
-const mockPush = vi.fn();
-const mockReplace = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
+const mockReplace = vi.fn<(path: string) => void>();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Readonly<Record<string, unknown>>>();

@@ -5,7 +5,7 @@ import { describe, it, expect, vi } from "vitest";
 // Named values that the checks below compare against.
 const NUMBER_2 = 2;
 
-vi.mock("@/features/ui/shell", () => ({
+vi.mock(import("@/features/ui/shell"), () => ({
   HighlightText: ({ text }: Readonly<{ text: string }>) => <span>{text}</span>,
 }));
 

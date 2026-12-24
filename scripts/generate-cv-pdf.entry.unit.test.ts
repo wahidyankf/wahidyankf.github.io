@@ -7,7 +7,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { runScriptAsEntryPoint } from "@/test/entry-point";
 
 // The output stream is replaced by an in-memory one, so the test writes no file.
-const createWriteStream = vi.hoisted(() => vi.fn((_path: string): NodeJS.WritableStream => new PassThrough()));
+const createWriteStream = vi.hoisted(() =>
+  vi.fn<(_path: string) => NodeJS.WritableStream>((_path: string): NodeJS.WritableStream => new PassThrough()),
+);
 
 vi.mock("node:fs", () => ({ default: { createWriteStream } }));
 

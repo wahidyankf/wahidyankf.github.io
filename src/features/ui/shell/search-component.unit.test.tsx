@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
 import { SearchComponent } from "./search-component";
 
-describe("searchComponent", () => {
+describe("SearchComponent", () => {
   const mockSetSearchTerm = vi.fn<(term: string) => void>();
   const mockUpdateURL = vi.fn<(term: string) => void>();
   const placeholder = "Search...";

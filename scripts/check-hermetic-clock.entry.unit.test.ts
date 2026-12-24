@@ -5,8 +5,14 @@ import { runScriptAsEntryPoint } from "@/test/entry-point";
 import { MESSAGE } from "./check-hermetic-clock.ts";
 
 // Git's NUL-separated listing of tracked files, and the contents of one file, are replaced so no repository is read.
-const listing = vi.hoisted(() => vi.fn((_file: string, _args: readonly string[], _options: unknown): string => ""));
-const readFile = vi.hoisted(() => vi.fn((_path: string, _encoding: unknown): string => ""));
+const listing = vi.hoisted(() =>
+  vi.fn<(_file: string, _args: readonly string[], _options: unknown) => string>(
+    (_file: string, _args: readonly string[], _options: unknown): string => "",
+  ),
+);
+const readFile = vi.hoisted(() =>
+  vi.fn<(_path: string, _encoding: unknown) => string>((_path: string, _encoding: unknown): string => ""),
+);
 
 vi.mock("node:child_process", () => ({ execFileSync: listing }));
 vi.mock("node:fs", () => ({ readFileSync: readFile }));

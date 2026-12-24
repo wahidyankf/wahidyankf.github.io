@@ -12,7 +12,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: vi.fn(), replace: vi.fn() } }),
+    useRouter: () => ({ history: { push: vi.fn<(path: string) => void>(), replace: vi.fn<(path: string) => void>() } }),
   };
 });
 

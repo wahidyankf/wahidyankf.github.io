@@ -5,7 +5,7 @@ import { HighlightText, highlightText } from "./highlight-text";
 // Named values that the checks below compare against.
 const NUMBER_3 = 3;
 
-describe("highlightText component", () => {
+describe("HighlightText", () => {
   it("renders text without highlighting when no search term is provided", () => {
     render(<HighlightText text="Hello, world!" searchTerm="" />);
     expect(screen.getByText("Hello, world!")).toBeDefined();

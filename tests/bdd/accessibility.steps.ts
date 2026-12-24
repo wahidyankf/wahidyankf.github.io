@@ -27,7 +27,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
       readonly className?: string;
     }) => React.createElement("a", { className, href: to }, children),
     useLocation: () => ({ pathname: "/" }),
-    useRouter: () => ({ history: { push: vi.fn(), replace: vi.fn() } }),
+    useRouter: () => ({ history: { push: vi.fn<(path: string) => void>(), replace: vi.fn<(path: string) => void>() } }),
   };
 });
 

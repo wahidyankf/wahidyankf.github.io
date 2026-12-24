@@ -15,7 +15,7 @@ describe("generateCvPdf", () => {
     stream.on("data", (chunk: string) => {
       written += chunk;
     });
-    const createStream = vi.fn(() => stream);
+    const createStream = vi.fn<(_path: string) => typeof stream>(() => stream);
     const log = vi.fn<(line: string) => void>();
 
     generateCvPdf("/out/cv.pdf", createStream, log);

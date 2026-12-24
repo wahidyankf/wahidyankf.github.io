@@ -48,8 +48,8 @@ vi.mock("@/features/ui/shell", () => ({
 }));
 
 vi.mock("@/features/cv/core/data", () => ({
-  calculateDuration: vi.fn(() => NUMBER_12),
-  calculateTotalDuration: vi.fn(() => NUMBER_12),
+  calculateDuration: vi.fn<() => number>(() => NUMBER_12),
+  calculateTotalDuration: vi.fn<() => number>(() => NUMBER_12),
   contactLinkEntries: (links: Readonly<Record<string, string>>): [string, string][] => Object.entries(links),
   cvData: [
     {
@@ -85,10 +85,10 @@ vi.mock("@/features/cv/core/data", () => ({
   getTopFrameworksLastFiveYears: () => [{ duration: 60, name: "Next.js" }],
   getTopLanguagesLastFiveYears: () => [{ duration: 60, name: "JavaScript" }],
   getTopSkillsLastFiveYears: () => [{ duration: 60, name: "React" }],
-  parseDate: vi.fn((dateStr: string) => new Date(dateStr)),
+  parseDate: vi.fn<(dateStr: string) => Date>((dateStr: string) => new Date(dateStr)),
 }));
 
-describe("cV component", () => {
+describe("CV component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(window.scrollTo).mockReset();
@@ -173,8 +173,7 @@ describe("cV component", () => {
     render(<CvContent />);
     const skillButtons = screen.getAllByText("React");
     fireEvent.click(present(skillButtons.at(0), "the page renders a React skill button"));
-    expect(mockPush).toHaveBeenCalled();
-    expect(String(mockPush.mock.calls[0]?.[0])).toMatch(/^\/cv\?search=React/u);
+    expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/cv\?search=React/u));
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
@@ -203,7 +202,7 @@ describe("cV component", () => {
   });
 });
 
-describe("cV page metadata", () => {
+describe("CV page metadata", () => {
   it("titles the tab and describes the page for search results", async () => {
     const { Route } = await import("./cv");
     const { routeMetadata } = await import("@/features/seo/core/seo");

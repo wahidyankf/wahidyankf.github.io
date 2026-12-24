@@ -8,13 +8,13 @@ import type { CVEntry } from "@/features/cv/core/data";
 // not reach is the recent-only filter: no scenario clicks it, so both the
 // toggle's handler and the five-year window helper behind it went unexercised.
 // These tests drive that one control.
-const mockReplace = vi.fn();
+const mockReplace = vi.fn<(path: string) => void>();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: vi.fn(), replace: mockReplace } }),
+    useRouter: () => ({ history: { push: vi.fn<(path: string) => void>(), replace: mockReplace } }),
   };
 });
 
@@ -40,7 +40,7 @@ vi.mock("@/features/cv/core/data", async (importOriginal) => {
 
 const recentOnlyToggle = (): HTMLElement => screen.getByRole("button", { name: "Show recent work experience only" });
 
-describe("cvContent recent-only filter", () => {
+describe("CvContent recent-only filter", () => {
   it("offers the filter switched off, showing all work experience", () => {
     render(<CvContent />);
     expect(recentOnlyToggle()).toBeDefined();

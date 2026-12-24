@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildRobots, buildSitemap } from "./seo";
 
-describe("sEO metadata routes", () => {
+describe("SEO metadata routes", () => {
   it("advertises the canonical sitemap to crawlers", () => {
     expect(buildRobots()).toEqual({
       rules: [{ allow: "/", userAgent: "*" }],

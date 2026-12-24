@@ -16,7 +16,7 @@
     "postbuild": "node scripts/copy-404.mjs",
     "start": "tsx scripts/run-on-port.ts 3000 serve .output/public --listen",
     "typecheck": "pnpm run generate:routes && tsc --noEmit && tsc --project e2e/tsconfig.json --noEmit",
-    "lint": "pnpm run generate:routes && oxlint -c .oxlintrc.json --deny-warnings --type-aware .",
+    "lint": "pnpm run generate:routes && oxlint -c .oxlintrc.json --deny-warnings --type-aware . && pnpm run check:lint-gaps",
     "js-toolchain": "node scripts/check-js-toolchain.mjs",
     "js-typecheck": "pnpm run generate:routes && tsc -p tsconfig.json",
     "js-audit": "pnpm audit",
@@ -36,6 +36,7 @@
     "check:wiring": "tsx scripts/gate.ts wiring",
     "check:behaviour-rules": "tsx scripts/check-behaviour-rules.ts",
     "check:hermetic-clock": "tsx scripts/check-hermetic-clock.ts",
+    "check:lint-gaps": "tsx scripts/check-lint-gaps.ts",
     "generate:cv-pdf": "tsx scripts/generate-cv-pdf.ts",
     "test:quick": "pnpm run typecheck && pnpm run lint && pnpm run test:unit && pnpm run test:bdd && pnpm run test:behaviour:coverage && pnpm run check:behaviour-rules"
   },

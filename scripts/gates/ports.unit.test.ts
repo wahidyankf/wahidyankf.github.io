@@ -39,12 +39,12 @@ function fakeSystem(overrides: Partial<GateSystem> = {}): GateSystem & { child: 
   return {
     child,
     env: { DROPPED: undefined, KEPT: "1" },
-    execFileSync: vi.fn(() => "abc123\n"),
-    importModule: vi.fn(async () => ({ registry: realRegistry })),
-    readFile: vi.fn(async () => "file text"),
-    readFileSync: vi.fn(() => "stdin text"),
-    readdir: vi.fn(async () => []),
-    spawn: vi.fn(() => child),
+    execFileSync: vi.fn<GateSystem["execFileSync"]>(() => "abc123\n"),
+    importModule: vi.fn<GateSystem["importModule"]>(async () => ({ registry: realRegistry })),
+    readFile: vi.fn<GateSystem["readFile"]>(async () => "file text"),
+    readFileSync: vi.fn<GateSystem["readFileSync"]>(() => "stdin text"),
+    readdir: vi.fn<GateSystem["readdir"]>(async () => []),
+    spawn: vi.fn<GateSystem["spawn"]>(() => child),
     stderr: sink(),
     stdout: sink(),
     ...overrides,
@@ -66,7 +66,9 @@ describe("createPorts", () => {
   });
 
   it("lists only the plain files in a directory", async () => {
-    const system = fakeSystem({ readdir: vi.fn(async () => [entry("a.ts", true), entry("nested", false)]) });
+    const system = fakeSystem({
+      readdir: vi.fn<GateSystem["readdir"]>(async () => [entry("a.ts", true), entry("nested", false)]),
+    });
     await expect(createPorts(system).listFiles("gates")).resolves.toEqual(["a.ts"]);
     expect(system.readdir).toHaveBeenCalledWith("gates", { withFileTypes: true });
   });
@@ -74,7 +76,7 @@ describe("createPorts", () => {
   it("lists nothing for a directory that does not exist", async () => {
     const missing = Object.assign(new Error("no such directory"), { code: "ENOENT" });
     const system = fakeSystem({
-      readdir: vi.fn(async () => {
+      readdir: vi.fn<GateSystem["readdir"]>(async () => {
         throw missing;
       }),
     });
@@ -84,7 +86,7 @@ describe("createPorts", () => {
   it("rethrows any other directory failure", async () => {
     const denied = Object.assign(new Error("permission denied"), { code: "EACCES" });
     const system = fakeSystem({
-      readdir: vi.fn(async () => {
+      readdir: vi.fn<GateSystem["readdir"]>(async () => {
         throw denied;
       }),
     });
@@ -109,7 +111,7 @@ describe("createPorts", () => {
 
   it("resolves to undefined for a ref Git does not know", async () => {
     const system = fakeSystem({
-      execFileSync: vi.fn(() => {
+      execFileSync: vi.fn<GateSystem["execFileSync"]>(() => {
         throw new Error("fatal: Needed a single revision");
       }),
     });

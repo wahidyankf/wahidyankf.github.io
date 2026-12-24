@@ -60,6 +60,9 @@ export default defineConfig({
         test: {
           environment: "jsdom",
           exclude: ["node_modules"],
+          // Every unit test asserts, so a test whose expect calls never run fails. Step files cannot take this: their
+          // Given and When steps assert nothing.
+          expect: { requireAssertions: true },
           include: ["src/**/*.unit.test.{ts,tsx}", "scripts/**/*.unit.test.ts"],
           name: "unit",
           setupFiles: ["./src/test/setup.ts"],

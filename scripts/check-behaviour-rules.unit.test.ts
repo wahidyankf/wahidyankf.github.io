@@ -16,14 +16,14 @@ const sink = (): Mock<(line: string) => void> => vi.fn<(line: string) => void>()
 function fakeFs(files: Readonly<Record<string, string>>): CorpusFileSystem {
   const contents = new Map(Object.entries(files));
   return {
-    readFile: vi.fn(async (path: string) => {
+    readFile: vi.fn<CorpusFileSystem["readFile"]>(async (path: string) => {
       const text = contents.get(path);
       if (text === undefined) {
         throw new Error(`ENOENT: ${path}`);
       }
       return text;
     }),
-    readdir: vi.fn(async (dir: string) => {
+    readdir: vi.fn<CorpusFileSystem["readdir"]>(async (dir: string) => {
       const prefix = `${dir}/`;
       const children = new Map<string, boolean>();
       for (const path of contents.keys()) {

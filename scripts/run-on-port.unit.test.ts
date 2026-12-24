@@ -73,7 +73,7 @@ function fakeSystem(env: Readonly<Record<string, string | undefined>> = {}): {
   const system: RunOnPortSystem = {
     env,
     signals,
-    spawn: vi.fn(() => child),
+    spawn: vi.fn<RunOnPortSystem["spawn"]>(() => child),
     stderr: sink(),
   };
   return { child, signals, system };

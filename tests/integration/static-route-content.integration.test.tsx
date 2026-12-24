@@ -31,7 +31,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   return {
     ...actual,
     Link: ({ to, children }: { readonly to: string; readonly children: string }) => <a href={to}>{children}</a>,
-    useRouter: () => ({ history: { push: vi.fn(), replace: vi.fn() } }),
+    useRouter: () => ({ history: { push: vi.fn<(path: string) => void>(), replace: vi.fn<(path: string) => void>() } }),
   };
 });
 

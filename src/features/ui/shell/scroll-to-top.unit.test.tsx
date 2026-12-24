@@ -6,7 +6,7 @@ import { ScrollToTop } from "./scroll-to-top";
 const NUMBER_400 = 400;
 const NUMBER_600 = 600;
 
-describe("scrollToTop", () => {
+describe("ScrollToTop", () => {
   beforeEach(() => {
     vi.spyOn(globalThis, "scrollTo").mockImplementation((): void => {
       // The page does not scroll in the test environment, so the mocked scroll has nothing to do.

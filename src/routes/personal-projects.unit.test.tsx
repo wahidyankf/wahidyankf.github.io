@@ -10,7 +10,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Readonly<Record<string, unknown>>>();
   return {
     ...actual,
-    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
+    useRouter: () => ({ history: { push: mockPush, replace: vi.fn<(path: string) => void>() } }),
   };
 });
 
@@ -52,12 +52,13 @@ interface ProjectItem {
 }
 
 vi.mock("@/features/search/core/search", () => ({
-  filterItems: vi.fn((items: readonly ProjectItem[], searchTerm: string) =>
-    items.filter((item) => item.title.toLowerCase().includes(searchTerm.toLowerCase())),
+  filterItems: vi.fn<(items: readonly ProjectItem[], searchTerm: string) => ProjectItem[]>(
+    (items: readonly ProjectItem[], searchTerm: string) =>
+      items.filter((item) => item.title.toLowerCase().includes(searchTerm.toLowerCase())),
   ),
 }));
 
-describe("personal Projects component", () => {
+describe("Personal Projects component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     globalThis.history.replaceState({}, "", "/personal-projects");
@@ -136,7 +137,7 @@ describe("personal Projects component", () => {
   });
 });
 
-describe("independent Projects page metadata", () => {
+describe("Independent Projects page metadata", () => {
   it("titles the tab and describes the page for search results", async () => {
     const { Route } = await import("./personal-projects");
     const { routeMetadata } = await import("@/features/seo/core/seo");

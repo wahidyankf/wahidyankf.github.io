@@ -21,7 +21,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
       </a>
     ),
     useLocation: () => ({ pathname: "/" }),
-    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
+    useRouter: () => ({ history: { push: mockPush, replace: vi.fn<(path: string) => void>() } }),
   };
 });
 
@@ -31,7 +31,7 @@ vi.mock("@/features/app-shell/shell/navigation", () => ({
 
 const aiSkillsHeading = "Top AI-Related Skills Used in The Last 5 Years";
 
-describe("homeContent AI-related skills", () => {
+describe("HomeContent AI-related skills", () => {
   beforeEach(() => {
     mockPush.mockClear();
   });

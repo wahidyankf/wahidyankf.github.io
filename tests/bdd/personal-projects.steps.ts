@@ -7,7 +7,7 @@ import { expect, vi } from "vitest";
 import { PersonalProjectsContent } from "@/features/personal-projects/shell/personal-projects-content";
 import { projects } from "@/features/personal-projects/core/projects";
 
-const mockPush = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<Readonly<Record<string, unknown>>>();
@@ -23,7 +23,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
       readonly className?: string;
     }) => React.createElement("a", { className, href: to }, children),
     useLocation: () => ({ pathname: "/personal-projects" }),
-    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
+    useRouter: () => ({ history: { push: mockPush, replace: vi.fn<(path: string) => void>() } }),
   };
 });
 

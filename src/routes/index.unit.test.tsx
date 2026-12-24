@@ -19,7 +19,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
       </a>
     ),
     useLocation: () => ({ pathname: "/" }),
-    useRouter: () => ({ history: { push: mockPush, replace: vi.fn() } }),
+    useRouter: () => ({ history: { push: mockPush, replace: vi.fn<(path: string) => void>() } }),
   };
 });
 
@@ -55,7 +55,7 @@ vi.mock("@/features/ui/shell", () => ({
 
 // Mock the filterItems function
 vi.mock("@/features/search/core/search", () => ({
-  filterItems: vi.fn((items: readonly unknown[]) => items),
+  filterItems: vi.fn<(items: readonly unknown[]) => readonly unknown[]>((items: readonly unknown[]) => items),
 }));
 
 // Mock the data and utility functions
@@ -89,7 +89,7 @@ vi.mock("@/features/cv/core/data", () => ({
   ],
 }));
 
-describe("home component", () => {
+describe("Home component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     globalThis.history.replaceState({}, "", "/");
@@ -157,7 +157,7 @@ describe("home component", () => {
     const searchInput = screen.getByTestId("search-component");
     fireEvent.change(searchInput, { target: { value: "React" } });
 
-    expect(filterItems).toHaveBeenCalled();
+    expect(filterItems).toHaveBeenCalledWith(expect.any(Array), "React", expect.any(Array));
   });
 
   it("handles item click and navigates to CV page", () => {
@@ -196,7 +196,7 @@ describe("home component", () => {
   });
 });
 
-describe("home page metadata", () => {
+describe("Home page metadata", () => {
   it("names the site, because the root route no longer carries a title", async () => {
     const { routeMetadata } = await import("@/features/seo/core/seo");
     expect(routeMetadata["/"].title).toBe(

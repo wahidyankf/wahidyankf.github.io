@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { routeMetadata } from "@/features/seo/core/seo";
 import { notFoundHead, Route } from "./404";
 
-describe("not-found fallback route", () => {
+describe("Not-found fallback route", () => {
   it("renders the shared not-found content", () => {
     const Component = present(Route.options.component, "Route /404 exports no component.");
     render(<Component />);

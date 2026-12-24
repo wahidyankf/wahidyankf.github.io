@@ -9,8 +9,8 @@ import { Route as CvRoute } from "@/routes/cv";
 import { Route as ProjectsRoute } from "@/routes/personal-projects";
 import { CvContent } from "@/features/cv/shell/cv-content";
 
-const mockPush = vi.fn();
-const mockReplace = vi.fn();
+const mockPush = vi.fn<(path: string) => void>();
+const mockReplace = vi.fn<(path: string) => void>();
 let renderedCv: HTMLElement | undefined;
 // The page component a route exports. A route without one fails the scenario that renders it.
 function componentOf<T extends React.ComponentType>(component: T | undefined, pathname: string): T {
@@ -73,8 +73,8 @@ vi.mock("@/features/ui/shell", () => ({
 const { DURATION_MONTHS } = vi.hoisted(() => ({ DURATION_MONTHS: 12 }));
 
 vi.mock("@/features/cv/core/data", () => ({
-  calculateDuration: vi.fn(() => DURATION_MONTHS),
-  calculateTotalDuration: vi.fn(() => DURATION_MONTHS),
+  calculateDuration: vi.fn<() => number>(() => DURATION_MONTHS),
+  calculateTotalDuration: vi.fn<() => number>(() => DURATION_MONTHS),
   contactLinkEntries: (links: Readonly<Record<string, string>>): [string, string][] => Object.entries(links),
   cvData: [
     {
@@ -100,7 +100,7 @@ vi.mock("@/features/cv/core/data", () => ({
   getTopFrameworksLastFiveYears: () => [],
   getTopLanguagesLastFiveYears: () => [],
   getTopSkillsLastFiveYears: () => [],
-  parseDate: vi.fn((date: string) => new Date(date)),
+  parseDate: vi.fn<(date: string) => Date>((date: string) => new Date(date)),
 }));
 
 const feature = await loadFeature(`${process.cwd()}/specs/behaviours/static-filterable-routes.feature`);

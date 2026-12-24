@@ -83,8 +83,8 @@ describeFeature(feature, ({ Scenario, Background }) => {
     // @scenario specs/behaviours/link-previews.feature: Every page carries the metadata that link previews read
     And("the page carries a preview image for link cards", () => {
       for (const entries of heads) {
-        expect(metaValue(entries, "og:image")).toBeTruthy();
-        expect(metaValue(entries, "twitter:image")).toBeTruthy();
+        expect(metaValue(entries, "og:image")).toMatch(/\S/u);
+        expect(metaValue(entries, "twitter:image")).toMatch(/\S/u);
       }
     });
   });
