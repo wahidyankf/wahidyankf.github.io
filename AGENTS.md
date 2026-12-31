@@ -39,7 +39,7 @@ code map. The repository is public and MIT licensed.
 - Fix a lint or type finding in the code. A disabled rule needs its reason, as the
   [JavaScript toolchain rules](docs/reference/javascript-toolchain.md) say.
 - The compiler, lint, test, and coverage settings are those of `tsconfig.json`, `.oxlintrc.json`, and
-  `vitest.config.ts`.
+  `vitest.config.ts`. Changing the strictness of `tsconfig.json` is the owner's decision.
 - The site stays accessible: keep the accessibility scenarios and their checks passing.
 
 ## Dependencies
