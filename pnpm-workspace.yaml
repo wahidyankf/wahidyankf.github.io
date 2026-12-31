@@ -80,6 +80,19 @@ allowBuilds:
 #     Approval: repository owner, 2026-12-24. Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-24.
 #     Audit: no advisory for semver 6.3.2 at the pre-change head 28712e3 or on the changed head.
 #
+#   js-yaml 4.3.3 (main 4.3.2; transitive under @tanstack/react-start > xmlbuilder2). Override: js-yaml@>=4 <4.3.3.
+#     Advisory: https://github.com/advisories/GHSA-2xrw-5p2q-h55j (CVE-2026-162278). Severity: high.
+#     Affected: >=4.0.0 <4.3.3. Cutoff: 2026-11-01. Released 2026-12-06; soak clears 2027-02-04.
+#     Justification: every 4.x release before 4.3.3 is in the affected range, including 4.3.2 (released 2026-08-26,
+#       past the soak). 4.3.3 is the first patched 4.x. It is inside the soak, so the forced-transitive rule applies.
+#     Cleared by: the GitHub Advisory Database query advisories?ecosystem=npm&affects=js-yaml@4.3.3 lists no advisory,
+#       and GHSA-2xrw-5p2q-h55j names 4.3.3 as its first patched version. Release date checked on registry.npmjs.org.
+#     Approval: agent-signed under the owner's standing rule for this plan, as relayed in the delivery unit's brief
+#       (4.3.3 may be taken now).
+#     Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-31.
+#     Audit: no advisory for js-yaml 4.3.3 (GitHub query above). pnpm audit --audit-level=low on the changed head
+#       reports 6 advisories, all for minimatch and @isaacs/nonrecursive-glob-match; none for js-yaml.
+#
 # Forced transitives still inside the soak: an approved pin forces each one, and no release past the soak satisfies its
 #   range.
 # The owner's standing rule covers them: at least 7 days old and advisory-free.
@@ -132,5 +145,6 @@ overrides:
   "parse5@>=8 <9": 8.1.1
   "minimatch@>=10 <11": 11.0.10
   "semver@>=7 <8": 7.8.6
+  "js-yaml@>=4 <4.3.3": 4.3.3
   # The newest release dated on or before the cutoff that satisfies ^0.10.3 (0.10.5 is inside the soak).
   "@tybys/wasm-util@>=0.10 <0.11": 0.10.4
