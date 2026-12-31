@@ -11,7 +11,7 @@ coverage/
 generated-contracts/
 src/generated-contracts/
 
-# Every path .agents/agent-policy.json protects, in any letter case, so that a search which follows ignore rules
+# Every path scripts/protected-paths.json protects, in any letter case, so that a search which follows ignore rules
 # returns none of them. This repository tracks no environment template. Never re-include a protected path in a nested
 # ignore file.
 .[Ee][Nn][Vv]*
@@ -42,8 +42,7 @@ storybook-static/
 local-tmp/
 
 # Machine-local customization. A *.local.yml file holds one person's models or agent context; only its example is
-# tracked. Agent adapters are generated on each machine with `./rhino harness adapters generate`; skill adapters and
-# CLAUDE.md stay tracked. .agents/agents/ holds only generated adapters, because the canonical agents are in agents/.
+# tracked. Adapter folders that an earlier harness generated stay on developer machines, so Git keeps ignoring them.
 *.local.yml
 .claude/agents/
 .codex/agents/

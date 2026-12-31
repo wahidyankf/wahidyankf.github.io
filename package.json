@@ -22,7 +22,7 @@
     "js-audit": "pnpm audit",
     "format:check": "oxfmt --check .",
     "format": "oxfmt --write .",
-    "prepare": "husky && bash scripts/generate-local-adapters.sh",
+    "prepare": "husky",
     "test:unit": "pnpm run generate:routes && vitest run --project unit",
     "test:bdd": "pnpm run generate:routes && vitest run --project behaviour-unit",
     "test:integration": "pnpm run generate:routes && vitest run --project integration && (cd e2e && WAHIDYANKF_WWW_TEST_LEVEL=integration bddgen && WAHIDYANKF_WWW_TEST_LEVEL=integration playwright test --config playwright.config.ts)",

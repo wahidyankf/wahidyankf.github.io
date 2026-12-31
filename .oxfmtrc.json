@@ -18,7 +18,6 @@
   ],
   "ignorePatterns": [
     ".claude/agents/",
-    ".claude/skills/",
     ".codex/agents/",
     ".opencode/agents/",
     ".commandcode/agents/",

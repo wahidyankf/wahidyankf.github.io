@@ -304,24 +304,6 @@ jobs:
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry word-budget
 
-  harness-adapters:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Provision Node.js and pnpm through mise
-        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
-        with:
-          version: 2026.10.19
-      - name: Retire bundled npm from managed Node
-        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Generate the route tree
-        run: pnpm run generate:routes
-      - name: Run the pull-request gate
-        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry harness-adapters
-
   tracked-paths-tests:
     runs-on: ubuntu-latest
     steps:
@@ -340,7 +322,7 @@ jobs:
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry tracked-paths-tests
 
-  local-adapters-tests:
+  protected-paths-ignore-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -355,26 +337,23 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Generate the route tree
         run: pnpm run generate:routes
+      - name: Install ripgrep 15.2.0
+        env:
+          RIPGREP_SHA256: 33e15bcf1624b25cdd2a55813a47a2f95dbe126268203e76aa6a585d1e7b149c
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          curl --proto "=https" --tlsv1.2 -fsSL -o "$work/ripgrep.tar.gz" "https://github.com/BurntSushi/ripgrep/releases/download/15.2.0/ripgrep-15.2.0-x86_64-unknown-linux-musl.tar.gz"
+          echo "$RIPGREP_SHA256  $work/ripgrep.tar.gz" | sha256sum --check --strict
+          tar -xzf "$work/ripgrep.tar.gz" -C "$work"
+          bin_dir="$RUNNER_TEMP/ripgrep-15.2.0/bin"
+          mkdir -p "$bin_dir"
+          install -m 0755 "$work/ripgrep-15.2.0-x86_64-unknown-linux-musl/rg" "$bin_dir/rg"
+          first_line=$(head -n 1 <<< "$("$bin_dir/rg" --version)")
+          [ "$first_line" = "ripgrep 15.2.0" ] || { echo "unexpected ripgrep version: $first_line" >&2; exit 1; }
+          echo "$bin_dir" >> "$GITHUB_PATH"
       - name: Run the pull-request gate
-        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry local-adapters-tests
-
-  pi-agent-policy-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Provision Node.js and pnpm through mise
-        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
-        with:
-          version: 2026.10.19
-      - name: Retire bundled npm from managed Node
-        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Generate the route tree
-        run: pnpm run generate:routes
-      - name: Run the pull-request gate
-        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry pi-agent-policy-tests
+        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry protected-paths-ignore-tests
 
   ci-node-npm-retirement-tests:
     runs-on: ubuntu-latest
@@ -393,42 +372,6 @@ jobs:
         run: pnpm run generate:routes
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry ci-node-npm-retirement-tests
-
-  remote-dispatch-refusal:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Provision Node.js and pnpm through mise
-        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
-        with:
-          version: 2026.10.19
-      - name: Retire bundled npm from managed Node
-        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Generate the route tree
-        run: pnpm run generate:routes
-      - name: Run the pull-request gate
-        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-refusal
-
-  remote-dispatch-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Provision Node.js and pnpm through mise
-        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
-        with:
-          version: 2026.10.19
-      - name: Retire bundled npm from managed Node
-        run: python3 -I -B scripts/retire-ci-node-npm.py "$(command -v mise)"
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Generate the route tree
-        run: pnpm run generate:routes
-      - name: Run the pull-request gate
-        run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry remote-dispatch-tests
 
   commit-range-lint:
     runs-on: ubuntu-latest
@@ -578,13 +521,9 @@ jobs:
       - staged-environment
       - repo-config
       - word-budget
-      - harness-adapters
       - tracked-paths-tests
-      - local-adapters-tests
-      - pi-agent-policy-tests
+      - protected-paths-ignore-tests
       - ci-node-npm-retirement-tests
-      - remote-dispatch-refusal
-      - remote-dispatch-tests
       - commit-range-lint
       - leak-scan-range
       - leak-scan-tree

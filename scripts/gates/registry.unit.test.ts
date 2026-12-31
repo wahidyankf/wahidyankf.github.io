@@ -50,13 +50,9 @@ describe("registry", () => {
       "staged-environment",
       "repo-config",
       "word-budget",
-      "harness-adapters",
       "tracked-paths-tests",
-      "local-adapters-tests",
-      "pi-agent-policy-tests",
+      "protected-paths-ignore-tests",
       "ci-node-npm-retirement-tests",
-      "remote-dispatch-refusal",
-      "remote-dispatch-tests",
       "commit-range-lint",
       "leak-scan-range",
       "leak-scan-tree",
@@ -89,11 +85,7 @@ describe("registry", () => {
 
   it("runs each agent-surface check on the pull request only", () => {
     const argv: Record<string, readonly string[]> = {
-      "harness-adapters": ["./rhino", "harness", "adapters", "validate"],
-      "local-adapters-tests": ["bash", "scripts/generate-local-adapters.test.sh"],
-      "pi-agent-policy-tests": ["bash", "scripts/pi-agent-policy.test.sh"],
-      "remote-dispatch-refusal": ["bash", "scripts/check-remote-dispatch-refusal.sh"],
-      "remote-dispatch-tests": ["bash", "scripts/check-remote-dispatch-refusal.test.sh"],
+      "protected-paths-ignore-tests": ["bash", "scripts/protected-paths-ignore.test.sh"],
       "repo-config": ["./rhino", "repo-config", "validate"],
       "tracked-paths-tests": ["bash", "scripts/check-tracked-paths.test.sh"],
       "word-budget": ["./rhino", "governance", "word-budget", "validate"],

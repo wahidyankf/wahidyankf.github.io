@@ -9,8 +9,6 @@
 @source not "../.muse";
 @source not "../.opencode";
 @source not "../.pi";
-@source not "../agents";
-@source not "../repo-governance";
 
 @import "./tokens.css";
 @import "./theme.css";
