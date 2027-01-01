@@ -90,13 +90,9 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 | staged-environment | pre-commit, pull-request | global | `bash scripts/check-tracked-paths.sh` | static |
 | repo-config | pull-request | global | `./rhino repo-config validate` | static |
 | word-budget | pull-request | project | `./rhino governance word-budget validate` | static |
-| harness-adapters | pull-request | project | `./rhino harness adapters validate` | static |
 | tracked-paths-tests | pull-request | project | `bash scripts/check-tracked-paths.test.sh` | integration |
-| local-adapters-tests | pull-request | project | `bash scripts/generate-local-adapters.test.sh` | integration |
-| pi-agent-policy-tests | pull-request | project | `bash scripts/pi-agent-policy.test.sh` | integration |
+| protected-paths-ignore-tests | pull-request | project | `bash scripts/protected-paths-ignore.test.sh` | integration |
 | ci-node-npm-retirement-tests | pull-request | project | `python3 -I -B scripts/test-ci-node-npm.py` | integration |
-| remote-dispatch-refusal | pull-request | global | `bash scripts/check-remote-dispatch-refusal.sh` | static |
-| remote-dispatch-tests | pull-request | project | `bash scripts/check-remote-dispatch-refusal.test.sh` | integration |
 | commit-range-lint | pull-request | changed-files | `pnpm exec commitlint --from ${PUBLIC_SAFETY_BASE} --to ${PUBLIC_SAFETY_HEAD}` | n/a |
 | leak-scan-range | pre-push, pull-request | changed-files | `scripts/public-safety/check.sh` | n/a |
 | leak-scan-tree | pull-request | project | `scripts/public-safety/check.sh` | n/a |
@@ -124,19 +120,9 @@ The table header is a checked literal, see the gate inventory check, so the tabl
 
 ## Coding agents
 
-[AGENTS.md](AGENTS.md) holds the instructions every coding harness reads. The agents are in [agents/](agents/README.md),
-their skills in [.agents/skills/](.agents/skills/README.md), and the rules they cite under
-[repo-governance/](repo-governance/README.md).
-
-Agent adapters are not committed. `pnpm install --frozen-lockfile`, the `post-merge` and `post-checkout` Git hooks, and
-harness session starts generate them with `./rhino harness adapters generate --local`; run that command by hand when one
-is missing. A new worktree gets them from its first `pnpm install --frozen-lockfile`. See
-[Adapter Generation Hooks](repo-governance/development/agents/harness-adapters/004-adapter-generation-hooks.md).
-
-To choose your own models, copy [repo-config.local.example.yml](repo-config.local.example.yml) to
-`repo-config.local.yml`. To tell agents where things are on your machine, copy
-[agent-context.local.example.yml](agent-context.local.example.yml) to `agent-context.local.yml` and check it with
-`./rhino context list`. Git ignores both copies. Never commit them.
+[AGENTS.md](AGENTS.md) holds the instructions every coding harness reads. To tell agents where things are on your
+machine, copy [agent-context.local.example.yml](agent-context.local.example.yml) to `agent-context.local.yml` and check
+it with `./rhino context list`; Git ignores the copy, so never commit it.
 
 ## Specifications
 

@@ -12,10 +12,10 @@ no database, no session, and no authentication to draw.
 
 One deployable application and one test-only E2E project bind the corpus.
 
-| Project                   | Role                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------ |
-| `apps/wahidyankf-www`     | The TanStack Start application plus Unit and Integration adapters.             |
-| `apps/wahidyankf-www-e2e` | The test-only Playwright adapter; it depends one-way on the owner application. |
+| Folder           | Role                                                                           |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `src/`, `tests/` | The TanStack Start application plus Unit and Integration adapters.             |
+| `e2e/`           | The test-only Playwright adapter; it depends one-way on the owner application. |
 
 ## People and External Systems
 
@@ -25,25 +25,25 @@ One deployable application and one test-only E2E project bind the corpus.
 
 One external system:
 
-- **Vercel** — Builds the site from `main` and serves it, terminating TLS and holding the edge cache. A build runs only
-  when the `ignoreCommand` in `vercel.json` sees the promotion branch.
+- **GitHub Pages** — A push to `main` builds the static export and deploys it there, through
+  `.github/workflows/static.yml`. It serves the site, terminating TLS and holding the edge cache.
 
 ## System Context
 
 ```mermaid
-flowchart LR
+flowchart TD
   accTitle: System context of wahidyankf-www
   accDescr {
-    A visitor browses the static site over HTTPS. Vercel builds the site from main and serves it.
+    A visitor browses the static site over HTTPS. GitHub Pages serves the export built from main.
   }
   V["Visitor (Person)"] -->|HTTPS| W["wahidyankf-www"]
-  W -->|built and served by| VC["Vercel (External System)"]
+  W -->|served by| GH["GitHub Pages (External System)"]
   classDef default fill:#FFFFFF,stroke:#000000,color:#000000,stroke-width:2px
   classDef blue fill:#0173B2,stroke:#000000,color:#FFFFFF,stroke-width:2px
   classDef orange fill:#DE8F05,stroke:#000000,color:#000000,stroke-width:2px
   classDef teal fill:#029E73,stroke:#000000,color:#000000,stroke-width:2px
   class V blue
-  class VC teal
+  class GH teal
 ```
 
 ## Containers
@@ -55,7 +55,7 @@ One container. There is no backend, no database, and no message bus; all content
 | `web`     | TanStack Start 1 | GitHub Pages, static | The whole site: every route, the client-side search index, the CV record. |
 
 ```mermaid
-flowchart LR
+flowchart TD
   accTitle: Container view of wahidyankf-www
   accDescr {
     One TanStack Start container serves every route. The E2E project starts it over a local port.
@@ -131,12 +131,12 @@ migration deleted `cv/` and left this store as the single source.
 at test time: the E2E adapter starts a server process and speaks to it over a local port. None at request time — a
 served page runs no code of ours.
 
-**Network.** The visitor reaches Vercel's edge over HTTPS and nothing else. The application makes no outbound calls: no
-analytics, no API, no font or asset fetch from a third party. Fonts are bundled.
+**Network.** The visitor reaches the GitHub Pages edge over HTTPS and nothing else. The application makes no outbound
+calls: no analytics, no API, no font or asset fetch from a third party. Fonts are bundled.
 
 **Trust.** There is no privilege boundary inside the application, because there is no authentication, no session, and no
-user input that reaches a server. The one boundary that matters is deployment: `vercel.json` gates every build on the
-`prod-wahidyankf-www` branch, so `main` moving does not move the site.
+user input that reaches a server. The one boundary that matters is deployment: a push to `main` deploys the site, so a
+merge is a deploy.
 
 **Environment.** `env/core` resolves which tier's env file to read and refuses to fall through to a developer's local
 file when the tier is anything other than `local`. The E2E adapter pins its tier explicitly for the same reason.

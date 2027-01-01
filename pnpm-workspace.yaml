@@ -17,6 +17,8 @@ allowBuilds:
 # or before it is past the soak. "Main" is the version in the main branch's package-lock.json, because main has no pnpm
 # lockfile. "Audit" is `pnpm audit` on the changed head. Advisory lists come from the GitHub Advisory Database, queried
 # per package. Every entry in this section has the same approval and applied-by line as its own entry below.
+# An entry applied on 2026-12-31 or later states its own cutoff, and its "main" is the version in the main branch's
+# pnpm-lock.yaml.
 #
 # Waivers: each release is inside the soak, and no release past the soak clears the advisory.
 #   vite 8.3.7 (main 8.3.5; runtime dependency). Override: vite@>=8 <9.
@@ -48,21 +50,50 @@ allowBuilds:
 #       clean.
 #     Approval: repository owner, 2026-12-24. Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-24.
 #     Audit: no advisory for parse5 8.1.1 on the changed head.
-#   minimatch 11.0.10 (main 10.2.6 under @ts-morph/common; 3.1.5 unchanged; dev). Override: minimatch@>=10 <11.
-#     Cleared (10.2.6 is affected):
-#       https://github.com/advisories/GHSA-g3hv-75wg-m249 (CVE-2026-118764), moderate (GitHub: medium): >=7.0.0 <11.0.1.
-#       https://github.com/advisories/GHSA-c859-jr93-m5j4 (CVE-2026-140006), moderate (GitHub: medium): >=7.4.0
-#         <=11.0.7.
-#     Not cleared by this pin: GHSA-3924-r96c-gp9w (CVE-2026-141514), low: >=11.0.6 <=11.0.9. 10.2.6 was never affected.
-#       This advisory is why 11.0.10 is chosen over 11.0.8, which it affects.
-#     Cutoff: 2026-10-25. Released 2026-11-30; soak clears 2027-01-29.
-#     Justification: no 11.x release is dated on or before the cutoff (11.0.0 is 2026-10-27), so no past-soak clean
-#       version
-#       exists. 11.0.10 is the first 11.x clear of GHSA-cf2h-pxjq-68xw (11.0.0-11.0.6), GHSA-hqmv-qgp3-jx75
-#         (11.0.3-11.0.7),
-#       GHSA-c859-jr93-m5j4, and GHSA-3924-r96c-gp9w.
-#     Approval: repository owner, 2026-12-24. Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-24.
-#     Audit: no advisory for minimatch 11.0.10 on the changed head.
+#   minimatch 11.0.25 (main 11.0.10; dev; under @amiceli/vitest-cucumber > ts-morph > @ts-morph/common).
+#     Override: minimatch@>=10 <11. 3.1.5 unchanged.
+#     Cleared (11.0.10 is affected):
+#       https://github.com/advisories/GHSA-p9q2-3w37-w9wr (CVE-2026-162207), medium: >=11.0.0 <11.0.25.
+#       https://github.com/advisories/GHSA-69rp-mmxg-f33g (CVE-2026-162208), medium: >=11.0.0 <=11.0.22.
+#       https://github.com/advisories/GHSA-x3pc-7mcg-p4r2 (CVE-2026-162209), medium: >=11.0.8 <11.0.14.
+#       https://github.com/advisories/GHSA-49wm-jrhm-7jr8 (CVE-2026-162211), low: >=11.0.3 <=11.0.11.
+#       https://github.com/advisories/GHSA-2mvf-44v5-7m6v (CVE-2026-162249), low: >=11.0.6 <=11.0.10.
+#     Stays cleared (10.2.6 was affected):
+#       https://github.com/advisories/GHSA-g3hv-75wg-m249 (CVE-2026-118764), medium: >=7.0.0 <11.0.1.
+#       https://github.com/advisories/GHSA-c859-jr93-m5j4 (CVE-2026-140006), medium: >=7.4.0 <=11.0.7.
+#     Not cleared by this pin, both the project's own advisories:
+#       https://github.com/isaacs/minimatch/security/advisories/GHSA-j45f-28x4-x885 (low, >=11.0.0 <=11.0.30; first
+#         fixed 11.0.31, released 2026-12-29).
+#       https://github.com/isaacs/minimatch/security/advisories/GHSA-58cg-cf7x-xrp8 (medium, >=11.0.0 <=11.0.31; first
+#         fixed 11.0.33, released 2026-12-31).
+#       Neither was in the GitHub Advisory Database on 2027-01-01, so pnpm audit does not report them. Both fixed
+#       releases were younger than the seven-day floor, and the approval does not cover them.
+#     Cutoff: 2026-11-02. Released 2026-12-25; soak clears 2027-02-23.
+#     Justification: 11.0.10 is affected, and 11.0.25 is the first version clear of the five advisories listed above
+#       under Cleared. Every earlier 11.x is affected by GHSA-p9q2-3w37-w9wr, so no release past the soak is clean.
+#     Approval: repository owner, 2027-01-01 (popup, 09:18 UTC, "Setujui waiver").
+#     Applied by: swe-developer agent (claude-sonnet-5-6), 2027-01-01.
+#     Audit: pnpm audit --audit-level=low on the changed head reports no known vulnerabilities.
+#   @isaacs/nonrecursive-glob-match 1.1.13 (main 1.1.0; dev), required by minimatch 11.0.25 "^1.1.13". No override.
+#     Cleared:
+#       https://github.com/advisories/GHSA-69rp-mmxg-f33g, medium: >=1.0.1 <=1.1.10.
+#       https://github.com/isaacs/nonrecursive-glob-match/security/advisories/GHSA-5r2g-5pfx-4x5m (project advisory),
+#         medium: <1.1.4.
+#       https://github.com/isaacs/nonrecursive-glob-match/security/advisories/GHSA-5prq-qm3m-j776 (project advisory),
+#         low: >=1.1.4 <1.1.13.
+#     Cutoff: 2026-11-02. Released 2026-12-25; soak clears 2027-02-23.
+#     Justification: 1.1.13 is the first version clear of all three, and no release past the soak satisfies ^1.1.13.
+#     Approval: repository owner, 2027-01-01 (popup, 09:18 UTC, "Setujui waiver").
+#     Applied by: swe-developer agent (claude-sonnet-5-6), 2027-01-01.
+#     Audit: pnpm audit --audit-level=low on the changed head reports no known vulnerabilities.
+#   One-off age exception for minimatch 11.0.25 and @isaacs/nonrecursive-glob-match 1.1.13 (the two entries above).
+#     The pull request review applies a 14-day age floor; these two pins in this pull request (wahidyankf.github.io#20)
+#     are younger. The floor itself is unchanged.
+#     minimatch 11.0.25, published 2026-12-25 (21:29 UTC), clears 14 days 2027-01-08.
+#     @isaacs/nonrecursive-glob-match 1.1.13, published 2026-12-25 (17:58 UTC), clears 14 days 2027-01-08.
+#     Approver: repository owner, chat, 2027-01-01.
+#     It covers only these two pins in this pull request and is no precedent.
+#     Review date: 2027-01-08, re-check advisories for both.
 #   semver 7.8.6 (main 7.8.5; dev). Override: semver@>=7 <8.
 #     Advisory: https://github.com/advisories/GHSA-rfgr-cjwv-66j6 (CVE-2026-137201). Severity: medium (npm: moderate).
 #     Affected: <5.7.3; >=6.0.0 <6.3.2; >=7.0.0 <7.8.6. Cutoff: 2026-10-25. Released 2026-11-02; soak clears 2027-01-01.
@@ -79,6 +110,36 @@ allowBuilds:
 #       the soak and clean.
 #     Approval: repository owner, 2026-12-24. Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-24.
 #     Audit: no advisory for semver 6.3.2 at the pre-change head 28712e3 or on the changed head.
+#
+#   js-yaml 4.3.3 (main 4.3.2; transitive under @tanstack/react-start > xmlbuilder2). Override: js-yaml@>=4 <4.3.3.
+#     Advisory: https://github.com/advisories/GHSA-2xrw-5p2q-h55j (CVE-2026-162278). Severity: high.
+#     Affected: >=4.0.0 <4.3.3. Cutoff: 2026-11-01. Released 2026-12-06; soak clears 2027-02-04.
+#     Justification: every 4.x release before 4.3.3 is in the affected range, including 4.3.2 (released 2026-08-26,
+#       past the soak). 4.3.3 is the first patched 4.x.
+#     Cleared by: on 2026-12-31 the GitHub Advisory Database query advisories?ecosystem=npm&affects=js-yaml@4.3.3
+#       listed no advisory, and GHSA-2xrw-5p2q-h55j names 4.3.3 as its first patched version. Release date checked on
+#       registry.npmjs.org.
+#     origin/main has js-yaml 4.3.2 on the 4.x line, affected by three high project advisories: GHSA-2xrw-5p2q-h55j,
+#       GHSA-crgq-37j7-w85h, and GHSA-g2q5-q47w-mgwf. This pull request moves the 4.x line to 4.3.3, which clears the
+#       first and leaves the other two.
+#     Not cleared by this pin, both high, >=4.0.0 <4.4.0, project advisories published 2027-01-01 and not yet in the
+#       GitHub Advisory Database:
+#       https://github.com/nodeca/js-yaml/security/advisories/GHSA-g2q5-q47w-mgwf
+#       https://github.com/nodeca/js-yaml/security/advisories/GHSA-crgq-37j7-w85h
+#       First fixed 4.4.0, released 2027-01-01, inside the seven-day floor until 2027-01-08, and not covered by the
+#       09:18 UTC approval below.
+#     Follow-up: move to 4.4.0 then.
+#     Approval: repository owner, 2027-01-01 (popup, 09:18 UTC, "Setujui waiver").
+#     Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-31.
+#     Audit: pnpm audit --audit-level=low on the changed head reports no known vulnerabilities. It does not report the
+#       two project advisories above.
+#   js-yaml 5.5.0 (main 5.5.0; direct dev dependency, unchanged by this pull request). Open advisory record, not a
+#     waiver.
+#     Advisories, both high, project advisories of nodeca/js-yaml:
+#       https://github.com/nodeca/js-yaml/security/advisories/GHSA-crgq-37j7-w85h
+#       https://github.com/nodeca/js-yaml/security/advisories/GHSA-g2q5-q47w-mgwf
+#     Affected: below 5.7.0. 5.7.0 was released 2027-01-01 and is inside the seven-day floor until 2027-01-08.
+#     Follow-up: move to 5.7.0 then.
 #
 # Forced transitives still inside the soak: an approved pin forces each one, and no release past the soak satisfies its
 #   range.
@@ -100,11 +161,14 @@ allowBuilds:
 #     Released 2026-10-29; soak clears 2026-12-28. Justification: no 9.x release is dated on or before the cutoff.
 #     Approval: repository owner, 2026-12-24. Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-24.
 #     Audit: no advisory for entities 9.0.0 on the changed head.
-#   @isaacs/nonrecursive-glob-match 1.1.0 (not on main), required by minimatch 11.0.10 "^1.1.0". Advisory: none.
-#     Cutoff: 2026-10-25. Released 2026-11-05; soak clears 2027-01-04.
-#     Justification: no 1.1.x release is dated on or before the cutoff, and 1.0.x does not satisfy ^1.1.0.
-#     Approval: repository owner, 2026-12-24. Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-24.
-#     Audit: no advisory for @isaacs/nonrecursive-glob-match 1.1.0 on the changed head.
+#   brace-expansion 5.1.6 (main 5.0.12; dev), required by minimatch 11.0.25 "^5.1.6". Advisory: none.
+#     Cutoff: 2026-11-02. Released 2026-12-17; soak clears 2027-02-15.
+#     Justification: no release past the soak satisfies ^5.1.6. It also leaves the range of
+#       https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-6jwq-xf8q-xcwh (project advisory,
+#       high, >=4.0.0 <5.0.13), which covers 5.0.12.
+#     Approval: repository owner, 2026-12-24, the standing rule above.
+#     Applied by: swe-developer agent (claude-sonnet-5-6), 2027-01-01.
+#     Audit: pnpm audit --audit-level=low on the changed head reports no known vulnerabilities.
 #
 # Past the soak, no waiver needed. Each release below is dated on or before the 2026-10-25 cutoff.
 #   @napi-rs/wasm-runtime 1.2.6 (main: not present), exact dependency of @rolldown/binding-wasm32-wasi 1.2.19. Released
@@ -130,7 +194,8 @@ overrides:
   "cross-spawn@>=7 <8": 7.1.1
   "es-toolkit@>=1 <2": 1.53.1
   "parse5@>=8 <9": 8.1.1
-  "minimatch@>=10 <11": 11.0.10
+  "minimatch@>=10 <11": 11.0.25
   "semver@>=7 <8": 7.8.6
+  "js-yaml@>=4 <4.3.3": 4.3.3
   # The newest release dated on or before the cutoff that satisfies ^0.10.3 (0.10.5 is inside the soak).
   "@tybys/wasm-util@>=0.10 <0.11": 0.10.4
