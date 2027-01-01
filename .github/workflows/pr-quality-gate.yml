@@ -350,7 +350,8 @@ jobs:
           mkdir -p "$bin_dir"
           install -m 0755 "$work/ripgrep-15.2.0-x86_64-unknown-linux-musl/rg" "$bin_dir/rg"
           first_line=$(head -n 1 <<< "$("$bin_dir/rg" --version)")
-          [ "$first_line" = "ripgrep 15.2.0" ] || { echo "unexpected ripgrep version: $first_line" >&2; exit 1; }
+          wanted='^ripgrep 15\.2\.0( \(rev [0-9a-f]+\))?$'
+          [[ "$first_line" =~ $wanted ]] || { echo "unexpected ripgrep version: $first_line" >&2; exit 1; }
           echo "$bin_dir" >> "$GITHUB_PATH"
       - name: Run the pull-request gate
         run: pnpm exec tsx scripts/gate.ts run --surface pull-request --entry protected-paths-ignore-tests
