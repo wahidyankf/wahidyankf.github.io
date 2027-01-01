@@ -119,18 +119,27 @@ allowBuilds:
 #     Cleared by: on 2026-12-31 the GitHub Advisory Database query advisories?ecosystem=npm&affects=js-yaml@4.3.3
 #       listed no advisory, and GHSA-2xrw-5p2q-h55j names 4.3.3 as its first patched version. Release date checked on
 #       registry.npmjs.org.
+#     origin/main has js-yaml 4.3.2 on the 4.x line, affected by three high project advisories: GHSA-2xrw-5p2q-h55j,
+#       GHSA-crgq-37j7-w85h, and GHSA-g2q5-q47w-mgwf. This pull request moves the 4.x line to 4.3.3, which clears the
+#       first and leaves the other two.
 #     Not cleared by this pin, both high, >=4.0.0 <4.4.0, project advisories published 2027-01-01 and not yet in the
 #       GitHub Advisory Database:
 #       https://github.com/nodeca/js-yaml/security/advisories/GHSA-g2q5-q47w-mgwf
 #       https://github.com/nodeca/js-yaml/security/advisories/GHSA-crgq-37j7-w85h
-#       First fixed 4.4.0, released 2027-01-01, below the seven-day floor and not covered by the 09:18 UTC approval
-#       below.
-#     Residual exposure: both advisories above are accepted for 4.3.3 until 2027-01-15, when the override moves to
-#       4.4.0. Accepted by: repository owner, chat, 2027-01-01.
+#       First fixed 4.4.0, released 2027-01-01, inside the seven-day floor until 2027-01-08, and not covered by the
+#       09:18 UTC approval below.
+#     Follow-up: move to 4.4.0 then.
 #     Approval: repository owner, 2027-01-01 (popup, 09:18 UTC, "Setujui waiver").
 #     Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-31.
 #     Audit: pnpm audit --audit-level=low on the changed head reports no known vulnerabilities. It does not report the
 #       two project advisories above.
+#   js-yaml 5.5.0 (main 5.5.0; direct dev dependency, unchanged by this pull request). Open advisory record, not a
+#     waiver.
+#     Advisories, both high, project advisories of nodeca/js-yaml:
+#       https://github.com/nodeca/js-yaml/security/advisories/GHSA-crgq-37j7-w85h
+#       https://github.com/nodeca/js-yaml/security/advisories/GHSA-g2q5-q47w-mgwf
+#     Affected: below 5.7.0. 5.7.0 was released 2027-01-01 and is inside the seven-day floor until 2027-01-08.
+#     Follow-up: move to 5.7.0 then.
 #
 # Forced transitives still inside the soak: an approved pin forces each one, and no release past the soak satisfies its
 #   range.
