@@ -86,6 +86,14 @@ allowBuilds:
 #     Approval: repository owner, 2027-01-01 (popup, 09:18 UTC, "Setujui waiver").
 #     Applied by: swe-developer agent (claude-sonnet-5-6), 2027-01-01.
 #     Audit: pnpm audit --audit-level=low on the changed head reports no known vulnerabilities.
+#   One-off age exception for minimatch 11.0.25 and @isaacs/nonrecursive-glob-match 1.1.13 (the two entries above).
+#     The pull request review applies a 14-day age floor; these two pins in this pull request (wahidyankf.github.io#20)
+#     are younger. The floor itself is unchanged.
+#     minimatch 11.0.25, published 2026-12-25 (21:29 UTC), clears 14 days 2027-01-08.
+#     @isaacs/nonrecursive-glob-match 1.1.13, published 2026-12-25 (17:58 UTC), clears 14 days 2027-01-08.
+#     Approver: repository owner, chat, 2027-01-01.
+#     It covers only these two pins in this pull request and is no precedent.
+#     Review date: 2027-01-08, re-check advisories for both.
 #   semver 7.8.6 (main 7.8.5; dev). Override: semver@>=7 <8.
 #     Advisory: https://github.com/advisories/GHSA-rfgr-cjwv-66j6 (CVE-2026-137201). Severity: medium (npm: moderate).
 #     Affected: <5.7.3; >=6.0.0 <6.3.2; >=7.0.0 <7.8.6. Cutoff: 2026-10-25. Released 2026-11-02; soak clears 2027-01-01.
@@ -105,7 +113,7 @@ allowBuilds:
 #
 #   js-yaml 4.3.3 (main 4.3.2; transitive under @tanstack/react-start > xmlbuilder2). Override: js-yaml@>=4 <4.3.3.
 #     Advisory: https://github.com/advisories/GHSA-2xrw-5p2q-h55j (CVE-2026-162278). Severity: high.
-#     Affected: >=4.0.0 <4.3.3. Cutoff: 2026-11-02. Released 2026-12-06; soak clears 2027-02-04.
+#     Affected: >=4.0.0 <4.3.3. Cutoff: 2026-11-01. Released 2026-12-06; soak clears 2027-02-04.
 #     Justification: every 4.x release before 4.3.3 is in the affected range, including 4.3.2 (released 2026-08-26,
 #       past the soak). 4.3.3 is the first patched 4.x.
 #     Cleared by: on 2026-12-31 the GitHub Advisory Database query advisories?ecosystem=npm&affects=js-yaml@4.3.3
@@ -115,7 +123,10 @@ allowBuilds:
 #       GitHub Advisory Database:
 #       https://github.com/nodeca/js-yaml/security/advisories/GHSA-g2q5-q47w-mgwf
 #       https://github.com/nodeca/js-yaml/security/advisories/GHSA-crgq-37j7-w85h
-#       First fixed 4.4.0, released 2027-01-01, below the seven-day floor and not covered by the approval.
+#       First fixed 4.4.0, released 2027-01-01, below the seven-day floor and not covered by the 09:18 UTC approval
+#       below.
+#     Residual exposure: both advisories above are accepted for 4.3.3 until 2027-01-15, when the override moves to
+#       4.4.0. Accepted by: repository owner, chat, 2027-01-01.
 #     Approval: repository owner, 2027-01-01 (popup, 09:18 UTC, "Setujui waiver").
 #     Applied by: swe-developer agent (claude-haiku-5-5), 2026-12-31.
 #     Audit: pnpm audit --audit-level=low on the changed head reports no known vulnerabilities. It does not report the
